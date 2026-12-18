@@ -276,7 +276,7 @@ class LlamaRuntime(context: Context) {
 
     companion object {
         private val refreshing = java.util.concurrent.atomic.AtomicBoolean(false)
-        private const val REPO = "sudiptacmd/homedroid"
+        private const val REPO = "eunusctg/pidroid"
 
         /**
          * argv that runs [program] from [dir] through the system linker, with the runtime's

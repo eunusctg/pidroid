@@ -26,7 +26,7 @@ import android.window.OnBackInvokedDispatcher
  */
 class DockActivity : Activity(), DockScreen.Host {
     companion object {
-        const val EXTRA_CHARGER = "dev.homedroid.dock.CHARGER"
+        const val EXTRA_CHARGER = "dev.pidroid.dock.CHARGER"
 
         /** True while the dock is in the foreground, so plugging in doesn't offer it twice. */
         @Volatile var visible = false

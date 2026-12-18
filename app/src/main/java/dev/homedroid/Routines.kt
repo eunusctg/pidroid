@@ -187,7 +187,7 @@ class Routines(context: Context, private val ai: Ai) {
         require(url.startsWith("https://") || url.startsWith("http://")) { "only web addresses" }
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000; readTimeout = 20_000; instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "Homedroid/0.9 (+https://github.com/sudiptacmd/homedroid)")
+            setRequestProperty("User-Agent", "piDroid/2.0 (+https://github.com/eunusctg/pidroid)")
         }
         try {
             if (conn.responseCode !in 200..299) throw IOException("HTTP ${conn.responseCode}")

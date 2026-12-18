@@ -35,7 +35,7 @@ class CameraService : Service() {
         @Volatile var instance: CameraService? = null
             private set
         private const val CHANNEL = "camera"
-        private const val STOP = "dev.homedroid.STOP_CAMERA"
+        private const val STOP = "dev.pidroid.STOP_CAMERA"
         private const val VIEWER_TIMEOUT_MS = 15_000L
         fun arm(ctx: Context) = ctx.startForegroundService(Intent(ctx, CameraService::class.java))
         fun stop(ctx: Context) = ctx.stopService(Intent(ctx, CameraService::class.java))

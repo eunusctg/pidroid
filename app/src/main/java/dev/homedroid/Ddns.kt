@@ -230,7 +230,7 @@ class Ddns(ctx: Context) {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             requestMethod = method
             connectTimeout = 10_000; readTimeout = 15_000
-            setRequestProperty("User-Agent", "Homedroid")
+            setRequestProperty("User-Agent", "piDroid")
             auth?.let { setRequestProperty("Authorization", it) }
             if (body != null) {
                 doOutput = true

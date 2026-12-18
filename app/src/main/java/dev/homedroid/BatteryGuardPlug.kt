@@ -17,7 +17,7 @@ object BatteryGuardPlug {
             connectTimeout = connectMs; readTimeout = readMs
             instanceFollowRedirects = false
             requestMethod = method
-            setRequestProperty("User-Agent", "Homedroid")
+            setRequestProperty("User-Agent", "piDroid")
             if (method == "POST") { doOutput = true; setFixedLengthStreamingMode(0) }
         }
         try {

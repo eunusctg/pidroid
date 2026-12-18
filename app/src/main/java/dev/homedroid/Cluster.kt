@@ -410,8 +410,8 @@ class ClusterReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val APPROVE = "dev.homedroid.CLUSTER_APPROVE"
-        const val REJECT = "dev.homedroid.CLUSTER_REJECT"
+        const val APPROVE = "dev.pidroid.CLUSTER_APPROVE"
+        const val REJECT = "dev.pidroid.CLUSTER_REJECT"
     }
 }
 
@@ -436,7 +436,7 @@ class Discovery(private val ctx: Context, private val cluster: Cluster) {
 
     fun advertise() = main.post {
         val info = NsdServiceInfo().apply {
-            serviceName = "Homedroid ${cluster.name}".take(60)
+            serviceName = "piDroid ${cluster.name}".take(60)
             serviceType = TYPE
             port = ClusterState.PORT
             setAttribute("id", cluster.state.id)
@@ -456,7 +456,7 @@ class Discovery(private val ctx: Context, private val cluster: Cluster) {
         if (running || System.currentTimeMillis() - lastSearch < 15_000) return@post
         running = true
         lastSearch = System.currentTimeMillis()
-        lock = ctx.applicationContext.getSystemService(WifiManager::class.java).createMulticastLock("homedroid:discovery")
+        lock = ctx.applicationContext.getSystemService(WifiManager::class.java).createMulticastLock("pidroid:discovery")
             .apply { setReferenceCounted(false); acquire() }
         val l = object : NsdManager.DiscoveryListener {
             override fun onDiscoveryStarted(type: String) {}
@@ -495,7 +495,7 @@ class Discovery(private val ctx: Context, private val cluster: Cluster) {
                         val id = i.attributes["id"]?.toString(Charsets.UTF_8)
                         val host = i.host?.hostAddress
                         if (id != null && Peer.ID.matches(id) && host != null && Peer.validHost(host) && id != cluster.state.id) {
-                            found[id] = Found(id, i.serviceName.removePrefix("Homedroid "), host, i.port, System.currentTimeMillis())
+                            found[id] = Found(id, i.serviceName.removePrefix("piDroid "), host, i.port, System.currentTimeMillis())
                             cluster.onDiscovered(id, host, i.port)
                         }
                         resolveNext()
@@ -512,6 +512,6 @@ class Discovery(private val ctx: Context, private val cluster: Cluster) {
     }
 
     companion object {
-        private const val TYPE = "_homedroid._tcp"
+        private const val TYPE = "_pidroid._tcp"
     }
 }

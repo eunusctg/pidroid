@@ -443,7 +443,7 @@ class MacroPadActivity : MobileActivity() {
         sheet.body.addView(expiry)
         val address = Device.localIps().firstOrNull()?.let { "http://${if (':' in it) "[$it]" else it}:${Config(this).dashboardPort}" } ?: "http://<phone-address>:${Config(this).dashboardPort}"
         val command = "homedroid-desktop pair $address ${code.getString("code")}"
-        sheet.body.addView(design.text("1. Install piDroid Desktop from github.com/sudiptacmd/homedroid/releases.\n\n2. On your computer, run the command below or pair using its local page.\n\n3. Keep piDroid Desktop running. Your buttons light up when actions are acknowledged.", TypeStyle.BodyMedium), design.lp(top = 20))
+        sheet.body.addView(design.text("1. Install piDroid Desktop from github.com/eunusctg/pidroid/releases.\n\n2. On your computer, run the command below or pair using its local page.\n\n3. Keep piDroid Desktop running. Your buttons light up when actions are acknowledged.", TypeStyle.BodyMedium), design.lp(top = 20))
         sheet.body.addView(design.text(command, TypeStyle.BodyMedium).apply { setTextIsSelectable(true) }, design.lp(top = 16))
         sheet.body.addView(design.button("Copy pairing command", ButtonKind.Tonal, Icon.Copy) { design.copy("Pairing command", command, sensitive = true) }, design.lp(top = 12))
         val tick = object : Runnable {

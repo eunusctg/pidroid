@@ -72,7 +72,7 @@ test('grouping records and checks, and splitting long TXT values', () => {
 
 // ---- the repeater ----
 test('repeater names, passphrases and traffic rates', () => {
-  assert.equal(H.repeaterName(''), 'DIRECT-hd-Homedroid'); assert.equal(H.repeaterName('Guest net'), 'DIRECT-hd-Guest net'); assert.equal(H.repeaterName('DIRECT-ab-Mine'), 'DIRECT-ab-Mine');
+  assert.equal(H.repeaterName(''), 'DIRECT-hd-piDroid'); assert.equal(H.repeaterName('Guest net'), 'DIRECT-hd-Guest net'); assert.equal(H.repeaterName('DIRECT-ab-Mine'), 'DIRECT-ab-Mine');
   assert.equal(H.repeaterName('DIRECT-Mine'), 'DIRECT-hd-Mine'); assert.equal(H.repeaterName('x'.repeat(40)), 'DIRECT-hd-' + 'x'.repeat(22)); assert.equal(H.repeaterName('Café'), 'DIRECT-hd-Caf');
   assert.equal(H.repeaterPassOk('abcd-efgh-jkmn'), true); assert.equal(H.repeaterPassOk('short'), false); assert.equal(H.repeaterPassOk('x'.repeat(64)), false); assert.equal(H.repeaterPassOk('pässword12'), false);
   assert.deepEqual(plain(H.repeaterRates({bytesUp: 1000, bytesDown: 5000}, {bytesUp: 3000, bytesDown: 9000}, 2000)), {up: 1000, down: 2000});
@@ -231,7 +231,7 @@ test('mock mail: accounts, passwords and the certificate', async t => {
 });
 test('mock repeater: switch, permission, settings and traffic', async t => {
   const r = await mock(t), s = (await r('repeater')).data;
-  assert.equal(s.state, 'off'); assert.equal(s.enabled, false); assert.equal(s.network.name, 'DIRECT-hd-Homedroid'); assert.equal(s.proxy.allowLan, false); assert.equal(s.instructions.length, 6); assert.ok(s.limits.length >= 4);
+  assert.equal(s.state, 'off'); assert.equal(s.enabled, false); assert.equal(s.network.name, 'DIRECT-hd-piDroid'); assert.equal(s.proxy.allowLan, false); assert.equal(s.instructions.length, 6); assert.ok(s.limits.length >= 4);
   assert.equal(s.wifiQr, `WIFI:T:WPA;S:${s.network.name};P:${s.network.passphrase};;`);
   assert.equal((await r('repeater', 'POST', {passphrase: 'short'})).status, 400); assert.equal((await r('repeater', 'POST', {band: '6'})).status, 400);
   const set = (await r('repeater', 'POST', {name: 'Guest', band: '5', allowLan: true})).data; assert.equal(set.network.name, 'DIRECT-hd-Guest'); assert.equal(set.network.band, '5'); assert.equal(set.proxy.allowLan, true);

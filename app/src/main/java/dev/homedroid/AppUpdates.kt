@@ -192,7 +192,7 @@ object AppUpdates {
         if (pypiApps.isNotEmpty()) {
             val versionName = runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }
                 .getOrNull().orEmpty().ifEmpty { "unknown" }
-            val userAgent = "Homedroid/$versionName"
+            val userAgent = "piDroid/$versionName"
             for (app in pypiApps) {
                 val (instVer, pyVer) = readPypiInstalled(alpine, app.update)
                 val pkg = app.update.packageName

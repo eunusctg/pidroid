@@ -89,7 +89,7 @@ object Storage {
     /** The folder [app] would use on [volume]. */
     fun folderOn(volume: Volume, app: AppDef) =
         if (volume.appDirOnly) File(volume.appDir, app.storageFolder)
-        else File(volume.root, "Homedroid/${app.storageFolder}")
+        else File(volume.root, "piDroid/${app.storageFolder}")
 
     /** Whether using [volume] needs [requestAccess] first. */
     fun needsAccess(volume: Volume) = !volume.appDirOnly && !volume.privateMount

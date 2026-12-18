@@ -79,7 +79,7 @@ object Terminal {
         val shell = try {
             Socket().apply { connect(InetSocketAddress("127.0.0.1", port()), 3000) }
         } catch (e: IOException) {
-            android.util.Log.w("Homedroid", "web terminal: can't reach sshd on 127.0.0.1:${port()}", e)
+            android.util.Log.w("piDroid", "web terminal: can't reach sshd on 127.0.0.1:${port()}", e)
             ws.send("The shell service isn't running yet, so the terminal can't start. Try again in a moment.\r\n".toByteArray())
             ws.close()
             return

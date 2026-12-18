@@ -27,7 +27,7 @@ import java.net.URL
  * Android 12 and later once Homedroid itself installed the version being replaced.
  */
 object Updater {
-    private const val REPO = "sudiptacmd/homedroid"
+    private const val REPO = "eunusctg/pidroid"
     private const val CHANNEL = "updates"
     private const val NOTIFICATION_ID = 2
     private const val CHECK_EVERY_MS = 6 * 3600_000L
@@ -74,7 +74,7 @@ object Updater {
     }
 
     /** Intent extra that makes [MainActivity] show the install-updates disclosure and then Android's setting. */
-    const val EXTRA_ALLOW_INSTALLS = "dev.homedroid.ALLOW_INSTALLS"
+    const val EXTRA_ALLOW_INSTALLS = "dev.pidroid.ALLOW_INSTALLS"
     const val ALLOW_NOTIFICATION_ID = 3
 
     /** True while Android would still ask for "Install unknown apps" (cheap, local, no network). */

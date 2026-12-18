@@ -7,7 +7,7 @@ android {
   compileSdk = 36
 
   defaultConfig {
-    applicationId = "dev.homedroid"
+    applicationId = "dev.pidroid"
     minSdk = 26
     targetSdk = 36
     versionCode = 20010
