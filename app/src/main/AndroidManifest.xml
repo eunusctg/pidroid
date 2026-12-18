@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-permission android:name="android.permission.TRANSMIT_IR" />
+    <uses-feature android:name="android.hardware.consumerir" android:required="false" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- Wi-Fi repeater: hosting a Wi-Fi Direct group. Nearby devices on Android 13+, location before. -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" android:usesPermissionFlags="neverForLocation" tools:targetApi="33" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" android:maxSdkVersion="32" />
+    <uses-feature android:name="android.hardware.wifi.direct" android:required="false" />
+    <!-- Finding other Homedroid phones on the network (mDNS) for a cluster. -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Optional fingerprint or face unlock for the app lock. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Android 9 only: checking for an enrolled fingerprint there goes through FingerprintManager. -->
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" android:maxSdkVersion="28" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Dock mode: opening over the lock screen when the phone is plugged in (see DockLauncher). -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Updating the app from the web dashboard. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Lets Android skip its confirmation for an app update when the user turns on "Install app updates without asking" (Android 12+). -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+
+    <!-- Only when the user moves app data to shared storage, an SD card or a USB drive. Android 10 and older
+         use the two runtime permissions; Android 11+ uses All files access (see Storage.kt). -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+
+    <queries>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+    </queries>
+
+    <!-- Cleartext HTTP is allowed: the app talks to its own servers on 127.0.0.1 (llama.cpp on
+         :8091) and to LAN services the user points it at (Ollama, feeds, ntfy). Android's default
+         blocked these silently, so on-phone AI never became ready in 0.9.0. -->
+    <application
+        android:allowBackup="false"
+        android:supportsRtl="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:requestLegacyExternalStorage="true"
+        android:usesCleartextTraffic="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".AppsActivity"
+            android:exported="false"
+            android:label="@string/label_apps"
+            android:parentActivityName=".MainActivity" />
+
+        <activity android:name=".MacroPadActivity" android:exported="false"
+            android:label="MacroPads" android:windowSoftInputMode="adjustResize" />
+        <service android:name=".DesktopWebcamService" android:exported="false"
+            android:foregroundServiceType="camera" />
+
+        <activity android:name=".SettingsActivity" android:exported="false"
+            android:label="@string/label_settings" android:parentActivityName=".MainActivity" />
+        <activity android:name=".DashboardActivity" android:exported="false"
+            android:label="@string/label_dashboard" android:windowSoftInputMode="adjustResize"
+            android:enableOnBackInvokedCallback="true"
+            android:parentActivityName=".MainActivity" />
+
+        <activity android:name=".LockActivity" android:exported="false"
+            android:label="@string/label_lock" android:launchMode="singleTop"
+            android:excludeFromRecents="true" android:windowSoftInputMode="adjustResize"
+            android:enableOnBackInvokedCallback="true" />
+
+        <!-- Dock mode: a full-screen bedside clock. Handles rotation itself so the clock never flickers. -->
+        <activity android:name=".DockActivity" android:exported="false"
+            android:label="@string/label_dock"
+            android:theme="@style/DockTheme"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:enableOnBackInvokedCallback="true" />
+        <!-- The screen saver's settings gear opens the dock's customisation sheet. -->
+        <activity-alias android:name=".DockSettings" android:exported="true"
+            android:label="@string/dock_dream_label"
+            android:targetActivity=".DockActivity" />
+
+        <service
+            android:name=".DockDream"
+            android:exported="true"
+            android:label="@string/dock_dream_label"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="android.service.dream" android:resource="@xml/dock_dream" />
+        </service>
+
+        <service
+            android:name=".ServerService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Runs user-configured server daemons (SSH, web server, tunnels, Tailscale)" />
+        </service>
+
+        <service android:name=".CameraService" android:exported="false"
+            android:foregroundServiceType="camera|microphone" />
+
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver android:name=".Updater$UpdateReceiver" android:exported="false" />
+        <receiver android:name=".ClusterReceiver" android:exported="false" />
+
+        <receiver android:name=".StatusWidget" android:exported="true" android:label="@string/widget_status_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/status_widget_info" />
+        </receiver>
+
+        <receiver android:name=".DockClockWidget" android:exported="true" android:label="@string/widget_clock_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/dock_clock_widget_info" />
+        </receiver>
+    </application>
+</manifest>
