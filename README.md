@@ -7,13 +7,13 @@
 
 # piDroid: turn an old Android phone into a home & web server
 
-[![Debug Release](https://img.shields.io/github/v/release/eunusctg/pidrive?include_prereleases&label=debug%20apk&color=2ea043)](https://github.com/eunusctg/pidrive/releases/tag/debug-latest)
-[![Build Debug APK](https://img.shields.io/github/actions/workflow/status/eunusctg/pidrive/build-debug-apk.yml?branch=main&label=build)](https://github.com/eunusctg/pidrive/actions/workflows/build-debug-apk.yml)
+[![Debug Release](https://img.shields.io/github/v/release/eunusctg/pidroid?include_prereleases&label=debug%20apk&color=2ea043)](https://github.com/eunusctg/pidroid/releases/tag/debug-latest)
+[![Build Debug APK](https://img.shields.io/github/actions/workflow/status/eunusctg/pidroid/build-debug-apk.yml?branch=main&label=build)](https://github.com/eunusctg/pidroid/actions/workflows/build-debug-apk.yml)
 [![GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-3ddc84)](LICENSE)
 ![Android 8+](https://img.shields.io/badge/Android-8%2B-3ddc84)
 ![No root](https://img.shields.io/badge/root-not%20needed-00e5ff)
 
-**[Download Debug APK](https://github.com/eunusctg/pidrive/releases/tag/debug-latest) · [Actions Builds](https://github.com/eunusctg/pidrive/actions/workflows/build-debug-apk.yml) · [All Releases](https://github.com/eunusctg/pidrive/releases) · [Desktop Companion](#pidroid-desktop) · [Report an Issue](https://github.com/eunusctg/pidrive/issues)**
+**[Download Debug APK](https://github.com/eunusctg/pidroid/releases/tag/debug-latest) · [Actions Builds](https://github.com/eunusctg/pidroid/actions/workflows/build-debug-apk.yml) · [All Releases](https://github.com/eunusctg/pidroid/releases) · [Desktop Companion](#pidroid-desktop) · [Report an Issue](https://github.com/eunusctg/pidroid/issues)**
 
 That phone in your drawer still has a CPU, a camera, Wi-Fi and storage. **piDroid turns an old Android phone into a full self-hosted home server and aaPanel-style web hosting platform**: WordPress, Laravel, Flarum, Next.js, React, FastAPI, MariaDB/MySQL, PostgreSQL, Caddy with SSL/TLS, Cloudflare Tunnels, Jellyfin, a NAS for USB drives and microSD cards, photo backup, local AI, and home automation. Install one APK, start the server, and open the web dashboard. **No root or Termux required.**
 
@@ -33,9 +33,9 @@ piDroid requires **Android 8.0+**. A 64-bit (`arm64-v8a`) device is recommended;
 
 | Build | Download |
 |---|---|
-| Latest Debug APK (`arm64-v8a` / `x86_64`) | [pidroid-debug.apk](https://github.com/eunusctg/pidrive/releases/download/debug-latest/pidroid-debug.apk) |
-| Checksum | [SHA256SUMS.txt](https://github.com/eunusctg/pidrive/releases/download/debug-latest/SHA256SUMS.txt) |
-| Release Page | [debug-latest](https://github.com/eunusctg/pidrive/releases/tag/debug-latest) |
+| Latest Debug APK (`arm64-v8a` / `x86_64`) | [pidroid-debug.apk](https://github.com/eunusctg/pidroid/releases/download/debug-latest/pidroid-debug.apk) |
+| Checksum | [SHA256SUMS.txt](https://github.com/eunusctg/pidroid/releases/download/debug-latest/SHA256SUMS.txt) |
+| Release Page | [debug-latest](https://github.com/eunusctg/pidroid/releases/tag/debug-latest) |
 
 Install on your phone by opening the APK and allowing installation from your browser or file manager, or via ADB:
 
@@ -236,6 +236,6 @@ To rebuild native binaries from scratch (`proot`, `sshd`, `cloudflared`, `ffmpeg
 
 ## Credits and license
 
-**piDroid** (`eunusctg/pidrive`) is based on **Homedroid** by Sudipta Goswami and contributors, extended with an aaPanel-style Web Hosting panel, 1-Click Software installer, expanded PHP/Node/Python/Go/database stacks, and automated GitHub Actions debug APK releases.
+**piDroid** (`eunusctg/pidroid`) is based on **Homedroid** by Sudipta Goswami and contributors, extended with an aaPanel-style Web Hosting panel, 1-Click Software installer, expanded PHP/Node/Python/Go/database stacks, and automated GitHub Actions debug APK releases.
 
 Licensed under the [GNU General Public License v3.0](LICENSE). Bundled components retain their respective licenses; see [THIRD_PARTY.md](THIRD_PARTY.md).
