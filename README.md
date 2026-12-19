@@ -23,7 +23,7 @@ That phone in your drawer still has a CPU, a camera, Wi-Fi and storage. **piDroi
 - **A personal file server without a PC running 24/7.** Turn a spare Android phone into a home NAS for documents, photos, and backups accessible over your LAN, Tailscale, or Cloudflare Tunnel.
 - **A second life for spare Android phones.** Run Jellyfin, Immich, Home Assistant, Gitea, Uptime Kuma, Navidrome, Memos, and local AI right on hardware you already own.
 
-<img src="docs/screenshots/dashboard-overview-dark.png" width="1000" alt="piDroid web dashboard overview with server health and live vitals">
+<img src="docs/screenshots/pidroid%20web.png" width="1000" alt="piDroid web dashboard overview with server health and live vitals">
 
 *Dashboard screenshots use the web dashboard with mock API data. Phone screenshots are from an emulator.*
 
@@ -238,6 +238,6 @@ To rebuild native binaries from scratch (`proot`, `sshd`, `cloudflared`, `ffmpeg
 
 ## Credits and license
 
-**piDroid** (`eunusctg/pidroid`) is based on **Homedroid** by Sudipta Goswami and contributors, extended with an aaPanel-style Web Hosting panel, 1-Click Software installer, expanded PHP/Node/Python/Go/database stacks, and automated GitHub Actions debug APK releases.
+**piDroid** (`eunusctg/pidroid`) is based on **Homedroid**  extended with an aaPanel-style Web Hosting panel, 1-Click Software installer, expanded PHP/Node/Python/Go/database stacks, and automated GitHub Actions debug APK releases.
 
 Licensed under the [GNU General Public License v3.0](LICENSE). Bundled components retain their respective licenses; see [THIRD_PARTY.md](THIRD_PARTY.md).
