@@ -92,6 +92,7 @@ For remote access behind CGNAT without router port forwarding, enable **Tailscal
 | PostgreSQL | Relational SQL database server with SCRAM-SHA-256 auth | 5432 |
 | phpMyAdmin | Web database manager for MariaDB / MySQL | 8082 |
 | Adminer | Unified web database manager for PostgreSQL, MariaDB, and SQLite | 8084 |
+| Discourse | Community forum & discussion CMS (PostgreSQL + Valkey + Rails) | 8094 |
 | Valkey (Redis) | In-memory cache and message broker | 6379 |
 | Jellyfin | Media library with phone hardware encoding through MediaCodec | 8096 |
 | Audiobookshelf | Audiobook and podcast libraries with listening progress | 13378 |
@@ -183,6 +184,7 @@ Typical figures so you can plan what fits on your phone. Modules you turn off us
 | Navidrome | 35–90 MB | low | Direct audio streaming uses very little CPU; library scans are brief. |
 | PostgreSQL | 40–150 MB | low | Grows with active connections, shared buffers, and complex SQL queries. |
 | Adminer | 12–35 MB | low | Only active while you browse PostgreSQL, MariaDB, or SQLite databases. |
+| Discourse | 0.9–1.8 GB | high | PostgreSQL, Valkey and Ruby on Rails stay resident; first-run migrations and rebuilding assets use every core briefly. |
 
 ## Phone app, dashboard & tools
 

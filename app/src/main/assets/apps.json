@@ -1671,5 +1671,105 @@
       "file": "/usr/local/share/adminer.version",
       "target": "6.3.3"
     }
+  },
+  {
+    "id": "discourse",
+    "name": "Discourse",
+    "description": "Open-source community forum and discussion CMS (Ruby on Rails + PostgreSQL + Valkey). Needs ~1.5–2 GB free RAM; first boot runs database migrations (allow 1–3 minutes before opening). Admin login: admin / password under Connection details.",
+    "port": 8094,
+    "size": "≈ 1.4 GB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "bitnamilegacy/discourse:3.5.0-debian-12-r0"
+    },
+    "install": "apk add --no-cache postgresql17 postgresql17-contrib postgresql17-client valkey valkey-lua su-exec",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "db",
+        "sysvipc": true,
+        "env": {
+          "POSTGRES_PASSWORD": "{{secret}}"
+        },
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "PGDATA=/var/lib/discourse/postgres\nSOCK=/run/discourse-postgres\nrm -rf \"$SOCK\"\nmkdir -p \"$PGDATA\" \"$SOCK\"\nchown -R postgres:postgres \"$PGDATA\" \"$SOCK\"\nchmod 700 \"$PGDATA\" \"$SOCK\"\nif [ ! -s \"$PGDATA/PG_VERSION\" ]; then\n  pw=$(mktemp /tmp/discourse-pgpw.XXXXXX)\n  chmod 600 \"$pw\"\n  printf '%s' \"$POSTGRES_PASSWORD\" > \"$pw\"\n  chown postgres:postgres \"$pw\"\n  su-exec postgres initdb -D \"$PGDATA\" -U postgres --pwfile=\"$pw\" --auth-host=scram-sha-256 --auth-local=scram-sha-256 --encoding=UTF8\n  rm -f \"$pw\"\nfi\nif [ ! -f \"$PGDATA/.discourse-init-done\" ]; then\n  su-exec postgres pg_ctl -D \"$PGDATA\" -o \"-c listen_addresses='' -c unix_socket_directories=$SOCK -c dynamic_shared_memory_type=mmap\" -w start\n  if ! PGPASSWORD=\"$POSTGRES_PASSWORD\" su-exec postgres psql -h \"$SOCK\" -U postgres -tAc \"SELECT 1 FROM pg_database WHERE datname='discourse'\" | grep -q 1; then\n    PGPASSWORD=\"$POSTGRES_PASSWORD\" su-exec postgres createdb -h \"$SOCK\" -U postgres discourse\n  fi\n  PGPASSWORD=\"$POSTGRES_PASSWORD\" su-exec postgres psql -h \"$SOCK\" -U postgres -d discourse -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION IF NOT EXISTS hstore; CREATE EXTENSION IF NOT EXISTS pg_trgm;'\n  su-exec postgres pg_ctl -D \"$PGDATA\" -m fast -w stop\n  touch \"$PGDATA/.discourse-init-done\"\nfi\nexec su-exec postgres postgres -D \"$PGDATA\" -c listen_addresses=127.0.0.1 -c port=5434 -c dynamic_shared_memory_type=mmap -c unix_socket_directories=\"$SOCK\" -c shared_buffers=48MB -c max_connections=35"
+        ],
+        "binds": [
+          [
+            "@data/postgres",
+            "/var/lib/discourse/postgres"
+          ]
+        ]
+      },
+      {
+        "name": "valkey",
+        "env": {
+          "VALKEY_PASSWORD": "{{secret}}"
+        },
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "umask 077\nmkdir -p /var/lib/discourse-valkey\nprintf 'requirepass %s\\n' \"$VALKEY_PASSWORD\" > /var/lib/discourse-valkey/valkey.conf\nm=/usr/lib/valkey/modules/lua.so\nif [ -f \"$m\" ]; then\n  printf 'loadmodule %s\\n' \"$m\" >> /var/lib/discourse-valkey/valkey.conf\nelse\n  case \"$(valkey-server --version 2>/dev/null)\" in\n    *v=[0-8].*) ;;\n    *) echo 'Homedroid: valkey-lua is not installed, Lua scripts (EVAL) will fail; update or reinstall this module' ;;\n  esac\nfi\nif valkey-server --check-system 2>/dev/null | grep -Eq '^\\[madvise-free-fork-bug\\]\\.\\.\\.(WARNING:|skipped)$'; then\n  exec valkey-server /var/lib/discourse-valkey/valkey.conf --bind 127.0.0.1 --port 6381 --dir /var/lib/discourse-valkey --save '' --appendonly no --shutdown-on-sigterm save --ignore-warnings ARM64-COW-BUG\nfi\nexec valkey-server /var/lib/discourse-valkey/valkey.conf --bind 127.0.0.1 --port 6381 --dir /var/lib/discourse-valkey --save '60 1'"
+        ]
+      },
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "HOME": "/root",
+          "TMPDIR": "/tmp",
+          "PASSENGER_INSTANCE_REGISTRY_DIR": "/tmp",
+          "DISABLE_SPRING": "1",
+          "DISCOURSE_HOST": "localhost",
+          "DISCOURSE_PORT_NUMBER": "8094",
+          "DISCOURSE_EXTERNAL_HTTP_PORT_NUMBER": "8094",
+          "DISCOURSE_ENABLE_HTTPS": "no",
+          "DISCOURSE_PRECOMPILE_ASSETS": "no",
+          "DISCOURSE_EXTRA_CONF_CONTENT": "",
+          "DISCOURSE_PASSENGER_SPAWN_METHOD": "direct",
+          "DISCOURSE_PASSENGER_EXTRA_FLAGS": "--address 0.0.0.0 --max-pool-size 1 --min-instances 1 --no-friendly-error-pages",
+          "DISCOURSE_USERNAME": "admin",
+          "DISCOURSE_EMAIL": "admin@example.com",
+          "DISCOURSE_DATABASE_HOST": "127.0.0.1",
+          "DISCOURSE_DATABASE_PORT_NUMBER": "5434",
+          "DISCOURSE_DATABASE_NAME": "discourse",
+          "DISCOURSE_DATABASE_USER": "postgres",
+          "DISCOURSE_DATABASE_PASSWORD": "{{secret}}",
+          "POSTGRESQL_CLIENT_DATABASE_HOST": "127.0.0.1",
+          "POSTGRESQL_CLIENT_DATABASE_PORT_NUMBER": "5434",
+          "DISCOURSE_REDIS_HOST": "127.0.0.1",
+          "DISCOURSE_REDIS_PORT_NUMBER": "6381",
+          "DISCOURSE_REDIS_PASSWORD": "{{secret}}",
+          "DISCOURSE_REDIS_USE_SSL": "no",
+          "ALLOW_EMPTY_PASSWORD": "no",
+          "DISCOURSE_SKIP_BOOTSTRAP": "no"
+        },
+        "binds": [
+          [
+            "@data/discourse",
+            "/bitnami/discourse"
+          ]
+        ],
+        "run": [
+          "/bin/bash",
+          "-ec",
+          "mkdir -p /bitnami/discourse/plugins /bitnami/discourse/public/backups /bitnami/discourse/public/uploads /tmp\nrm -f /opt/bitnami/discourse/passenger.*.pid /opt/bitnami/discourse/tmp/pids/*.pid\nif [ ! -s /bitnami/discourse/.homedroid-password ]; then\n  (umask 077\n   pw=\"Pd$(od -An -N10 -tx1 /dev/urandom | tr -d ' \\n')\"\n   [ \"${#pw}\" -eq 22 ]\n   printf '%s\\n' \"$pw\" > /bitnami/discourse/.homedroid-password.new\n   mv /bitnami/discourse/.homedroid-password.new /bitnami/discourse/.homedroid-password)\nfi\nexport DISCOURSE_PASSWORD=\"$(tr -d '\\r\\n' < /bitnami/discourse/.homedroid-password)\"\necho 'Waiting for PostgreSQL on 127.0.0.1:5434...'\ni=0; until (echo >/dev/tcp/127.0.0.1/5434) >/dev/null 2>&1; do i=$((i+1)); if [ \"$i\" -gt 60 ]; then echo 'PostgreSQL did not start on 127.0.0.1:5434'; exit 1; fi; sleep 2; done\necho 'Waiting for Valkey on 127.0.0.1:6381...'\ni=0; until (echo >/dev/tcp/127.0.0.1/6381) >/dev/null 2>&1; do i=$((i+1)); if [ \"$i\" -gt 30 ]; then echo 'Valkey did not start on 127.0.0.1:6381'; exit 1; fi; sleep 1; done\nexec /opt/bitnami/scripts/discourse/entrypoint.sh /opt/bitnami/scripts/discourse/run.sh"
+        ]
+      }
+    ],
+    "connection": {
+      "username": "admin",
+      "passwordFile": "@data/discourse/.homedroid-password"
+    },
+    "update": {
+      "kind": "oci"
+    }
   }
 ]

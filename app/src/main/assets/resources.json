@@ -45,5 +45,6 @@
   "memos": {"ram": "25–60 MB", "cpu": "low", "note": "Single Go binary with SQLite; light on both CPU and memory."},
   "navidrome": {"ram": "35–90 MB", "cpu": "low", "note": "Direct audio streaming uses very little CPU; library scans are brief."},
   "postgresql": {"ram": "40–150 MB", "cpu": "low", "note": "Grows with active connections, shared buffers, and complex SQL queries."},
-  "adminer": {"ram": "12–35 MB", "cpu": "low", "note": "Only active while you browse PostgreSQL, MariaDB, or SQLite databases."}
+  "adminer": {"ram": "12–35 MB", "cpu": "low", "note": "Only active while you browse PostgreSQL, MariaDB, or SQLite databases."},
+  "discourse": {"ram": "0.9–1.8 GB", "cpu": "high", "note": "PostgreSQL, Valkey and Ruby on Rails stay resident; first-run migrations and rebuilding assets use every core briefly."}
 }
