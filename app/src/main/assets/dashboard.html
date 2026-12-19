@@ -1182,6 +1182,16 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
 .wh-tree button:first-child { border-top: 0; }
 .wh-tree button:hover, .wh-tree button[aria-current="true"] { background: var(--accent-soft); color: var(--accent); }
 .wh-type-pill { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+/* Custom cPanel & Multi-Engine Web Stacks */
+.cp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 10px; }
+.cp-tile { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--text); text-decoration: none; text-align: left; cursor: pointer; font: inherit; transition: border-color .15s, background .15s, transform .12s; }
+.cp-tile:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); }
+.cp-tile .cp-ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); flex-shrink: 0; border: 1px solid var(--line); }
+.cp-tile .cp-t { font-weight: 600; font-size: var(--text-sm); line-height: 1.25; }
+.cp-tile .cp-h { font-size: var(--text-xs); color: var(--muted); line-height: 1.3; margin-top: 2px; }
+.cp-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; font-size: var(--text-sm); font-weight: 700; letter-spacing: .02em; }
+.cp-stack-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.wh-eng-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 </style>
 </head>
 <body>
@@ -1724,8 +1734,12 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
 
     <section data-view="web-hosting" class="hidden">
       <div class="page-head">
-        <div class="grow"><h1>Web hosting</h1><div class="sub">aaPanel-style Caddy control panel: virtual hosts, PHP 8.4 sites, reverse proxies, URL rewrites, Caddyfile and file editor.</div></div>
-        <button class="btn primary" data-act="whCreateSite"><svg class="i"><use href="#i-plus"/></svg>Add website</button>
+        <div class="grow"><h1>Web hosting &amp; cPanel</h1><div class="sub">Custom cPanel for server management: Caddy, Nginx, Apache, OpenLiteSpeed, LiteSpeed, 1-click LEMP/LAMP/OLS stacks, websites, SSL &amp; config editor.</div></div>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <button class="btn" data-act="whSubTab" data-t="cpanel"><svg class="i"><use href="#i-cluster"/></svg>cPanel</button>
+          <button class="btn" data-act="whSubTab" data-t="servers"><svg class="i"><use href="#i-sliders"/></svg>Servers &amp; Stacks</button>
+          <button class="btn primary" data-act="whCreateSite"><svg class="i"><use href="#i-plus"/></svg>Add website</button>
+        </div>
       </div>
       <div id="whBody"><div class="grid"><div class="card pad"><div class="skeleton" style="height:22px;width:45%"></div><div class="skeleton" style="height:14px;width:75%;margin-top:12px"></div></div><div class="card pad"><div class="skeleton" style="height:22px;width:45%"></div><div class="skeleton" style="height:14px;width:75%;margin-top:12px"></div></div></div></div>
     </section>
@@ -8921,8 +8935,9 @@ registerPage('domains', renderDomains, 0);
 
 // ---- Web Hosting (aaPanel-style) -------------------------------------------------------
 const wh = {
-  data: null, subtab: 'sites', q: '', typeFilter: 'all',
-  appQ: '', appCat: 'all',
+  data: null, subtab: 'cpanel', q: '', typeFilter: 'all',
+  appQ: '', appCat: 'all', cpQ: '',
+  cfgEngine: 'caddy', engDrafts: {}, engDirty: {},
   caddyDraft: null, caddyDirty: false,
   manageTab: 'domain',
   fileSiteId: null, filePath: '', fileEntries: [], fileRootDir: '', editingPath: null, editingContent: '', editingDirty: false,
@@ -9043,20 +9058,39 @@ function whRuntimeNotice(tp, rt) {
 }
 
 async function renderWebHosting() {
-  const [data, mods] = await Promise.all([api('webhosting'), api('modules').catch(() => null)]);
+  const [data, mods, ov] = await Promise.all([
+    api('webhosting'),
+    api('modules').catch(() => null),
+    api('overview').catch(() => null),
+  ]);
   wh.data = data;
   if (!wh.caddyDirty) wh.caddyDraft = data.caddyfile || '';
+  const ec = data.engineConfigs || {};
+  for (const k of ['nginx', 'apache', 'openlitespeed']) {
+    if (!wh.engDirty[k]) wh.engDrafts[k] = ec[k] || '';
+  }
   const activeElement = document.activeElement;
-  if (wh.subtab === 'caddyfile' && activeElement && activeElement.id === 'whCaddyText') {
+  if (wh.subtab === 'caddyfile' && activeElement && (activeElement.id === 'whCaddyText' || activeElement.id === 'whEngCfgText')) {
     if (mods?.job?.running) renderJob(mods.job, $('#whJob'));
     return;
   }
   const c = data.caddy || {}, rt = data.runtimes || {}, sites = data.sites || [], tun = data.tunnel || {}, dbs = data.databases || [];
+  const engines = Array.isArray(data.engines) ? data.engines : [];
+  const stacks = Array.isArray(data.stacks) ? data.stacks : [];
+  const cpanelGroups = Array.isArray(data.cpanel) ? data.cpanel : [];
+  const activeEngId = data.activeEngine || 'caddy';
+  const activeEng = engines.find(e => e.id === activeEngId) || {
+    id: 'caddy', name: 'Caddy v2', shortName: 'Caddy', port: c.port || 8080,
+    running: c.running, state: c.state, enabled: c.enabled, installed: c.binaryPresent !== false, restarts: c.restarts || 0,
+  };
   const runningSites = sites.filter(s => s.enabled).length;
   const sslSitesCount = sites.filter(s => s.sslMode && s.sslMode !== 'off').length;
-  const caddyStateBadge = c.running ? '<span class="badge running">Running</span>'
-    : c.state === 'backoff' ? `<span class="badge backoff">Backoff${c.restarts ? ` (${c.restarts})` : ''}</span>`
-    : c.enabled ? `<span class="badge starting">${esc(c.state || 'starting')}</span>` : '<span class="badge">Stopped</span>';
+  const engStateBadge = e => !e.installed ? '<span class="badge plain">Not installed</span>'
+    : e.running ? '<span class="badge running">Running</span>'
+    : e.state === 'backoff' ? `<span class="badge backoff">Backoff${e.restarts ? ` (${e.restarts})` : ''}</span>`
+    : e.state === 'missing' ? '<span class="badge backoff">Binary missing</span>'
+    : e.enabled ? `<span class="badge starting">${esc(e.state || 'starting')}</span>` : '<span class="badge">Stopped</span>';
+  const caddyStateBadge = engStateBadge(activeEng);
   const tunnelBadge = tun.running ? '<span class="badge running">Tunnel live</span>'
     : tun.state === 'backoff' ? `<span class="badge backoff">Backoff${tun.restarts ? ` (${tun.restarts})` : ''}</span>`
     : tun.enabled ? `<span class="badge starting">${esc(tun.state || 'starting')}</span>`
@@ -9067,7 +9101,125 @@ async function renderWebHosting() {
   const jobBusy = !!mods?.job?.running;
 
   let tabBody = '';
-  if (wh.subtab === 'sites') {
+  if (wh.subtab === 'cpanel') {
+    const cq = (wh.cpQ || '').trim().toLowerCase();
+    const ramUsedMb = ov?.ramTotalMb != null && ov?.ramFreeMb != null ? Math.max(0, ov.ramTotalMb - ov.ramFreeMb) : null;
+    const ramPct = ov?.ramTotalMb ? Math.round((ramUsedMb / ov.ramTotalMb) * 100) : null;
+    const runningDbs = dbs.filter(d => d.running).length;
+    const installedEngs = engines.filter(e => e.installed).length;
+    const cpGroupsHtml = cpanelGroups.map(g => {
+      const items = (g.items || []).filter(t => !cq || [t.label, t.hint, g.title].some(v => String(v || '').toLowerCase().includes(cq)));
+      if (!items.length) return '';
+      const tiles = items.map(t => {
+        const ic = icon(t.icon || 'globe');
+        const inner = `<span class="cp-ic">${ic}</span><div class="grow" style="min-width:0"><div class="cp-t">${esc(t.label)}</div><div class="cp-h">${esc(t.hint || '')}</div></div>`;
+        if (t.action === 'href') {
+          return `<a class="cp-tile" href="${esc(t.target)}">${inner}</a>`;
+        }
+        return `<button type="button" class="cp-tile" data-act="whCpClick" data-ca="${esc(t.action)}" data-ct="${esc(t.target)}" data-cl="${esc(t.label)}" ${t.action === 'stack' && jobBusy ? 'disabled' : ''}>${inner}</button>`;
+      }).join('');
+      return `<div class="card pad">
+        <div class="cp-group-head"><span>${esc(g.title)}</span><span class="badge plain">${items.length}</span></div>
+        <div class="cp-grid">${tiles}</div>
+      </div>`;
+    }).filter(Boolean).join('');
+    tabBody = `
+      <div class="stack">
+        <div class="card pad stack">
+          <div class="minis">
+            <div class="mini"><div class="mini-k">Active Server</div><div class="mini-v" translate="no">${esc(activeEng.shortName || activeEng.name)}</div><div class="hint">${installedEngs} / ${engines.length || 5} engines ready</div></div>
+            <div class="mini"><div class="mini-k">Memory &amp; Uptime</div><div class="mini-v">${ramPct != null ? `${ramPct}%` : '—'}</div><div class="hint">${ramUsedMb != null ? `${Math.round(ramUsedMb)} / ${Math.round(ov.ramTotalMb)} MB` : ''}${ov?.uptime ? ` · up ${esc(ago(ov.uptime))}` : ''}</div></div>
+            <div class="mini"><div class="mini-k">Storage &amp; WWW</div><div class="mini-v">${esc(bytes(c.wwwBytes || 0))}</div><div class="hint">${c.wwwFiles || 0} site files${ov?.storageFreeMb != null ? ` · ${(ov.storageFreeMb / 1024).toFixed(1)} GB free` : ''}</div></div>
+            <div class="mini"><div class="mini-k">Databases</div><div class="mini-v">${runningDbs} / ${dbs.length}</div><div class="hint">${dbs.filter(d => d.installed).length} installed · SQLite ready</div></div>
+          </div>
+          <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+            <input id="whCpSearch" type="search" data-input="whCpSearch" value="${esc(wh.cpQ)}" placeholder="Search cPanel tools (Nginx, LAMP, LEMP, SSL, Terminal, MariaDB)…" aria-label="Search cPanel tools" style="max-width:420px;flex:1">
+            <div class="grow"></div>
+            <button type="button" class="btn sm" data-act="whSubTab" data-t="servers">${icon('sliders')}Manage Servers &amp; Stacks</button>
+            <button type="button" class="btn primary sm" data-act="whCreateSite">${icon('plus')}New Website</button>
+          </div>
+        </div>
+        ${cpGroupsHtml || emptyState('globe', 'No matching cPanel tools.', `<button class="btn" data-act="whCpClear">Clear search</button>`)}
+      </div>`;
+  } else if (wh.subtab === 'servers') {
+    const engCards = engines.map(e => {
+      const eTail = Array.isArray(e.logTail) ? e.logTail.slice(-4) : [];
+      const isLic = e.installMode === 'license';
+      return `<div class="card mod">
+        <div class="mod-head">
+          <div class="avatar module-avatar">${icon('cluster')}</div>
+          <div class="grow">
+            <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
+              <span class="title" translate="no">${esc(e.name)}</span>
+              ${e.active ? '<span class="badge running">Active</span>' : ''}
+            </div>
+            <div class="chips" style="margin-top:4px">
+              ${engStateBadge(e)}
+              <span class="chip mono" translate="no">:${e.port || 8080}</span>
+              ${e.adminPort ? `<span class="chip mono" translate="no">Admin :${e.adminPort}</span>` : ''}
+            </div>
+          </div>
+        </div>
+        <div class="desc">${esc(e.description)}<div class="hint" style="margin-top:6px" translate="no">${esc(e.packageHint || '')}</div></div>
+        ${e.error ? `<div class="hint" style="color:var(--bad);margin-top:6px">${esc(e.error)}</div>` : ''}
+        ${eTail.length && e.state === 'backoff' ? `<pre class="mono" translate="no" style="margin:6px 0 0;padding:8px;border-radius:6px;background:var(--bg);max-height:90px;overflow:auto;font-size:11px">${esc(eTail.join('\n'))}</pre>` : ''}
+        <div class="mod-foot" style="flex-wrap:wrap">
+          ${!e.installed
+            ? (e.id === 'caddy'
+              ? `<a class="btn primary sm" href="https://github.com/eunusctg/pidroid/releases/tag/debug-latest" target="_blank" rel="noopener">${icon('download')}Get Full APK</a>`
+              : `<button type="button" class="btn primary sm" data-act="whEngineInstall" data-e="${esc(e.id)}" data-name="${esc(e.name)}" data-lic="${isLic ? '1' : '0'}" ${jobBusy ? 'disabled' : ''}>${icon('download')}${isLic ? 'Enter License' : 'Install'}</button>`)
+            : `${!e.active ? `<button type="button" class="btn primary sm" data-act="whEngineSelect" data-e="${esc(e.id)}">${icon('check')}Set Active</button>` : ''}
+               ${e.enabled
+                 ? `<button type="button" class="btn sm" data-act="whEngineAct" data-e="${esc(e.id)}" data-a="stop">${icon('power')}Stop</button>`
+                 : `<button type="button" class="btn sm" data-act="whEngineAct" data-e="${esc(e.id)}" data-a="start">${icon('play')}Start</button>`}
+               <button type="button" class="btn sm" data-act="whEngineAct" data-e="${esc(e.id)}" data-a="reload">${icon('sync')}Reload</button>
+               <button type="button" class="btn sm" data-act="whEngineAct" data-e="${esc(e.id)}" data-a="validate">${icon('check')}Test</button>
+               ${e.id !== 'caddy' ? `<button type="button" class="btn ghost sm" data-act="whEnginePort" data-e="${esc(e.id)}" data-port="${e.port || 8090}">${icon('port')}Port</button>` : ''}
+               ${e.id !== 'litespeed' ? `<button type="button" class="btn ghost sm" data-act="whCfgEngine" data-e="${esc(e.id)}">${icon('file')}Config</button>` : ''}
+               <button type="button" class="btn ghost sm" data-act="logs" data-svc="${esc(e.daemonName || e.id)}" data-name="${esc(e.name)}">${icon('logs')}Logs</button>`}
+        </div>
+      </div>`;
+    }).join('');
+
+    const stackCards = stacks.map(s => {
+      const comps = (s.components || []).map(comp => {
+        const low = comp.toLowerCase();
+        const ok = (low.includes('nginx') && s.engineInstalled)
+          || (low.includes('apache') && s.engineInstalled)
+          || (low.includes('openlitespeed') && s.engineInstalled)
+          || (low.includes('caddy') && s.engineInstalled)
+          || (low.includes('mariadb') && s.mariadbInstalled)
+          || (low.includes('php') && s.phpInstalled)
+          || (low.includes('linux') && rt.alpineInstalled);
+        return `<span class="chip">${ok ? '✓ ' : ''}${esc(comp)}</span>`;
+      }).join('');
+      return `<div class="card mod">
+        <div class="mod-head">
+          <div class="avatar module-avatar">${icon('download')}</div>
+          <div class="grow">
+            <div class="title" translate="no">${esc(s.name)}</div>
+            <span class="badge ${s.ready ? 'running' : 'plain'}">${s.ready ? 'Installed' : '1-Click Ready'}</span>
+          </div>
+        </div>
+        <div class="desc">${esc(s.description)}<div class="cp-stack-list">${comps}</div></div>
+        <div class="mod-foot">
+          <button type="button" class="btn ${s.ready ? 'sm' : 'primary sm'}" data-act="whStackInstall" data-s="${esc(s.id)}" data-name="${esc(s.name)}" ${jobBusy ? 'disabled' : ''}>${icon(s.ready ? 'sync' : 'download')}${s.ready ? 'Re-verify &amp; Activate' : `Deploy ${esc(s.shortName)}`}</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    tabBody = `
+      <div class="stack">
+        <div class="stack">
+          <h3 style="margin:0">1-Click Server Stacks (LEMP · LAMP · OpenLiteSpeed · Caddy)</h3>
+          <div class="grid">${stackCards}</div>
+        </div>
+        <div class="stack">
+          <h3 style="margin:0">Web Server Engines</h3>
+          <div class="grid">${engCards}</div>
+        </div>
+      </div>`;
+  } else if (wh.subtab === 'sites') {
     const q = wh.q.trim().toLowerCase();
     const list = sites.filter(s => {
       if (wh.typeFilter !== 'all' && s.type !== wh.typeFilter) return false;
@@ -9317,24 +9469,61 @@ async function renderWebHosting() {
         </div>
       </div>`;
   } else if (wh.subtab === 'caddyfile') {
-    tabBody = `
-      <div class="stack">
-        ${notice('info', 'Editing <span class="mono" translate="no">' + esc(c.caddyfilePath || 'etc/Caddyfile') + '</span> validates syntax with Caddy before reloading and rolls back automatically on error.')}
-        <div class="card pad stack">
-          <div class="row" style="flex-wrap:wrap;gap:8px">
-            <b class="grow" translate="no">${esc(c.caddyfilePath || 'Caddyfile')}</b>
-            <button type="button" class="btn sm" data-act="whCaddyAct" data-a="validate">${icon('check')}Validate config</button>
-            <button type="button" class="btn ghost sm" data-act="whDiscardCaddyfile" ${wh.caddyDirty ? '' : 'disabled'}>Discard edits</button>
-            <button type="button" class="btn ghost sm danger" data-act="whResetCaddyfile">Reset to default</button>
-            <button type="button" class="btn primary sm" data-act="whSaveCaddyfile">${icon('check')}Save &amp; Reload Caddy</button>
+    const selCfg = wh.cfgEngine || 'caddy';
+    const engTabs = [
+      ['caddy', 'Caddyfile'],
+      ['nginx', 'Nginx (nginx.conf)'],
+      ['apache', 'Apache (httpd.conf)'],
+      ['openlitespeed', 'OpenLiteSpeed'],
+    ].map(([k, lbl]) => `<button type="button" class="btn sm ${selCfg === k ? 'primary' : ''}" data-act="whCfgEngine" data-e="${k}">${esc(lbl)}</button>`).join('');
+    if (selCfg === 'caddy') {
+      tabBody = `
+        <div class="stack">
+          <div class="wh-eng-pills">${engTabs}</div>
+          ${notice('info', 'Editing <span class="mono" translate="no">' + esc(c.caddyfilePath || 'etc/Caddyfile') + '</span> validates syntax with Caddy before reloading and rolls back automatically on error.')}
+          <div class="card pad stack">
+            <div class="row" style="flex-wrap:wrap;gap:8px">
+              <b class="grow" translate="no">${esc(c.caddyfilePath || 'Caddyfile')}</b>
+              <button type="button" class="btn sm" data-act="whCaddyAct" data-a="validate">${icon('check')}Validate config</button>
+              <button type="button" class="btn ghost sm" data-act="whDiscardCaddyfile" ${wh.caddyDirty ? '' : 'disabled'}>Discard edits</button>
+              <button type="button" class="btn ghost sm danger" data-act="whResetCaddyfile">Reset to default</button>
+              <button type="button" class="btn primary sm" data-act="whSaveCaddyfile">${icon('check')}Save &amp; Reload Caddy</button>
+            </div>
+            <textarea id="whCaddyText" class="wh-editor" spellcheck="false" translate="no" data-input="whCaddyDraft">${esc(wh.caddyDraft ?? data.caddyfile ?? '')}</textarea>
           </div>
-          <textarea id="whCaddyText" class="wh-editor" spellcheck="false" translate="no" data-input="whCaddyDraft">${esc(wh.caddyDraft ?? data.caddyfile ?? '')}</textarea>
-        </div>
-        <details class="card pad">
-          <summary style="cursor:pointer;font-weight:600">Generated Sites Config <span class="hint mono" translate="no">(${esc(c.managedPath || 'Caddyfile.d/homedroid-sites.caddy')})</span></summary>
-          <div style="margin-top:12px">${codeBlock(data.managedSitesCaddy || '# No managed websites yet.', 'Config copied')}</div>
-        </details>
-      </div>`;
+          <details class="card pad">
+            <summary style="cursor:pointer;font-weight:600">Generated Sites Config <span class="hint mono" translate="no">(${esc(c.managedPath || 'Caddyfile.d/homedroid-sites.caddy')})</span></summary>
+            <div style="margin-top:12px">${codeBlock(data.managedSitesCaddy || '# No managed websites yet.', 'Config copied')}</div>
+          </details>
+        </div>`;
+    } else {
+      const eInfo = engines.find(e => e.id === selCfg) || {};
+      const pathKey = selCfg + 'Path';
+      const sitesKey = selCfg + 'Sites';
+      const cfgPath = ec[pathKey] || `/etc/${selCfg}/pidroid.conf`;
+      const cfgText = wh.engDrafts[selCfg] ?? ec[selCfg] ?? '';
+      const isDirty = !!wh.engDirty[selCfg];
+      tabBody = `
+        <div class="stack">
+          <div class="wh-eng-pills">${engTabs}</div>
+          ${!eInfo.installed
+            ? notice('warn', `${esc(eInfo.name || selCfg)} is not installed yet. Go to <b>Servers &amp; Stacks</b> to install it or deploy its stack.`)
+            : notice('info', `Editing <span class="mono" translate="no">${esc(cfgPath)}</span> validates syntax before restarting and rolls back automatically on error.`)}
+          <div class="card pad stack">
+            <div class="row" style="flex-wrap:wrap;gap:8px">
+              <b class="grow" translate="no">${esc(cfgPath)}</b>
+              <button type="button" class="btn sm" data-act="whEngineAct" data-e="${esc(selCfg)}" data-a="validate" ${eInfo.installed ? '' : 'disabled'}>${icon('check')}Validate</button>
+              <button type="button" class="btn ghost sm" data-act="whDiscardEngineCfg" data-e="${esc(selCfg)}" ${isDirty ? '' : 'disabled'}>Discard edits</button>
+              <button type="button" class="btn primary sm" data-act="whSaveEngineCfg" data-e="${esc(selCfg)}" ${eInfo.installed ? '' : 'disabled'}>${icon('check')}Save &amp; Reload</button>
+            </div>
+            <textarea id="whEngCfgText" class="wh-editor" spellcheck="false" translate="no" data-input="whEngDraft" data-e="${esc(selCfg)}">${esc(cfgText)}</textarea>
+          </div>
+          ${ec[sitesKey] ? `<details class="card pad">
+            <summary style="cursor:pointer;font-weight:600">Generated Sites Config (${esc(selCfg)})</summary>
+            <div style="margin-top:12px">${codeBlock(ec[sitesKey], 'Config copied')}</div>
+          </details>` : ''}
+        </div>`;
+    }
   } else {
     const rtCards = WH_RUNTIMES.map(r => {
       const installed = !!rt[r.flag];
@@ -9374,14 +9563,18 @@ async function renderWebHosting() {
   }
 
   const logLines = Array.isArray(c.logTail) ? c.logTail.slice(-6) : [];
-  const caddyAlert = (c.error || c.state === 'backoff') ? `<div class="card pad stack" style="margin-bottom:14px;border-color:var(--bad);background:var(--bad-soft)">
+  const caddyMissing = c.binaryPresent === false;
+  const caddyAlert = (c.error || c.state === 'backoff' || caddyMissing) ? `<div class="card pad stack" style="margin-bottom:14px;border-color:var(--bad);background:var(--bad-soft)">
     <div class="row" style="gap:10px;flex-wrap:wrap">
-      <b class="grow" style="color:var(--bad)">${c.state === 'backoff' ? 'Caddy is in backoff' : 'Caddy configuration error'}</b>
-      <button type="button" class="btn primary sm" data-act="whCaddyAct" data-a="restart">${icon('restart')}Restart Caddy</button>
-      <button type="button" class="btn sm" data-act="whResetCaddyfile">${icon('sync')}Reset Caddyfile</button>
+      <b class="grow" style="color:var(--bad)">${caddyMissing ? 'Caddy binary missing (libcaddy.so not found)' : c.state === 'backoff' ? 'Caddy is in backoff' : 'Caddy configuration error'}</b>
+      ${caddyMissing
+        ? `<a class="btn primary sm" href="https://github.com/eunusctg/pidroid/releases/tag/debug-latest" target="_blank" rel="noopener">${icon('download')}Download Latest APK</a>
+           <button type="button" class="btn sm" data-act="whSubTab" data-t="servers">${icon('sliders')}Use Nginx / Apache / OLS</button>`
+        : `<button type="button" class="btn primary sm" data-act="whCaddyAct" data-a="restart">${icon('restart')}Restart Caddy</button>
+           <button type="button" class="btn sm" data-act="whResetCaddyfile">${icon('sync')}Reset Caddyfile</button>`}
       <button type="button" class="btn ghost sm" data-act="logs" data-svc="caddy" data-name="Web hosting">${icon('logs')}Caddy Logs</button>
     </div>
-    <div>${esc(c.error || 'Caddy exited unexpectedly and is retrying. Inspect the output below or reset the Caddyfile.')}</div>
+    <div>${esc(c.error || 'Caddy exited unexpectedly and is retrying. Inspect the output below or switch to Nginx / Apache / OpenLiteSpeed.')}</div>
     ${logLines.length ? `<pre class="mono" translate="no" style="margin:0;padding:10px;border-radius:8px;background:var(--bg);max-height:140px;overflow:auto;font-size:11.5px">${esc(logLines.join('\n'))}</pre>` : ''}
   </div>` : '';
 
@@ -9390,26 +9583,26 @@ async function renderWebHosting() {
     ${caddyAlert}
     <div class="card pad stack" style="margin-bottom:16px">
       <div class="minis">
-        <div class="mini"><div class="mini-k">Caddy Engine</div><div class="mini-v">${caddyStateBadge}</div><div class="hint" translate="no">${esc(c.version || 'Caddy v2')} · :${c.port || 8080}</div></div>
+        <div class="mini"><div class="mini-k">Active Engine</div><div class="mini-v">${caddyStateBadge}</div><div class="hint" translate="no">${esc(activeEng.shortName || activeEng.name)} · :${activeEng.port || c.port || 8080}</div></div>
         <div class="mini"><div class="mini-k">Active Sites</div><div class="mini-v">${runningSites} / ${sites.length}</div><div class="hint">${sslSitesCount} HTTPS · ${sites.filter(s => WH_WORKER_TYPES.has(s.type)).length} workers</div></div>
         <div class="mini"><div class="mini-k">Cloudflare Tunnel</div><div class="mini-v">${tunnelBadge}</div><div class="hint" translate="no">${esc(tun.serviceUrl || 'http://127.0.0.1:8080')}</div></div>
         <div class="mini"><div class="mini-k">Runtimes</div><div class="mini-v">${phpBadge}</div><div class="hint">${[rt.composerInstalled && 'Composer', rt.nodeInstalled && 'Node', rt.pythonInstalled && 'Python', rt.goInstalled && 'Go'].filter(Boolean).join(' · ') || 'Install in Runtimes'}</div></div>
       </div>
       <div class="wh-bar" style="margin-bottom:0">
-        ${c.enabled
-          ? `<button type="button" class="btn sm" data-act="whCaddyAct" data-a="stop">${icon('power')}Stop</button>`
-          : `<button type="button" class="btn primary sm" data-act="whCaddyAct" data-a="start">${icon('play')}Start</button>`}
-        <button type="button" class="btn sm" data-act="whCaddyAct" data-a="reload">${icon('sync')}Reload</button>
-        <button type="button" class="btn sm" data-act="whCaddyAct" data-a="restart">${icon('restart')}Restart</button>
-        <button type="button" class="btn sm" data-act="whCaddyAct" data-a="validate">${icon('check')}Validate</button>
+        ${activeEng.enabled
+          ? `<button type="button" class="btn sm" data-act="whEngineAct" data-e="${esc(activeEng.id)}" data-a="stop">${icon('power')}Stop ${esc(activeEng.shortName || 'Engine')}</button>`
+          : `<button type="button" class="btn primary sm" data-act="whEngineAct" data-e="${esc(activeEng.id)}" data-a="start">${icon('play')}Start ${esc(activeEng.shortName || 'Engine')}</button>`}
+        <button type="button" class="btn sm" data-act="whEngineAct" data-e="${esc(activeEng.id)}" data-a="reload">${icon('sync')}Reload</button>
+        <button type="button" class="btn sm" data-act="whEngineAct" data-e="${esc(activeEng.id)}" data-a="restart">${icon('restart')}Restart</button>
+        <button type="button" class="btn sm" data-act="whEngineAct" data-e="${esc(activeEng.id)}" data-a="validate">${icon('check')}Validate</button>
         <button type="button" class="btn sm" data-act="whConfigTunnel">${icon('cloud')}${tun.configured ? 'Tunnel' : 'Connect Tunnel'}</button>
         ${c.caReady ? `<button type="button" class="btn sm" data-act="whDownloadCa">${icon('download')}Root CA</button>` : ''}
         <div class="grow"></div>
         <a class="btn ghost sm" href="#request-logs">${icon('logs')}Request Logs</a>
-        <button type="button" class="btn ghost sm" data-act="logs" data-svc="caddy" data-name="Web hosting">${icon('logs')}Caddy Logs</button>
+        <button type="button" class="btn ghost sm" data-act="logs" data-svc="${esc(activeEng.daemonName || 'caddy')}" data-name="${esc(activeEng.name || 'Web hosting')}">${icon('logs')}Logs</button>
       </div>
     </div>
-    ${tabsHtml('whSubTab', [['sites', 'Websites'], ['apps', '1-Click Software'], ['databases', 'Databases & Tunnel'], ['runtimes', 'Runtimes & Languages'], ['caddyfile', 'Caddyfile Editor']], wh.subtab, 'Web hosting sections')}
+    ${tabsHtml('whSubTab', [['cpanel', 'cPanel'], ['servers', 'Servers & Stacks'], ['sites', 'Websites'], ['apps', '1-Click Software'], ['databases', 'Databases & Tunnel'], ['runtimes', 'Runtimes & Languages'], ['caddyfile', 'Config Editor']], wh.subtab, 'Web hosting sections')}
     ${tabBody}`);
   if (mods?.job?.title) renderJob(mods.job, $('#whJob'));
 }
@@ -10062,10 +10255,108 @@ Object.assign(ACT, {
       await whLoadFiles(wh.filePath);
     } catch (e) { toast(e.message, true); }
   },
+  whCpClear: () => { wh.cpQ = ''; renderWebHosting().catch(e => toast(e.message, true)); },
+  async whCpClick(b) {
+    const act = b.dataset.ca, tgt = b.dataset.ct, lbl = b.dataset.cl || tgt;
+    if (act === 'subtab') { wh.subtab = tgt; renderWebHosting().catch(e => toast(e.message, true)); }
+    else if (act === 'act' && ACT[tgt]) { ACT[tgt](b); }
+    else if (act === 'stack') {
+      if (!await ask({title: `Deploy ${lbl}?`, text: 'Installs the web server engine (if needed), PHP 8.4 + extensions, Composer, and MariaDB in one background job.', confirm: 'Deploy Stack'})) return;
+      try {
+        await api('webhosting/stack/install', {method: 'POST', body: {stack: tgt}});
+        wh.subtab = 'servers';
+        toast(`Deploying ${lbl}…`);
+        refresh();
+      } catch (e) { toast(e.message, true); }
+    } else if (act === 'mod') {
+      wh.subtab = 'databases';
+      renderWebHosting().catch(e => toast(e.message, true));
+    }
+  },
+  async whEngineSelect(b) {
+    try {
+      await api('webhosting/engine/select', {method: 'POST', body: {engine: b.dataset.e}});
+      toast(`Active engine switched to ${b.dataset.e}`);
+      refresh();
+    } catch (e) { toast(e.message, true); }
+  },
+  async whEngineAct(b) {
+    try {
+      const r = await api('webhosting/engine/action', {method: 'POST', body: {engine: b.dataset.e, action: b.dataset.a}});
+      toast(r.message || 'Done');
+      refresh();
+    } catch (e) { toast(e.message, true); }
+  },
+  async whEngineInstall(b) {
+    const eng = b.dataset.e, name = b.dataset.name || eng;
+    let licenseSerial = '';
+    if (b.dataset.lic === '1') {
+      const res = await ask({
+        title: `${name} License`,
+        text: 'LiteSpeed Enterprise requires a commercial license serial from litespeedtech.com. For a free open-source alternative on Android, install OpenLiteSpeed.',
+        confirm: 'Save License',
+        input: {label: 'License Serial', value: '', placeholder: 'XXXX-XXXX-XXXX-XXXX'},
+      });
+      if (!res || !res.value) return;
+      licenseSerial = res.value;
+    }
+    try {
+      const r = await api('webhosting/engine/install', {method: 'POST', body: {engine: eng, licenseSerial}});
+      toast(r.message || `Installing ${name}…`);
+      refresh();
+    } catch (e) { toast(e.message, true); }
+  },
+  async whEnginePort(b) {
+    const eng = b.dataset.e;
+    const res = await ask({
+      title: `Change ${eng} port`,
+      text: 'Choose an unused HTTP port between 1024 and 65535 (avoiding 8022, 8080, 8082, 8084, 8800, 8801).',
+      confirm: 'Save Port',
+      input: {label: 'Port', value: String(b.dataset.port || 8090), placeholder: '8090'},
+    });
+    if (!res || !res.value) return;
+    try {
+      await api('webhosting/engine/port', {method: 'POST', body: {engine: eng, port: Number(res.value)}});
+      toast(`${eng} port updated to ${res.value}`);
+      refresh();
+    } catch (e) { toast(e.message, true); }
+  },
+  async whStackInstall(b) {
+    const stack = b.dataset.s, name = b.dataset.name || stack;
+    if (!await ask({title: `Deploy ${name}?`, text: 'Installs Alpine (if needed), the selected web server engine, PHP 8.4 + extensions, Composer, and MariaDB (MySQL) automatically.', confirm: `Deploy ${name}`})) return;
+    try {
+      await api('webhosting/stack/install', {method: 'POST', body: {stack}});
+      toast(`Deploying ${name}…`);
+      refresh();
+    } catch (e) { toast(e.message, true); }
+  },
+  whCfgEngine(b) {
+    wh.cfgEngine = b.dataset.e || 'caddy';
+    wh.subtab = 'caddyfile';
+    renderWebHosting().catch(e => toast(e.message, true));
+  },
+  async whSaveEngineCfg(b) {
+    const eng = b.dataset.e;
+    const content = $('#whEngCfgText')?.value ?? '';
+    try {
+      await api('webhosting/engine/config', {method: 'POST', body: {engine: eng, content}});
+      wh.engDirty[eng] = false;
+      toast(`${eng} configuration saved & reloaded`);
+      refresh();
+    } catch (e) { toast(e.message, true); }
+  },
+  whDiscardEngineCfg(b) {
+    const eng = b.dataset.e;
+    wh.engDirty[eng] = false;
+    wh.engDrafts[eng] = (wh.data?.engineConfigs || {})[eng] || '';
+    renderWebHosting().catch(e => toast(e.message, true));
+  },
 });
 INP.whSearch = el => { wh.q = el.value; renderWebHosting().catch(() => {}); };
 INP.whAppSearch = el => { wh.appQ = el.value; renderWebHosting().catch(() => {}); };
+INP.whCpSearch = el => { wh.cpQ = el.value; renderWebHosting().catch(() => {}); };
 INP.whCaddyDraft = el => { wh.caddyDraft = el.value; wh.caddyDirty = true; };
+INP.whEngDraft = el => { const k = el.dataset.e; if (k) { wh.engDrafts[k] = el.value; wh.engDirty[k] = true; } };
 CHG.whTypeFilter = el => { wh.typeFilter = el.value; renderWebHosting().catch(e => toast(e.message, true)); };
 registerPage('web-hosting', renderWebHosting, 6000);
 // ---- End Web Hosting -------------------------------------------------------------------

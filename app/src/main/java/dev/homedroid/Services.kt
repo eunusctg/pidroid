@@ -82,10 +82,11 @@ object Services {
                 mapOf("HOMEDROID_TERMINAL_TOKEN" to Terminal.token),
             )
         )
-        if (c.webEnabled) add(
+        val caddyExe = File(p.exe("caddy"))
+        if (c.webEnabled && caddyExe.isFile && caddyExe.canExecute()) add(
             Spec(
                 "caddy",
-                CaddyConfigCore.launch(p.caddyAdminSocket.path, listOf(p.exe("caddy"), "run", "--config", p.caddyfile.path, "--adapter", "caddyfile")),
+                CaddyConfigCore.launch(p.caddyAdminSocket.path, listOf(caddyExe.path, "run", "--config", p.caddyfile.path, "--adapter", "caddyfile")),
                 CaddyConfigCore.env(p.caddyAdminSocket.path),
             )
         )

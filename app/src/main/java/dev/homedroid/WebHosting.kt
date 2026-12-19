@@ -28,9 +28,12 @@ class WebHosting(
     private val certDir = File(paths.root, "certs")
     private val managed = File(paths.etc, "Caddyfile.d/homedroid-sites.caddy")
     private val catalogApps by lazy { Apps(ctx, paths) }
+    private val engines by lazy { WebEngines(ctx, paths, cfg, alpine, catalogApps) { load() } }
 
     @Volatile private var applyError: String? = null
     @Volatile private var cachedCaddyVer: String? = null
+
+    private fun caddyBinaryPresent(): Boolean = File(paths.exe("caddy")).let { it.isFile && it.canExecute() }
 
     fun syncNow(): String? = apply()
 
@@ -53,13 +56,15 @@ class WebHosting(
     /** Compatibility alias kept for callers/tests. */
     fun phpWorkerSpecs(): List<Spec> = workerSpecs()
 
-    /** Worker specs for [Services.enabled] (PHP 8.4, Node.js, Python, Go sites inside Alpine). */
+    /** Worker and alternative web engine specs for [Services.enabled]. */
     fun workerSpecs(): List<Spec> {
-        if (!cfg.webEnabled || !alpine.installed) return emptyList()
-        val sites = load().filter { it.optString("type") in WebHostingCore.WORKER_TYPES && it.optBoolean("enabled", true) }
-        if (sites.isEmpty()) return emptyList()
+        if (!alpine.installed) return emptyList()
         val procEnv = alpine.processEnv()
-        return sites.mapNotNull { site ->
+        val engineDaemons = engines.daemonSpecs(procEnv)
+        val sites = load().filter { it.optString("type") in WebHostingCore.WORKER_TYPES && it.optBoolean("enabled", true) }
+        val anyWebOn = cfg.webEnabled || cfg.nginxEnabled || cfg.apacheEnabled || cfg.olsEnabled || cfg.litespeedEnabled
+        if (!anyWebOn || sites.isEmpty()) return engineDaemons
+        return engineDaemons + sites.mapNotNull { site ->
             val id = site.getString("id")
             val type = site.optString("type")
             val workerPort = site.optInt("phpPort", WebHostingCore.PHP_PORT_MIN)
@@ -122,6 +127,45 @@ class WebHosting(
         r.method == "POST" && seg == listOf("caddy", "action") -> caddyAction(r.json())
         r.method == "POST" && seg == listOf("caddyfile") -> saveCaddyfile(r.json())
         r.method == "POST" && seg == listOf("caddyfile", "reset") -> resetCaddyfile()
+        r.method == "POST" && seg == listOf("engine", "select") -> {
+            val id = WebEnginesCore.normalizeEngine(r.json().optString("engine"))
+            cfg.webEngine = id
+            ServerService.reconcile(ctx)
+            Response.json(JSONObject().put("ok", true).put("activeEngine", id))
+        }
+        r.method == "POST" && seg == listOf("engine", "action") -> {
+            val body = r.json()
+            val eng = WebEnginesCore.normalizeEngine(body.optString("engine"))
+            if (eng == "caddy") caddyAction(body) else engines.runAction(eng, body.optString("action").trim().lowercase())
+        }
+        r.method == "POST" && seg == listOf("engine", "install") -> {
+            val body = r.json()
+            engines.installEngine(body.optString("engine"), body.optString("licenseSerial"))
+        }
+        r.method == "POST" && seg == listOf("engine", "port") -> {
+            val body = r.json()
+            val err = engines.setPort(body.optString("engine"), body.optInt("port"))
+            if (err != null) Response.error(400, err)
+            else {
+                val eng = WebEnginesCore.normalizeEngine(body.optString("engine"))
+                if (engines.isEnabled(eng)) ServerService.reconcile(ctx, setOf(WebEnginesCore.engineDaemonName(eng)))
+                Response.json(JSONObject().put("ok", true))
+            }
+        }
+        r.method == "POST" && seg == listOf("engine", "config") -> {
+            val body = r.json()
+            val eng = WebEnginesCore.normalizeEngine(body.optString("engine"))
+            if (eng == "caddy") saveCaddyfile(body) else engines.saveConfig(eng, body.optString("content"))
+        }
+        r.method == "POST" && seg == listOf("stack", "install") -> {
+            engines.installStack(
+                stackId = r.json().optString("stack"),
+                phpPkgs = PHP_PKGS,
+                phpExtraPkgs = PHP_EXTRA_PKGS,
+                phpInstalled = ::phpInstalled,
+                composerInstalled = { binaryInstalled("composer") },
+            )
+        }
         r.method == "POST" && seg == listOf("tunnel") -> configureTunnel(r.json())
         r.method == "POST" && seg == listOf("php", "install") -> installRuntime(JSONObject().put("runtime", "php"))
         r.method == "POST" && seg == listOf("runtimes", "install") -> installRuntime(r.json())
@@ -194,20 +238,33 @@ class WebHosting(
                 .put("state", d?.state?.name?.lowercase() ?: if (installed) "stopped" else "uninstalled"))
         }
 
+        val caddyPresent = caddyBinaryPresent()
         val caddyLogTail = caddyDaemon?.log?.tail(25).orEmpty()
-        val daemonError = if (applyError == null && caddyDaemon?.state == Supervisor.State.BACKOFF) {
+        val missingBinaryError = if (!caddyPresent) {
+            "libcaddy.so is missing from this APK build (inaccessible or not found). Install the latest pidroid-debug.apk from GitHub Releases, or switch to Nginx / Apache / OpenLiteSpeed under Servers & Stacks."
+        } else null
+        val daemonError = if (missingBinaryError == null && applyError == null && caddyDaemon?.state == Supervisor.State.BACKOFF) {
             caddyLogTail.asReversed().firstOrNull { !it.startsWith("! ") && it.isNotBlank() }?.take(260)
                 ?: "Caddy exited unexpectedly and is retrying. Open Caddy Logs or click Restart."
         } else null
+        val effectiveCaddyError = missingBinaryError ?: applyError ?: daemonError
+        val phpInstalledNow = phpVer != null
+        val composerInstalledNow = binaryInstalled("composer")
 
         return JSONObject()
+            .put("activeEngine", cfg.webEngine)
+            .put("engines", engines.enginesJson(daemons, caddyPresent, effectiveCaddyError))
+            .put("stacks", engines.stacksJson(phpInstalledNow, composerInstalledNow))
+            .put("cpanel", WebEnginesCore.cpanelGroupsJson())
+            .put("engineConfigs", engines.configsJson())
             .put("caddy", JSONObject()
                 .put("enabled", cfg.webEnabled)
+                .put("binaryPresent", caddyPresent)
                 .put("running", caddyDaemon?.state == Supervisor.State.RUNNING)
-                .put("state", caddyDaemon?.state?.name?.lowercase() ?: if (cfg.webEnabled) "starting" else "stopped")
+                .put("state", if (!caddyPresent) "missing" else caddyDaemon?.state?.name?.lowercase() ?: if (cfg.webEnabled) "starting" else "stopped")
                 .put("restarts", caddyDaemon?.restarts ?: 0)
                 .put("port", cfg.webPort)
-                .put("version", caddyVersionCached())
+                .put("version", if (caddyPresent) caddyVersionCached() else "Binary missing")
                 .put("caddyfilePath", paths.caddyfile.path)
                 .put("managedPath", managed.path)
                 .put("wwwPath", paths.www.path)
@@ -215,24 +272,24 @@ class WebHosting(
                 .put("wwwFiles", wwwFiles)
                 .put("caReady", localCaFile().isFile)
                 .put("logTail", JSONArray(caddyLogTail))
-                .put("error", applyError ?: daemonError ?: JSONObject.NULL))
+                .put("error", effectiveCaddyError ?: JSONObject.NULL))
             .put("tunnel", JSONObject()
                 .put("configured", cfg.tunnelToken.isNotEmpty())
                 .put("enabled", tunnelOn)
                 .put("running", tunnelDaemon?.state == Supervisor.State.RUNNING)
                 .put("state", tunnelDaemon?.state?.name?.lowercase() ?: if (tunnelOn) "starting" else "stopped")
                 .put("restarts", tunnelDaemon?.restarts ?: 0)
-                .put("serviceUrl", "http://127.0.0.1:${cfg.webPort}"))
+                .put("serviceUrl", "http://127.0.0.1:${engines.portOf(cfg.webEngine)}"))
             .put("sites", JSONArray(sites))
             .put("softwareCatalog", WebHostingCore.softwareCatalogJson())
             .put("databases", dbSummary)
             .put("runtimes", JSONObject()
                 .put("alpineInstalled", alpine.installed)
-                .put("phpInstalled", phpVer != null)
+                .put("phpInstalled", phpInstalledNow)
                 .put("phpVersion", phpVer ?: JSONObject.NULL)
                 .put("phpExtensions", JSONArray(phpExts))
                 .put("phpExtensionCount", phpExts.size)
-                .put("composerInstalled", binaryInstalled("composer"))
+                .put("composerInstalled", composerInstalledNow)
                 .put("composerVersion", dbVersions["composer"] ?: JSONObject.NULL)
                 .put("nodeInstalled", binaryInstalled("node"))
                 .put("nodeVersion", dbVersions["nodejs"] ?: JSONObject.NULL)
@@ -283,7 +340,11 @@ class WebHosting(
 
     private fun caddyAction(body: JSONObject): Response {
         val caddyDaemon = ServerService.supervisor?.daemons?.firstOrNull { it.spec.name == "caddy" }
-        return when (val action = body.optString("action").trim().lowercase()) {
+        val action = body.optString("action").trim().lowercase()
+        if (action != "stop" && !caddyBinaryPresent()) {
+            return Response.error(409, "libcaddy.so is missing from this APK build. Download pidroid-debug.apk from GitHub Releases or switch to Nginx / Apache / OpenLiteSpeed under Servers & Stacks.")
+        }
+        return when (action) {
             "start" -> {
                 cfg.webEnabled = true
                 val err = apply()
@@ -1085,6 +1146,14 @@ class WebHosting(
             managed.parentFile?.mkdirs()
             if (!writeDurably(managed, config.toByteArray()) || !writeDurably(paths.caddyfile, caddyfile.toByteArray())) {
                 return@synchronized "Couldn't write Caddy config"
+            }
+            runCatching { engines.syncInstalledConfigs() }
+            if (!caddyBinaryPresent()) {
+                val err = if (cfg.webEngine == "caddy") {
+                    "libcaddy.so is missing from this APK build. Install the latest pidroid-debug.apk from GitHub Releases, or switch to Nginx / Apache / OpenLiteSpeed."
+                } else null
+                applyError = err
+                return@synchronized null
             }
             val err = loadIntoCaddy(caddyfile != oldCaddyfile)
             if (err != null) {

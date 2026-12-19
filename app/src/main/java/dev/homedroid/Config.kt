@@ -190,6 +190,51 @@ class Config(ctx: Context) {
         get() = prefs.getBoolean("web", true)
         set(v) = prefs.edit().putBoolean("web", v).apply()
 
+    /** Active default web engine shown in Web Hosting / cPanel: caddy, nginx, apache, openlitespeed, or litespeed. */
+    var webEngine: String
+        get() = WebEnginesCore.normalizeEngine(prefs.getString("web_engine", "caddy"))
+        set(v) = prefs.edit().putString("web_engine", WebEnginesCore.normalizeEngine(v)).apply()
+
+    var nginxEnabled: Boolean
+        get() = prefs.getBoolean("nginx_enabled", false)
+        set(v) = prefs.edit().putBoolean("nginx_enabled", v).apply()
+
+    var nginxPort: Int
+        get() = prefs.getInt("nginx_port", WebEnginesCore.DEFAULT_NGINX_PORT)
+            .takeIf { WebEnginesCore.validEnginePort(it, sshPort) } ?: WebEnginesCore.DEFAULT_NGINX_PORT
+        set(v) = prefs.edit().putInt("nginx_port", v.takeIf { WebEnginesCore.validEnginePort(it, sshPort) } ?: WebEnginesCore.DEFAULT_NGINX_PORT).apply()
+
+    var apacheEnabled: Boolean
+        get() = prefs.getBoolean("apache_enabled", false)
+        set(v) = prefs.edit().putBoolean("apache_enabled", v).apply()
+
+    var apachePort: Int
+        get() = prefs.getInt("apache_port", WebEnginesCore.DEFAULT_APACHE_PORT)
+            .takeIf { WebEnginesCore.validEnginePort(it, sshPort) } ?: WebEnginesCore.DEFAULT_APACHE_PORT
+        set(v) = prefs.edit().putInt("apache_port", v.takeIf { WebEnginesCore.validEnginePort(it, sshPort) } ?: WebEnginesCore.DEFAULT_APACHE_PORT).apply()
+
+    var olsEnabled: Boolean
+        get() = prefs.getBoolean("ols_enabled", false)
+        set(v) = prefs.edit().putBoolean("ols_enabled", v).apply()
+
+    var olsPort: Int
+        get() = prefs.getInt("ols_port", WebEnginesCore.DEFAULT_OLS_PORT)
+            .takeIf { WebEnginesCore.validEnginePort(it, sshPort) } ?: WebEnginesCore.DEFAULT_OLS_PORT
+        set(v) = prefs.edit().putInt("ols_port", v.takeIf { WebEnginesCore.validEnginePort(it, sshPort) } ?: WebEnginesCore.DEFAULT_OLS_PORT).apply()
+
+    var litespeedEnabled: Boolean
+        get() = prefs.getBoolean("litespeed_enabled", false)
+        set(v) = prefs.edit().putBoolean("litespeed_enabled", v).apply()
+
+    var litespeedPort: Int
+        get() = prefs.getInt("litespeed_port", WebEnginesCore.DEFAULT_LSWS_PORT)
+            .takeIf { WebEnginesCore.validEnginePort(it, sshPort) } ?: WebEnginesCore.DEFAULT_LSWS_PORT
+        set(v) = prefs.edit().putInt("litespeed_port", v.takeIf { WebEnginesCore.validEnginePort(it, sshPort) } ?: WebEnginesCore.DEFAULT_LSWS_PORT).apply()
+
+    var litespeedSerial: String
+        get() = secrets.get("litespeed_serial").orEmpty()
+        set(v) = secrets.put("litespeed_serial", v)
+
     var tunnelToken: String
         get() = secrets.get("tunnel_token").orEmpty()
         set(v) = secrets.put("tunnel_token", v)
