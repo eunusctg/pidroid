@@ -49,6 +49,23 @@ jobs:
             fi
           fi
 
+      - name: Ensure bundled libcaddy.so binaries
+        run: |
+          set -euo pipefail
+          if [ ! -f app/src/main/jniLibs/arm64-v8a/libcaddy.so ] || [ ! -f app/src/main/jniLibs/x86_64/libcaddy.so ]; then
+            mkdir -p /tmp/hd_libs app/src/main/jniLibs/arm64-v8a app/src/main/jniLibs/x86_64
+            curl -fsSL -o /tmp/hd_libs/SHA256SUMS https://github.com/sudiptacmd/homedroid/releases/download/v2.0.1/SHA256SUMS
+            curl -fsSL -o /tmp/hd_libs/homedroid-2.0.1-arm64-v8a.apk https://github.com/sudiptacmd/homedroid/releases/download/v2.0.1/homedroid-2.0.1-arm64-v8a.apk
+            curl -fsSL -o /tmp/hd_libs/homedroid-2.0.1-x86_64.apk https://github.com/sudiptacmd/homedroid/releases/download/v2.0.1/homedroid-2.0.1-x86_64.apk
+            (cd /tmp/hd_libs && grep -E 'arm64-v8a\.apk|x86_64\.apk' SHA256SUMS | sha256sum -c -)
+            unzip -o /tmp/hd_libs/homedroid-2.0.1-arm64-v8a.apk 'lib/arm64-v8a/libcaddy.so' -d /tmp/hd_libs
+            unzip -o /tmp/hd_libs/homedroid-2.0.1-x86_64.apk 'lib/x86_64/libcaddy.so' -d /tmp/hd_libs
+            cp /tmp/hd_libs/lib/arm64-v8a/libcaddy.so app/src/main/jniLibs/arm64-v8a/libcaddy.so
+            cp /tmp/hd_libs/lib/x86_64/libcaddy.so app/src/main/jniLibs/x86_64/libcaddy.so
+            rm -rf /tmp/hd_libs
+          fi
+          ls -lh app/src/main/jniLibs/arm64-v8a/libcaddy.so app/src/main/jniLibs/x86_64/libcaddy.so
+
       - name: Build debug APK
         run: |
           chmod +x gradlew
