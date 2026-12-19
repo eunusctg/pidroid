@@ -19,28 +19,56 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK 36
+      - name: Set up Android SDK 36
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER=""
+          for candidate in \
+            "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "$SDK_ROOT"/cmdline-tools/*/bin/sdkmanager \
+            "$(command -v sdkmanager || true)"; do
+            if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+              SDKMANAGER="$candidate"
+              break
+            fi
+          done
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager not found; installing Android command-line tools into $SDK_ROOT"
+            mkdir -p "$SDK_ROOT/cmdline-tools" /tmp/android-cli
+            curl -fsSL -o /tmp/android-cli/tools.zip "https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip"
+            unzip -q /tmp/android-cli/tools.zip -d /tmp/android-cli
+            rm -rf "$SDK_ROOT/cmdline-tools/latest"
+            mv /tmp/android-cli/cmdline-tools "$SDK_ROOT/cmdline-tools/latest"
+            rm -rf /tmp/android-cli
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          echo "Using SDK_ROOT=$SDK_ROOT and SDKMANAGER=$SDKMANAGER"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/build-tools/36.0.0" >> "$GITHUB_PATH"
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null
+          set -o pipefail
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Restore debug keystore
         run: |
-          if [ ! -f debug.keystore ]; then
-            if [ -f debug.keystore.base64 ]; then
-              base64 -d debug.keystore.base64 > debug.keystore
+          set -euo pipefail
+          if [ ! -s debug.keystore ]; then
+            if [ -s debug.keystore.base64 ]; then
+              tr -d '[:space:]' < debug.keystore.base64 | base64 -d > debug.keystore
             else
               keytool -genkeypair -v -keystore debug.keystore \
                 -storepass android -alias androiddebugkey -keypass android \
@@ -52,7 +80,7 @@ jobs:
       - name: Ensure bundled libcaddy.so binaries
         run: |
           set -euo pipefail
-          if [ ! -f app/src/main/jniLibs/arm64-v8a/libcaddy.so ] || [ ! -f app/src/main/jniLibs/x86_64/libcaddy.so ]; then
+          if [ ! -s app/src/main/jniLibs/arm64-v8a/libcaddy.so ] || [ ! -s app/src/main/jniLibs/x86_64/libcaddy.so ]; then
             mkdir -p /tmp/hd_libs app/src/main/jniLibs/arm64-v8a app/src/main/jniLibs/x86_64
             curl -fsSL -o /tmp/hd_libs/SHA256SUMS https://github.com/sudiptacmd/homedroid/releases/download/v2.0.1/SHA256SUMS
             curl -fsSL -o /tmp/hd_libs/homedroid-2.0.1-arm64-v8a.apk https://github.com/sudiptacmd/homedroid/releases/download/v2.0.1/homedroid-2.0.1-arm64-v8a.apk
@@ -64,6 +92,8 @@ jobs:
             cp /tmp/hd_libs/lib/x86_64/libcaddy.so app/src/main/jniLibs/x86_64/libcaddy.so
             rm -rf /tmp/hd_libs
           fi
+          test -s app/src/main/jniLibs/arm64-v8a/libcaddy.so
+          test -s app/src/main/jniLibs/x86_64/libcaddy.so
           ls -lh app/src/main/jniLibs/arm64-v8a/libcaddy.so app/src/main/jniLibs/x86_64/libcaddy.so
 
       - name: Build debug APK
@@ -71,8 +101,25 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleDebug --no-daemon
 
+      - name: Verify APK package and native libraries
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          ENTRIES="$(unzip -Z1 "$APK")"
+          grep -Fxq 'lib/arm64-v8a/libcaddy.so' <<< "$ENTRIES"
+          grep -Fxq 'lib/x86_64/libcaddy.so' <<< "$ENTRIES"
+          echo "Verified both libcaddy.so ABIs inside $APK"
+          AAPT2="${ANDROID_SDK_ROOT}/build-tools/36.0.0/aapt2"
+          if [ -x "$AAPT2" ]; then
+            BADGING="$("$AAPT2" dump badging "$APK")"
+            grep -q "package: name='dev.pidroid'" <<< "$BADGING"
+            awk 'NR<=5' <<< "$BADGING"
+          fi
+
       - name: Package APK and checksum
         run: |
+          set -euo pipefail
           cp app/build/outputs/apk/debug/app-debug.apk pidroid-debug.apk
           sha256sum pidroid-debug.apk > SHA256SUMS.txt
           ls -lh pidroid-debug.apk SHA256SUMS.txt
@@ -93,11 +140,12 @@ jobs:
           prerelease: true
           make_latest: "false"
           body: |
-            Latest automated debug build of **piDroid** (`app-debug.apk` packaged as `pidroid-debug.apk`).
+            Latest automated debug build of **piDroid** (`dev.pidroid`, packaged as `pidroid-debug.apk`).
 
             - Commit: `${{ github.sha }}`
             - Branch: `${{ github.ref_name }}`
             - Requires **Android 8.0+** (arm64-v8a / x86_64)
+            - Includes bundled `libcaddy.so` binaries for both ABIs.
             - Verify integrity with `SHA256SUMS.txt` before installing.
           files: |
             pidroid-debug.apk
