@@ -324,5 +324,10 @@
     "ram": "90–210 MB",
     "cpu": "low",
     "note": "Modern PHP forum with MariaDB sidecar; stays snappy with low idle CPU."
+  },
+  "teldrive": {
+    "ram": "70–160 MB",
+    "cpu": "low",
+    "note": "Static Go server with PostgreSQL 17 sidecar; CPU rises briefly while uploading, streaming, or resizing cached image thumbnails."
   }
 }

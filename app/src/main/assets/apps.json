@@ -2582,5 +2582,66 @@
     "update": {
       "kind": "oci"
     }
+  },
+  {
+    "id": "teldrive",
+    "name": "Teldrive",
+    "description": "Telegram-backed cloud storage (Teldrive 2.0.19) with a modern Web UI, HTTP API, rclone support, and built-in PostgreSQL 17 sidecar. Open the site and sign in with your Telegram account — works out of the box (optional custom app-id/app-hash can be edited in /var/lib/teldrive/config.toml).",
+    "port": 8105,
+    "size": "≈ 120 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "install": "set -eu\napk add --no-cache postgresql17 postgresql17-client su-exec ca-certificates wget tar\nVER=2.0.19\ncase \"$(uname -m)\" in\n  aarch64|arm64) ARCH=linux-arm64; SUM=64be4d1a95195484af7738878c13bc69ba6aeae04aac4de54d29c30391928ed3 ;;\n  x86_64|amd64)  ARCH=linux-amd64; SUM=4e30f65cd9c7de0f2f025b0b47ba8759d70c3fa2e2a523ce81db5dcdefc69f8a ;;\n  *) echo \"Unsupported architecture: $(uname -m)\" >&2; exit 1 ;;\nesac\nTMP=$(mktemp -d /tmp/teldrive.XXXXXX)\ntrap 'rm -rf \"$TMP\"' EXIT\nwget -q -O \"$TMP/teldrive.tar.gz\" \"https://github.com/tgdrive/teldrive/releases/download/${VER}/teldrive-${VER}-${ARCH}.tar.gz\"\necho \"$SUM  $TMP/teldrive.tar.gz\" | sha256sum -c -\nmkdir -p \"$TMP/src\" /opt/teldrive.new /var/lib/teldrive /var/lib/teldrive-db /run/teldrive-postgres\ntar -xzf \"$TMP/teldrive.tar.gz\" -C \"$TMP/src\"\nBIN=$(find \"$TMP/src\" -name teldrive -type f | head -n 1)\n[ -n \"$BIN\" ] || { echo \"teldrive binary not found in archive\" >&2; exit 1; }\ncp \"$BIN\" /opt/teldrive.new/teldrive\nchmod 755 /opt/teldrive.new/teldrive\nrm -rf /opt/teldrive.old\n[ -d /opt/teldrive ] && mv /opt/teldrive /opt/teldrive.old || true\nmv /opt/teldrive.new /opt/teldrive\nrm -rf /opt/teldrive.old\nchown -R postgres:postgres /var/lib/teldrive-db /run/teldrive-postgres 2>/dev/null || true\nprintf '%s\\n' \"$VER\" > /opt/teldrive/.homedroid-build",
+    "uninstall": "rm -rf /opt/teldrive",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "db",
+        "sysvipc": true,
+        "env": {
+          "POSTGRES_PASSWORD": "{{secret}}"
+        },
+        "binds": [
+          [
+            "@data/db",
+            "/var/lib/teldrive-db"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "PGDATA=/var/lib/teldrive-db\nSOCK=/run/teldrive-postgres\nrm -rf \"$SOCK\"\nmkdir -p \"$PGDATA\" \"$SOCK\"\nchown -R postgres:postgres \"$PGDATA\" \"$SOCK\"\nchmod 700 \"$PGDATA\" \"$SOCK\"\n(umask 077; printf '%s\\n' \"$POSTGRES_PASSWORD\" > \"$PGDATA/.homedroid-password\")\nif [ ! -s \"$PGDATA/PG_VERSION\" ]; then\n  pw=$(mktemp /tmp/teldrive-pgpw.XXXXXX)\n  chmod 600 \"$pw\"\n  printf '%s\\n' \"$POSTGRES_PASSWORD\" > \"$pw\"\n  chown postgres:postgres \"$pw\"\n  su-exec postgres initdb -D \"$PGDATA\" -U teldrive --pwfile=\"$pw\" --auth-host=scram-sha-256 --auth-local=scram-sha-256 --encoding=UTF8 >/dev/null\n  rm -f \"$pw\"\n  su-exec postgres pg_ctl -D \"$PGDATA\" -o \"-c listen_addresses=127.0.0.1 -c port=5435 -c dynamic_shared_memory_type=mmap -c unix_socket_directories=$SOCK -c shared_buffers=32MB -c max_connections=30\" -w start >/dev/null\n  PGPASSWORD=\"$POSTGRES_PASSWORD\" psql -h 127.0.0.1 -p 5435 -U teldrive -d postgres -c \"CREATE DATABASE teldrive;\" >/dev/null\n  su-exec postgres pg_ctl -D \"$PGDATA\" -m fast -w stop >/dev/null\nfi\nexec su-exec postgres postgres -D \"$PGDATA\" -c listen_addresses=127.0.0.1 -c port=5435 -c dynamic_shared_memory_type=mmap -c unix_socket_directories=\"$SOCK\" -c shared_buffers=32MB -c max_connections=30"
+        ]
+      },
+      {
+        "name": "server",
+        "env": {
+          "POSTGRES_PASSWORD": "{{secret}}"
+        },
+        "binds": [
+          [
+            "@data/teldrive",
+            "/var/lib/teldrive"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "DATA=/var/lib/teldrive\nCFG=\"$DATA/config.toml\"\nmkdir -p \"$DATA/cache/images\"\nif [ ! -s \"$DATA/.signing-key\" ]; then\n  (umask 077; head -c 32 /dev/urandom | base64 | tr -d '\\r\\n' > \"$DATA/.signing-key\")\nfi\nif [ ! -s \"$DATA/.data-key\" ]; then\n  (umask 077; head -c 32 /dev/urandom | base64 | tr -d '\\r\\n' > \"$DATA/.data-key\")\nfi\nif [ ! -s \"$CFG\" ]; then\n  SIGN_KEY=$(tr -d '\\r\\n' < \"$DATA/.signing-key\")\n  DATA_KEY=$(tr -d '\\r\\n' < \"$DATA/.data-key\")\n  (umask 077; cat > \"$CFG\" <<TOML\n[http]\naddress = \"0.0.0.0:8105\"\ntrusted-proxies = [\"127.0.0.1\", \"::1\"]\n\n[database]\nschema = \"teldrive\"\nurl = \"postgres://teldrive:${POSTGRES_PASSWORD}@127.0.0.1:5435/teldrive?sslmode=disable\"\nmax-connections = 12\nmin-connections = 1\n\n[security]\nsigning-key = \"${SIGN_KEY}\"\ndata-key = \"${DATA_KEY}\"\nallowed-users = []\n\n[telegram]\nbackend = \"remote\"\nupload-threads = 4\ndownload-read-buffers = 8\ndownload-read-parallel = 2\nauto-channel-create = true\n\n[cache.images]\ndirectory = \"/var/lib/teldrive/cache/images\"\nmax-size = \"128MB\"\n\n[logging]\nlog-level = \"info\"\nlog-format = \"text\"\nTOML\n)\nfi\nchmod 600 \"$DATA/.signing-key\" \"$DATA/.data-key\" \"$CFG\" 2>/dev/null || true\ni=0\nuntil PGPASSWORD=\"$POSTGRES_PASSWORD\" psql -h 127.0.0.1 -p 5435 -U teldrive -d teldrive -c \"SELECT 1\" >/dev/null 2>&1 || [ $i -ge 30 ]; do\n  i=$((i+1)); sleep 1\ndone\nexec /opt/teldrive/teldrive run -c \"$CFG\""
+        ]
+      }
+    ],
+    "connection": {
+      "username": "teldrive",
+      "passwordFile": "@data/db/.homedroid-password"
+    },
+    "update": {
+      "kind": "stamp",
+      "file": "/opt/teldrive/.homedroid-build",
+      "target": "2.0.19"
+    }
   }
 ]
