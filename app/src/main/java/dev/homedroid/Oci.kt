@@ -1,11 +1,16 @@
 package dev.homedroid
 
 import org.json.JSONObject
+import java.io.EOFException
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import java.io.InterruptedIOException
+import java.net.ConnectException
 import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
 import java.net.URL
+import java.net.UnknownHostException
 import java.security.DigestInputStream
 import java.security.MessageDigest
 import java.util.zip.GZIPInputStream
@@ -42,7 +47,7 @@ class Oci(
     fun pull(ref: String, dest: File, log: (String) -> Unit, onProgress: ((done: Long, total: Long?) -> Unit)? = null) {
         val image = parse(ref)
         log("Pulling $ref")
-        var manifest = fetchJson(image, "manifests/${image.reference}", MANIFEST_TYPES)
+        var manifest = fetchJson(image, "manifests/${image.reference}", MANIFEST_TYPES, log)
         var resolvedDigest: String? = null
         if (manifest.has("manifests")) {
             val list = manifest.getJSONArray("manifests")
@@ -52,11 +57,11 @@ class Oci(
                     (arch != "arm" || p.optString("variant", "v7") == "v7")
             } ?: throw IOException("$ref has no linux/$arch image")
             resolvedDigest = match.getString("digest")
-            manifest = fetchJson(image, "manifests/$resolvedDigest", MANIFEST_TYPES)
+            manifest = fetchJson(image, "manifests/$resolvedDigest", MANIFEST_TYPES, log)
         }
         val configDigest = manifest.getJSONObject("config").getString("digest")
         if (resolvedDigest == null) resolvedDigest = configDigest
-        val config = fetchJson(image, "blobs/$configDigest", "*/*")
+        val config = fetchJson(image, "blobs/$configDigest", "*/*", log)
 
         val partial = File(dest.path + ".partial")
         partial.deleteRecursivelyNoFollow()
@@ -71,7 +76,7 @@ class Oci(
             val type = layer.optString("mediaType")
             if (!supportsLayer(type)) throw IOException("unsupported layer type $type")
             log("  layer ${i + 1}/${layers.length()}: ${layer.optLong("size") shr 20} MB")
-            open(image, "blobs/$digest", "*/*").use { raw ->
+            open(image, "blobs/$digest", "*/*", log).use { raw ->
                 // Counts the compressed bytes read from the registry, which is what the manifest's sizes are.
                 val counted = if (onProgress == null) raw
                 else JobProgressCore.CountingInputStream(raw) { n -> onProgress(doneBefore + n, total) }
@@ -115,15 +120,15 @@ class Oci(
         return ImageRef(registry, repo, reference)
     }
 
-    private fun fetchJson(image: ImageRef, path: String, accept: String) =
-        open(image, path, accept).use { JSONObject(it.readBytes().toString(Charsets.UTF_8)) }
+    private fun fetchJson(image: ImageRef, path: String, accept: String, log: ((String) -> Unit)? = null) =
+        open(image, path, accept, log).use { JSONObject(it.readBytes().toString(Charsets.UTF_8)) }
 
-    /** GET from the registry, handling anonymous token auth and blob redirects. */
-    private fun open(image: ImageRef, path: String, accept: String): InputStream {
+    /** GET from the registry, handling anonymous token auth, blob redirects, and transient DNS/network drops. */
+    private fun open(image: ImageRef, path: String, accept: String, log: ((String) -> Unit)? = null): InputStream {
         var url = URL("https://${image.registry}/v2/${image.repo}/$path")
         var withAuth = true
         var retries = 0
-        repeat(12) {
+        repeat(20) {
             val c = (url.openConnection() as HttpURLConnection).apply {
                 instanceFollowRedirects = false
                 connectTimeout = 20_000
@@ -131,7 +136,17 @@ class Oci(
                 setRequestProperty("Accept", accept)
                 if (withAuth) image.token?.let { setRequestProperty("Authorization", "Bearer $it") }
             }
-            when (val code = c.responseCode) {
+            val code = try {
+                c.responseCode
+            } catch (e: IOException) {
+                c.disconnect()
+                if (!isTransientNetworkError(e) || ++retries > MAX_RETRIES) throw e
+                val delayMs = retryDelayMs(retries)
+                log?.invoke("  retrying ($retries/$MAX_RETRIES) after ${e.message ?: e.javaClass.simpleName}")
+                Thread.sleep(delayMs)
+                return@repeat
+            }
+            when (code) {
                 200 -> return c.inputStream
                 301, 302, 303, 307, 308 -> {
                     // Blob storage URLs are pre-signed; the registry token must not follow.
@@ -141,12 +156,12 @@ class Oci(
                 }
                 401 -> {
                     if (image.token != null || !withAuth) throw IOException("${image.repo}: not authorized")
-                    image.token = token(c.getHeaderField("WWW-Authenticate") ?: throw IOException("no auth challenge"), image)
+                    image.token = token(c.getHeaderField("WWW-Authenticate") ?: throw IOException("no auth challenge"), image, log)
                     c.disconnect()
                 }
                 429, 500, 502, 503, 504 -> {
                     // Rate limited or briefly unavailable: wait as asked, then retry.
-                    if (++retries > 5) throw IOException("${image.repo} $path: HTTP $code, try again later")
+                    if (++retries > MAX_RETRIES) throw IOException("${image.repo} $path: HTTP $code, try again later")
                     val wait = c.getHeaderField("Retry-After")?.toLongOrNull()?.coerceIn(1, 300) ?: (15L * retries)
                     c.disconnect()
                     Thread.sleep(wait * 1000)
@@ -157,20 +172,55 @@ class Oci(
         throw IOException("too many redirects or retries for ${image.repo}")
     }
 
-    private fun token(challenge: String, image: ImageRef): String {
+    private fun token(challenge: String, image: ImageRef, log: ((String) -> Unit)? = null): String {
         val params = Regex("""(\w+)="([^"]*)"""").findAll(challenge).associate { it.groupValues[1] to it.groupValues[2] }
         val realm = params["realm"] ?: throw IOException("bad auth challenge")
         val service = params["service"]?.let { "&service=$it" }.orEmpty()
         val scope = params["scope"] ?: "repository:${image.repo}:pull"
-        val c = URL("$realm?scope=$scope$service").openConnection() as HttpURLConnection
-        if (c.responseCode != 200) throw IOException("token request failed: HTTP ${c.responseCode}")
-        val o = JSONObject(c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) })
-        return o.optString("token").ifEmpty { o.getString("access_token") }
+        val authUrl = URL("$realm?scope=$scope$service")
+        var retries = 0
+        while (true) {
+            val c = (authUrl.openConnection() as HttpURLConnection).apply {
+                connectTimeout = 20_000
+                readTimeout = 60_000
+            }
+            val body = try {
+                val code = c.responseCode
+                if (code == 429 || code in 500..504) {
+                    c.disconnect()
+                    if (++retries > MAX_RETRIES) throw IOException("token request failed: HTTP $code")
+                    Thread.sleep(retryDelayMs(retries))
+                    continue
+                }
+                if (code != 200) throw IOException("token request failed: HTTP $code")
+                c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }
+            } catch (e: IOException) {
+                c.disconnect()
+                if (!isTransientNetworkError(e) || ++retries > MAX_RETRIES) throw e
+                log?.invoke("  retrying auth ($retries/$MAX_RETRIES) after ${e.message ?: e.javaClass.simpleName}")
+                Thread.sleep(retryDelayMs(retries))
+                continue
+            }
+            val o = JSONObject(body)
+            return o.optString("token").ifEmpty { o.getString("access_token") }
+        }
     }
 
     companion object {
         const val CONFIG_FILE = ".homedroid-image.json"
         const val META_FILE = ".homedroid-image-meta.json"
+        internal const val MAX_RETRIES = 5
+
+        /** True for temporary DNS, timeout, or connection errors worth retrying during large image pulls. */
+        internal fun isTransientNetworkError(t: Throwable): Boolean =
+            t is UnknownHostException ||
+                t is SocketTimeoutException ||
+                t is ConnectException ||
+                t is InterruptedIOException ||
+                t is EOFException
+
+        /** Linear backoff delay in milliseconds between transient pull retries (capped at 10 s). */
+        internal fun retryDelayMs(attempt: Int): Long = (attempt.coerceAtLeast(1) * 2_000L).coerceAtMost(10_000L)
 
         /** Persists pulled image ref and resolved manifest/config digest alongside [CONFIG_FILE]. */
         fun writeMeta(dir: File, ref: String, digest: String) {

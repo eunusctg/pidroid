@@ -153,4 +153,18 @@ class OciTest {
         assertEquals(blob.size.toLong(), seen.last())
         assertTrue("running totals only grow", seen.zipWithNext().all { (a, b) -> b >= a })
     }
+
+    @Test fun transientNetworkErrorAndRetryDelayCoverDnsAndTimeouts() {
+        assertTrue(Oci.isTransientNetworkError(java.net.UnknownHostException("registry-1.docker.io")))
+        assertTrue(Oci.isTransientNetworkError(java.net.SocketTimeoutException("timeout")))
+        assertTrue(Oci.isTransientNetworkError(java.net.ConnectException("refused")))
+        assertTrue(Oci.isTransientNetworkError(java.io.EOFException("eof")))
+        assertFalse(Oci.isTransientNetworkError(IOException("HTTP 404")))
+        assertFalse(Oci.isTransientNetworkError(IllegalArgumentException("bad url")))
+
+        assertEquals(2_000L, Oci.retryDelayMs(0))
+        assertEquals(2_000L, Oci.retryDelayMs(1))
+        assertEquals(6_000L, Oci.retryDelayMs(3))
+        assertEquals(10_000L, Oci.retryDelayMs(8))
+    }
 }
