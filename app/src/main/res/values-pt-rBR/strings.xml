@@ -730,4 +730,8 @@
     <string name="kb_key_right">Seta para direita</string>
     <string name="kb_key_shift">Shift</string>
     <string name="kb_key_paste">Colar</string>
+    <string name="notif_server_running_title">Servidor piDroid em execução</string>
+    <string name="notif_server_running_body">Protegido em segundo plano · Toque para abrir</string>
+    <string name="settings_trim_others">Liberar memória ao iniciar (manter Chrome)</string>
+    <string name="settings_trim_others_body">Pede ao Android para liberar apps inativos em segundo plano ao iniciar o servidor. O Android protege apps em primeiro plano; piDroid e Chrome são sempre mantidos.</string>
 </resources>

@@ -23,6 +23,7 @@ class SettingsActivity : MobileActivity() {
     private lateinit var burnIn: MobileUi.SwitchRow
     private lateinit var standbyAfter: MobileUi.ListRow
     private lateinit var autostart: MobileUi.SwitchRow
+    private lateinit var trimOthers: MobileUi.SwitchRow
     private lateinit var memoryLogs: MobileUi.SwitchRow
     private lateinit var ssh: MobileUi.SwitchRow
     private lateinit var sshPort: MobileUi.ListRow
@@ -108,6 +109,10 @@ class SettingsActivity : MobileActivity() {
         val server = design.group(page, getString(R.string.settings_server))
         autostart = design.switchRow(Icon.Power, getString(R.string.settings_start_on_boot), getString(R.string.settings_start_on_boot_body), cfg.autostart) { cfg.autostart = it }
         server.item(autostart.view)
+        trimOthers = design.switchRow(Icon.Bolt, getString(R.string.settings_trim_others), getString(R.string.settings_trim_others_body), cfg.keepRunningTrimOthers) {
+            cfg.keepRunningTrimOthers = it
+        }
+        server.item(trimOthers.view)
         memoryLogs = design.switchRow(Icon.Logs, getString(R.string.settings_memory_logs), getString(R.string.settings_memory_logs_body), cfg.memoryOnlyLogs) {
             ServerService.applyLogStorage(this, it)
         }
@@ -270,6 +275,7 @@ class SettingsActivity : MobileActivity() {
         standbyAfter.setVisible(cfg.burnInProtection)
         standbyAfter.setValue(getString(R.string.settings_minutes_short, cfg.standbyMinutes))
         autostart.set(cfg.autostart, animate = false)
+        trimOthers.set(cfg.keepRunningTrimOthers, animate = false)
         memoryLogs.set(cfg.memoryOnlyLogs, animate = false)
         appSilent.set(cfg.appSilentInstall, animate = false)
         appAuto.set(cfg.appAutoUpdate, animate = false)

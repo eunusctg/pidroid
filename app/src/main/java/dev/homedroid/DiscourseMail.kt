@@ -146,7 +146,12 @@ class DiscourseMail(
 
         return try {
             sendSmtpEmail(s, password, to)
-            Response.json(JSONObject().put("ok", true).put("message", "Test email sent to $to"))
+            val fromDomain = s.effectiveNotificationEmail.substringAfter('@', "").lowercase()
+            val userDomain = s.smtpUsername.substringAfter('@', "").lowercase()
+            val mismatchHint = if (userDomain.isNotEmpty() && fromDomain.isNotEmpty() && fromDomain != userDomain) {
+                " Note: your From email ($fromDomain) differs from your SMTP login ($userDomain); some providers reject or spam-folder mismatched senders."
+            } else ""
+            Response.json(JSONObject().put("ok", true).put("message", "Test email sent to $to. Save & restart Discourse so its Sidekiq background mail worker sends signup/confirmation emails.$mismatchHint"))
         } catch (e: IOException) {
             Response.error(502, e.message ?: "SMTP connection failed")
         } catch (e: Exception) {

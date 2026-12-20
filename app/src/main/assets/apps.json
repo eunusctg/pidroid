@@ -1782,7 +1782,7 @@
         "run": [
           "/bin/bash",
           "-ec",
-          "set -eo pipefail\nBASE=/opt/bitnami/discourse\nDATA=/bitnami/discourse\nexport PATH=\"/opt/bitnami/python/bin:/opt/bitnami/common/bin:/opt/bitnami/ruby/bin:/opt/bitnami/postgresql/bin:/opt/bitnami/node/bin:/opt/bitnami/brotli/bin:/opt/bitnami/discourse/app/assets/javascripts/discourse/node_modules/ember-cli/bin:$PATH\"\nexport RAILS_ENV=production\nexport RAILS_LOG_TO_STDOUT=1\nexport HOME=/root\nexport TMPDIR=/tmp\nexport PASSENGER_INSTANCE_REGISTRY_DIR=/tmp\nexport DISABLE_SPRING=1\nexport DONT_PRECOMPILE_CSS=1\nexport MALLOC_ARENA_MAX=2\nexport RUBY_GC_HEAP_GROWTH_FACTOR=1.1\n\nmkdir -p \"$DATA\" /tmp \"$BASE/tmp/pids\" \"$BASE/tmp/sockets\" \"$BASE/log\"\nrm -f \"$BASE\"/passenger.*.pid \"$BASE\"/tmp/pids/*.pid\n\nif [ ! -s \"$DATA/.homedroid-password\" ]; then\n  (umask 077\n   pw=\"Pd$(od -An -N10 -tx1 /dev/urandom | tr -d ' \\n')\"\n   [ \"${#pw}\" -eq 22 ]\n   printf '%s\\n' \"$pw\" > \"$DATA/.homedroid-password.new\"\n   mv \"$DATA/.homedroid-password.new\" \"$DATA/.homedroid-password\")\nfi\nDISCOURSE_PASSWORD=\"$(tr -d '\\r\\n' < \"$DATA/.homedroid-password\")\"\nexport DISCOURSE_PASSWORD\n\nif [ ! -s \"$DATA/.secret_key_base\" ]; then\n  (umask 077\n   sk=\"$(od -An -N32 -tx1 /dev/urandom | tr -d ' \\n')\"\n   [ \"${#sk}\" -eq 64 ]\n   printf '%s\\n' \"$sk\" > \"$DATA/.secret_key_base.new\"\n   mv \"$DATA/.secret_key_base.new\" \"$DATA/.secret_key_base\")\nfi\nSECRET_KEY_BASE=\"$(tr -d '\\r\\n' < \"$DATA/.secret_key_base\")\"\n\n# Persist plugins, backups, and uploads directly without Bitnami's getfacl/setfacl/is_app_initialized traps.\nfor rel in plugins public/backups public/uploads; do\n  src=\"$BASE/$rel\"\n  dst=\"$DATA/$rel\"\n  mkdir -p \"$dst\" \"$(dirname \"$src\")\"\n  if [ -d \"$src\" ] && [ ! -L \"$src\" ]; then\n    if [ -z \"$(ls -A \"$dst\" 2>/dev/null || true)\" ] && [ -n \"$(ls -A \"$src\" 2>/dev/null || true)\" ]; then\n      cp -rP \"$src\"/. \"$dst\"/\n    fi\n    rm -rf \"$src\"\n  fi\n  ln -sfn \"$dst\" \"$src\"\ndone\n\n# Load dashboard-managed Discourse Email, Admin & Public Domain settings (no SSH needed).\nDISCOURSE_ADMIN_EMAIL=\"${DISCOURSE_EMAIL}\"\nDISCOURSE_NOTIFICATION_EMAIL=\"${DISCOURSE_EMAIL}\"\nDISCOURSE_PUBLIC_HOST=\"\"\nDISCOURSE_FORCE_HTTPS=\"false\"\nDISCOURSE_SMTP_ADDRESS=\"\"\nDISCOURSE_SMTP_PORT=\"587\"\nDISCOURSE_SMTP_DOMAIN=\"\"\nDISCOURSE_SMTP_USERNAME=\"\"\nDISCOURSE_SMTP_PASSWORD=\"\"\nDISCOURSE_SMTP_AUTH=\"login\"\nDISCOURSE_SMTP_TLS_MODE=\"starttls\"\nif [ -f \"$DATA/.homedroid-mail.env\" ]; then\n  chmod 600 \"$DATA/.homedroid-mail.env\" 2>/dev/null || true\n  # shellcheck disable=SC1091\n  . \"$DATA/.homedroid-mail.env\"\nfi\nEFFECTIVE_ADMIN_EMAIL=\"${DISCOURSE_ADMIN_EMAIL:-$DISCOURSE_EMAIL}\"\nEFFECTIVE_NOTIF_EMAIL=\"${DISCOURSE_NOTIFICATION_EMAIL:-$EFFECTIVE_ADMIN_EMAIL}\"\nEFFECTIVE_HOSTNAME=\"${DISCOURSE_HOST}:${DISCOURSE_PORT_NUMBER}\"\nif [ -n \"$DISCOURSE_PUBLIC_HOST\" ]; then\n  EFFECTIVE_HOSTNAME=\"$DISCOURSE_PUBLIC_HOST\"\nfi\nSMTP_ENABLE_START_TLS=\"false\"\nSMTP_FORCE_TLS=\"false\"\nif [ \"$DISCOURSE_SMTP_TLS_MODE\" = \"starttls\" ]; then\n  SMTP_ENABLE_START_TLS=\"true\"\nelif [ \"$DISCOURSE_SMTP_TLS_MODE\" = \"tls\" ]; then\n  SMTP_FORCE_TLS=\"true\"\nfi\nSMTP_AUTH_VAL=\"${DISCOURSE_SMTP_AUTH}\"\nif [ \"$SMTP_AUTH_VAL\" = \"none\" ]; then\n  SMTP_AUTH_VAL=\"\"\nfi\n\n(umask 077\n cat > \"$BASE/config/discourse.conf\" <<EOF\nhostname = ${EFFECTIVE_HOSTNAME}\nforce_https = ${DISCOURSE_FORCE_HTTPS:-false}\ndb_socket =\ndb_host = ${DISCOURSE_DATABASE_HOST}\ndb_port = ${DISCOURSE_DATABASE_PORT_NUMBER}\ndb_name = ${DISCOURSE_DATABASE_NAME}\ndb_username = ${DISCOURSE_DATABASE_USER}\ndb_password = ${DISCOURSE_DATABASE_PASSWORD}\ndb_pool = 8\ndb_prepared_statements = false\nredis_host = ${DISCOURSE_REDIS_HOST}\nredis_port = ${DISCOURSE_REDIS_PORT_NUMBER}\nredis_password = ${DISCOURSE_REDIS_PASSWORD}\nredis_db = 0\nredis_use_ssl = false\nserve_static_assets = true\ndeveloper_emails = ${EFFECTIVE_ADMIN_EMAIL}\nnotification_email = ${EFFECTIVE_NOTIF_EMAIL}\nsmtp_address = ${DISCOURSE_SMTP_ADDRESS}\nsmtp_port = ${DISCOURSE_SMTP_PORT:-587}\nsmtp_domain = ${DISCOURSE_SMTP_DOMAIN}\nsmtp_user_name = ${DISCOURSE_SMTP_USERNAME}\nsmtp_password = ${DISCOURSE_SMTP_PASSWORD}\nsmtp_authentication = ${SMTP_AUTH_VAL}\nsmtp_enable_start_tls = ${SMTP_ENABLE_START_TLS}\nsmtp_force_tls = ${SMTP_FORCE_TLS}\nsecret_key_base = ${SECRET_KEY_BASE}\nEOF\n)\nchmod 600 \"$DATA/.homedroid-password\" \"$DATA/.secret_key_base\" \"$BASE/config/discourse.conf\" 2>/dev/null || true\n\necho \"Waiting for PostgreSQL on ${DISCOURSE_DATABASE_HOST}:${DISCOURSE_DATABASE_PORT_NUMBER}...\"\ni=0\nuntil (echo >/dev/tcp/\"${DISCOURSE_DATABASE_HOST}\"/\"${DISCOURSE_DATABASE_PORT_NUMBER}\") >/dev/null 2>&1; do\n  i=$((i+1))\n  if [ \"$i\" -gt 60 ]; then echo \"ERROR: PostgreSQL did not start on ${DISCOURSE_DATABASE_HOST}:${DISCOURSE_DATABASE_PORT_NUMBER}\"; exit 1; fi\n  sleep 2\ndone\n\necho \"Waiting for Valkey on ${DISCOURSE_REDIS_HOST}:${DISCOURSE_REDIS_PORT_NUMBER}...\"\ni=0\nuntil (echo >/dev/tcp/\"${DISCOURSE_REDIS_HOST}\"/\"${DISCOURSE_REDIS_PORT_NUMBER}\") >/dev/null 2>&1; do\n  i=$((i+1))\n  if [ \"$i\" -gt 30 ]; then echo \"ERROR: Valkey did not start on ${DISCOURSE_REDIS_HOST}:${DISCOURSE_REDIS_PORT_NUMBER}\"; exit 1; fi\n  sleep 1\ndone\n\ncd \"$BASE\"\n\necho \"Checking PostgreSQL authentication...\"\ni=0\nuntil PGPASSWORD=\"$DISCOURSE_DATABASE_PASSWORD\" psql -h \"$DISCOURSE_DATABASE_HOST\" -p \"$DISCOURSE_DATABASE_PORT_NUMBER\" -U \"$DISCOURSE_DATABASE_USER\" -d \"$DISCOURSE_DATABASE_NAME\" -c \"SELECT 1\" >/dev/null 2>&1; do\n  i=$((i+1))\n  if [ \"$i\" -gt 30 ]; then\n    echo \"ERROR: Could not authenticate to PostgreSQL at ${DISCOURSE_DATABASE_HOST}:${DISCOURSE_DATABASE_PORT_NUMBER}/${DISCOURSE_DATABASE_NAME}\"\n    exit 1\n  fi\n  sleep 2\ndone\n\nPGPASSWORD=\"$DISCOURSE_DATABASE_PASSWORD\" psql -h \"$DISCOURSE_DATABASE_HOST\" -p \"$DISCOURSE_DATABASE_PORT_NUMBER\" -U \"$DISCOURSE_DATABASE_USER\" -d \"$DISCOURSE_DATABASE_NAME\" -v ON_ERROR_STOP=0 -c \"CREATE EXTENSION IF NOT EXISTS hstore; CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS unaccent; CREATE EXTENSION IF NOT EXISTS vector;\" || echo \"WARNING: could not ensure one or more PostgreSQL extensions (pgvector may be missing)\"\n\n# Run migrations directly as current user (avoids Bitnami's chroot --userspec which fails under proot).\necho \"Running Discourse database migrations (first boot may take 1-3 minutes)...\"\nbundle exec rake db:migrate\n\nAPPLIED_EMAIL=\"\"\n[ -f \"$DATA/.admin-email-applied\" ] && APPLIED_EMAIL=\"$(tr -d '\\r\\n' < \"$DATA/.admin-email-applied\")\"\nif [ ! -f \"$DATA/.admin-created\" ] || [ \"$EFFECTIVE_ADMIN_EMAIL\" != \"$APPLIED_EMAIL\" ] || [ ! -f \"$DATA/.security-hardened-v1\" ]; then\n  echo \"Syncing Discourse admin email, notification settings, and security defaults...\"\n  EFFECTIVE_ADMIN_EMAIL=\"$EFFECTIVE_ADMIN_EMAIL\" EFFECTIVE_NOTIF_EMAIL=\"$EFFECTIVE_NOTIF_EMAIL\" DISCOURSE_FORCE_HTTPS=\"${DISCOURSE_FORCE_HTTPS:-false}\" bundle exec ruby -e '\n    require File.expand_path(\"/opt/bitnami/discourse/config/environment\", __FILE__)\n    email = ENV.fetch(\"EFFECTIVE_ADMIN_EMAIL\")\n    notif = ENV.fetch(\"EFFECTIVE_NOTIF_EMAIL\")\n    username = ENV.fetch(\"DISCOURSE_USERNAME\")\n    password = ENV.fetch(\"DISCOURSE_PASSWORD\")\n    force_https = ENV[\"DISCOURSE_FORCE_HTTPS\"] == \"true\"\n\n    admin = User.find_by_username(username) || User.find_by_email(email) || User.where(admin: true).order(:id).first || User.new\n    is_new = admin.new_record?\n    admin.username = username if is_new\n    admin.name = \"Admin\" if is_new\n    admin.password = password if is_new\n    if admin.email != email\n      if admin.respond_to?(:user_emails)\n        existing_ue = UserEmail.find_by(email: email.downcase)\n        if existing_ue && existing_ue.user_id != admin.id\n          warn \"WARNING: email #{email} is already in use by another account\"\n        else\n          primary = admin.primary_email\n          if primary\n            primary.update!(email: email.downcase, primary: true)\n          else\n            admin.email = email\n          end\n        end\n      else\n        admin.email = email\n      end\n    end\n    admin.active = true\n    unless admin.save\n      warn admin.errors.full_messages.join(\"\\n\")\n      exit 1 if is_new\n    end\n    admin.grant_admin!\n    admin.activate\n    admin.email_tokens.update_all(confirmed: true) if admin.respond_to?(:email_tokens)\n\n    # Apply notification email & security hardening defaults safely.\n    {\n      notification_email: notif,\n      contact_email: email,\n      force_https: force_https,\n      content_security_policy: true,\n      allow_user_api_keys: false,\n      max_logins_per_ip_per_hour: 30,\n      max_logins_per_ip_per_minute: 6,\n    }.each do |k, v|\n      SiteSetting.set(k, v) if SiteSetting.respond_to?(k)\n    end\n  '\n  touch \"$DATA/.admin-created\"\n  touch \"$DATA/.security-hardened-v1\"\n  printf '%s\\n' \"$EFFECTIVE_ADMIN_EMAIL\" > \"$DATA/.admin-email-applied\"\nfi\n\n# Prefer single-process Puma (no fork, no Nginx, no PassengerAgent, lower RAM under proot);\n# avoid Discourse's default config/puma.rb (which binds a unix socket and forks 4 workers).\nif bundle exec ruby -e 'require \"puma\"' >/dev/null 2>&1; then\n  cat > /tmp/homedroid-puma.rb <<PUMACFG\nenvironment \"production\"\nbind \"tcp://0.0.0.0:${DISCOURSE_PORT_NUMBER}\"\nthreads 1, 4\nworkers 0\npidfile \"/opt/bitnami/discourse/tmp/pids/server.pid\"\nPUMACFG\n  echo \"Starting Discourse on 0.0.0.0:${DISCOURSE_PORT_NUMBER} with Puma...\"\n  exec bundle exec puma -C /tmp/homedroid-puma.rb\nelif bundle exec ruby -e 'require \"phusion_passenger\"' >/dev/null 2>&1; then\n  echo \"Starting Discourse on 0.0.0.0:${DISCOURSE_PORT_NUMBER} with Passenger (builtin engine)...\"\n  exec bundle exec passenger start --engine=builtin -e production --address 0.0.0.0 -p \"${DISCOURSE_PORT_NUMBER}\" --spawn-method direct --max-pool-size 1 --min-instances 1 --no-friendly-error-pages --instance-registry-dir /tmp --log-file /dev/stderr --pid-file \"$BASE/tmp/pids/passenger.pid\"\nelse\n  echo \"Starting Discourse on 0.0.0.0:${DISCOURSE_PORT_NUMBER} with Rails server...\"\n  exec bundle exec rails server -e production -b 0.0.0.0 -p \"${DISCOURSE_PORT_NUMBER}\" -P \"$BASE/tmp/pids/server.pid\"\nfi"
+          "set -eo pipefail\nBASE=/opt/bitnami/discourse\nDATA=/bitnami/discourse\nexport PATH=\"/opt/bitnami/python/bin:/opt/bitnami/common/bin:/opt/bitnami/ruby/bin:/opt/bitnami/postgresql/bin:/opt/bitnami/node/bin:/opt/bitnami/brotli/bin:/opt/bitnami/discourse/app/assets/javascripts/discourse/node_modules/ember-cli/bin:$PATH\"\nexport RAILS_ENV=production\nexport RAILS_LOG_TO_STDOUT=1\nexport HOME=/root\nexport TMPDIR=/tmp\nexport PASSENGER_INSTANCE_REGISTRY_DIR=/tmp\nexport DISABLE_SPRING=1\nexport DONT_PRECOMPILE_CSS=1\nexport MALLOC_ARENA_MAX=2\nexport RUBY_GC_HEAP_GROWTH_FACTOR=1.1\n\nmkdir -p \"$DATA\" /tmp \"$BASE/tmp/pids\" \"$BASE/tmp/sockets\" \"$BASE/log\"\nrm -f \"$BASE\"/passenger.*.pid \"$BASE\"/tmp/pids/*.pid\n\nif [ ! -s \"$DATA/.homedroid-password\" ]; then\n  (umask 077\n   pw=\"Pd$(od -An -N10 -tx1 /dev/urandom | tr -d ' \\n')\"\n   [ \"${#pw}\" -eq 22 ]\n   printf '%s\\n' \"$pw\" > \"$DATA/.homedroid-password.new\"\n   mv \"$DATA/.homedroid-password.new\" \"$DATA/.homedroid-password\")\nfi\nDISCOURSE_PASSWORD=\"$(tr -d '\\r\\n' < \"$DATA/.homedroid-password\")\"\nexport DISCOURSE_PASSWORD\n\nif [ ! -s \"$DATA/.secret_key_base\" ]; then\n  (umask 077\n   sk=\"$(od -An -N32 -tx1 /dev/urandom | tr -d ' \\n')\"\n   [ \"${#sk}\" -eq 64 ]\n   printf '%s\\n' \"$sk\" > \"$DATA/.secret_key_base.new\"\n   mv \"$DATA/.secret_key_base.new\" \"$DATA/.secret_key_base\")\nfi\nSECRET_KEY_BASE=\"$(tr -d '\\r\\n' < \"$DATA/.secret_key_base\")\"\n\n# Persist plugins, backups, and uploads directly without Bitnami's getfacl/setfacl/is_app_initialized traps.\nfor rel in plugins public/backups public/uploads; do\n  src=\"$BASE/$rel\"\n  dst=\"$DATA/$rel\"\n  mkdir -p \"$dst\" \"$(dirname \"$src\")\"\n  if [ -d \"$src\" ] && [ ! -L \"$src\" ]; then\n    if [ -z \"$(ls -A \"$dst\" 2>/dev/null || true)\" ] && [ -n \"$(ls -A \"$src\" 2>/dev/null || true)\" ]; then\n      cp -rP \"$src\"/. \"$dst\"/\n    fi\n    rm -rf \"$src\"\n  fi\n  ln -sfn \"$dst\" \"$src\"\ndone\n\n# Load dashboard-managed Discourse Email, Admin & Public Domain settings (no SSH needed).\nDISCOURSE_ADMIN_EMAIL=\"${DISCOURSE_EMAIL}\"\nDISCOURSE_NOTIFICATION_EMAIL=\"${DISCOURSE_EMAIL}\"\nDISCOURSE_PUBLIC_HOST=\"\"\nDISCOURSE_FORCE_HTTPS=\"false\"\nDISCOURSE_SMTP_ADDRESS=\"\"\nDISCOURSE_SMTP_PORT=\"587\"\nDISCOURSE_SMTP_DOMAIN=\"\"\nDISCOURSE_SMTP_USERNAME=\"\"\nDISCOURSE_SMTP_PASSWORD=\"\"\nDISCOURSE_SMTP_AUTH=\"login\"\nDISCOURSE_SMTP_TLS_MODE=\"starttls\"\nMAIL_ENV_HASH=\"none\"\nif [ -f \"$DATA/.homedroid-mail.env\" ]; then\n  chmod 600 \"$DATA/.homedroid-mail.env\" 2>/dev/null || true\n  # shellcheck disable=SC1091\n  . \"$DATA/.homedroid-mail.env\"\n  MAIL_ENV_HASH=\"$(sha256sum \"$DATA/.homedroid-mail.env\" | awk '{print $1}')\"\nfi\nEFFECTIVE_ADMIN_EMAIL=\"${DISCOURSE_ADMIN_EMAIL:-$DISCOURSE_EMAIL}\"\nEFFECTIVE_NOTIF_EMAIL=\"${DISCOURSE_NOTIFICATION_EMAIL:-$EFFECTIVE_ADMIN_EMAIL}\"\nEFFECTIVE_HOSTNAME=\"${DISCOURSE_HOST}:${DISCOURSE_PORT_NUMBER}\"\nif [ -n \"$DISCOURSE_PUBLIC_HOST\" ]; then\n  EFFECTIVE_HOSTNAME=\"$DISCOURSE_PUBLIC_HOST\"\nfi\nSMTP_ENABLE_START_TLS=\"false\"\nSMTP_FORCE_TLS=\"false\"\nif [ \"$DISCOURSE_SMTP_TLS_MODE\" = \"starttls\" ]; then\n  SMTP_ENABLE_START_TLS=\"true\"\nelif [ \"$DISCOURSE_SMTP_TLS_MODE\" = \"tls\" ]; then\n  SMTP_FORCE_TLS=\"true\"\nfi\nSMTP_AUTH_VAL=\"${DISCOURSE_SMTP_AUTH}\"\nif [ \"$SMTP_AUTH_VAL\" = \"none\" ]; then\n  SMTP_AUTH_VAL=\"\"\nfi\n\n# Export DISCOURSE_* env vars so Puma, Sidekiq, and ActionMailer all inherit identical SMTP settings.\nexport DISCOURSE_DEVELOPER_EMAILS=\"${EFFECTIVE_ADMIN_EMAIL}\"\nexport DISCOURSE_NOTIFICATION_EMAIL=\"${EFFECTIVE_NOTIF_EMAIL}\"\nexport DISCOURSE_HOSTNAME=\"${EFFECTIVE_HOSTNAME}\"\nexport DISCOURSE_FORCE_HTTPS=\"${DISCOURSE_FORCE_HTTPS:-false}\"\nif [ -n \"$DISCOURSE_SMTP_ADDRESS\" ]; then\n  export DISCOURSE_SMTP_ADDRESS\n  export DISCOURSE_SMTP_PORT=\"${DISCOURSE_SMTP_PORT:-587}\"\n  export DISCOURSE_SMTP_DOMAIN=\"${DISCOURSE_SMTP_DOMAIN}\"\n  export DISCOURSE_SMTP_USER_NAME=\"${DISCOURSE_SMTP_USERNAME}\"\n  export DISCOURSE_SMTP_PASSWORD=\"${DISCOURSE_SMTP_PASSWORD}\"\n  export DISCOURSE_SMTP_AUTHENTICATION=\"${SMTP_AUTH_VAL}\"\n  export DISCOURSE_SMTP_ENABLE_START_TLS=\"${SMTP_ENABLE_START_TLS}\"\n  export DISCOURSE_SMTP_FORCE_TLS=\"${SMTP_FORCE_TLS}\"\n  export DISCOURSE_SMTP_OPEN_TIMEOUT=\"15\"\n  export DISCOURSE_SMTP_READ_TIMEOUT=\"15\"\n  export DISCOURSE_SMTP_OPENSSL_VERIFY_MODE=\"peer\"\nfi\n\n(umask 077\n cat > \"$BASE/config/discourse.conf\" <<EOF\nhostname = ${EFFECTIVE_HOSTNAME}\nforce_https = ${DISCOURSE_FORCE_HTTPS:-false}\ndb_socket =\ndb_host = ${DISCOURSE_DATABASE_HOST}\ndb_port = ${DISCOURSE_DATABASE_PORT_NUMBER}\ndb_name = ${DISCOURSE_DATABASE_NAME}\ndb_username = ${DISCOURSE_DATABASE_USER}\ndb_password = ${DISCOURSE_DATABASE_PASSWORD}\ndb_pool = 8\ndb_prepared_statements = false\nredis_host = ${DISCOURSE_REDIS_HOST}\nredis_port = ${DISCOURSE_REDIS_PORT_NUMBER}\nredis_password = ${DISCOURSE_REDIS_PASSWORD}\nredis_db = 0\nredis_use_ssl = false\nserve_static_assets = true\ndeveloper_emails = ${EFFECTIVE_ADMIN_EMAIL}\nnotification_email = ${EFFECTIVE_NOTIF_EMAIL}\nsmtp_address = ${DISCOURSE_SMTP_ADDRESS}\nsmtp_port = ${DISCOURSE_SMTP_PORT:-587}\nsmtp_domain = ${DISCOURSE_SMTP_DOMAIN}\nsmtp_user_name = ${DISCOURSE_SMTP_USERNAME}\nsmtp_password = ${DISCOURSE_SMTP_PASSWORD}\nsmtp_authentication = ${SMTP_AUTH_VAL}\nsmtp_enable_start_tls = ${SMTP_ENABLE_START_TLS}\nsmtp_force_tls = ${SMTP_FORCE_TLS}\nsmtp_open_timeout = 15\nsmtp_read_timeout = 15\nsmtp_openssl_verify_mode = peer\nsecret_key_base = ${SECRET_KEY_BASE}\nEOF\n)\nchmod 600 \"$DATA/.homedroid-password\" \"$DATA/.secret_key_base\" \"$BASE/config/discourse.conf\" 2>/dev/null || true\nif [ -n \"$DISCOURSE_SMTP_ADDRESS\" ]; then\n  echo \"Homedroid SMTP configured: ${DISCOURSE_SMTP_ADDRESS}:${DISCOURSE_SMTP_PORT:-587} (tls=${DISCOURSE_SMTP_TLS_MODE}, auth=${DISCOURSE_SMTP_AUTH}, from=${EFFECTIVE_NOTIF_EMAIL})\"\nelse\n  echo \"Homedroid SMTP not configured yet (open Discourse -> Email & Admin to enable confirmation emails)\"\nfi\n\necho \"Waiting for PostgreSQL on ${DISCOURSE_DATABASE_HOST}:${DISCOURSE_DATABASE_PORT_NUMBER}...\"\ni=0\nuntil (echo >/dev/tcp/\"${DISCOURSE_DATABASE_HOST}\"/\"${DISCOURSE_DATABASE_PORT_NUMBER}\") >/dev/null 2>&1; do\n  i=$((i+1))\n  if [ \"$i\" -gt 60 ]; then echo \"ERROR: PostgreSQL did not start on ${DISCOURSE_DATABASE_HOST}:${DISCOURSE_DATABASE_PORT_NUMBER}\"; exit 1; fi\n  sleep 2\ndone\n\necho \"Waiting for Valkey on ${DISCOURSE_REDIS_HOST}:${DISCOURSE_REDIS_PORT_NUMBER}...\"\ni=0\nuntil (echo >/dev/tcp/\"${DISCOURSE_REDIS_HOST}\"/\"${DISCOURSE_REDIS_PORT_NUMBER}\") >/dev/null 2>&1; do\n  i=$((i+1))\n  if [ \"$i\" -gt 30 ]; then echo \"ERROR: Valkey did not start on ${DISCOURSE_REDIS_HOST}:${DISCOURSE_REDIS_PORT_NUMBER}\"; exit 1; fi\n  sleep 1\ndone\n\ncd \"$BASE\"\n\necho \"Checking PostgreSQL authentication...\"\ni=0\nuntil PGPASSWORD=\"$DISCOURSE_DATABASE_PASSWORD\" psql -h \"$DISCOURSE_DATABASE_HOST\" -p \"$DISCOURSE_DATABASE_PORT_NUMBER\" -U \"$DISCOURSE_DATABASE_USER\" -d \"$DISCOURSE_DATABASE_NAME\" -c \"SELECT 1\" >/dev/null 2>&1; do\n  i=$((i+1))\n  if [ \"$i\" -gt 30 ]; then\n    echo \"ERROR: Could not authenticate to PostgreSQL at ${DISCOURSE_DATABASE_HOST}:${DISCOURSE_DATABASE_PORT_NUMBER}/${DISCOURSE_DATABASE_NAME}\"\n    exit 1\n  fi\n  sleep 2\ndone\n\nPGPASSWORD=\"$DISCOURSE_DATABASE_PASSWORD\" psql -h \"$DISCOURSE_DATABASE_HOST\" -p \"$DISCOURSE_DATABASE_PORT_NUMBER\" -U \"$DISCOURSE_DATABASE_USER\" -d \"$DISCOURSE_DATABASE_NAME\" -v ON_ERROR_STOP=0 -c \"CREATE EXTENSION IF NOT EXISTS hstore; CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS unaccent; CREATE EXTENSION IF NOT EXISTS vector;\" || echo \"WARNING: could not ensure one or more PostgreSQL extensions (pgvector may be missing)\"\n\n# Run migrations directly as current user (avoids Bitnami's chroot --userspec which fails under proot).\necho \"Running Discourse database migrations (first boot may take 1-3 minutes)...\"\nbundle exec rake db:migrate\n\nAPPLIED_EMAIL=\"\"\n[ -f \"$DATA/.admin-email-applied\" ] && APPLIED_EMAIL=\"$(tr -d '\\r\\n' < \"$DATA/.admin-email-applied\")\"\nAPPLIED_MAIL_HASH=\"\"\n[ -f \"$DATA/.mail-env-applied\" ] && APPLIED_MAIL_HASH=\"$(tr -d '\\r\\n' < \"$DATA/.mail-env-applied\")\"\nif [ ! -f \"$DATA/.admin-created\" ] || [ \"$EFFECTIVE_ADMIN_EMAIL\" != \"$APPLIED_EMAIL\" ] || [ \"$MAIL_ENV_HASH\" != \"$APPLIED_MAIL_HASH\" ] || [ ! -f \"$DATA/.security-hardened-v1\" ]; then\n  echo \"Syncing Discourse admin email, notification settings, and security defaults...\"\n  EFFECTIVE_ADMIN_EMAIL=\"$EFFECTIVE_ADMIN_EMAIL\" EFFECTIVE_NOTIF_EMAIL=\"$EFFECTIVE_NOTIF_EMAIL\" DISCOURSE_FORCE_HTTPS=\"${DISCOURSE_FORCE_HTTPS:-false}\" DISCOURSE_SMTP_READY=\"$([ -n \"$DISCOURSE_SMTP_ADDRESS\" ] && echo true || echo false)\" bundle exec ruby -e '\n    require File.expand_path(\"/opt/bitnami/discourse/config/environment\", __FILE__)\n    email = ENV.fetch(\"EFFECTIVE_ADMIN_EMAIL\")\n    notif = ENV.fetch(\"EFFECTIVE_NOTIF_EMAIL\")\n    username = ENV.fetch(\"DISCOURSE_USERNAME\")\n    password = ENV.fetch(\"DISCOURSE_PASSWORD\")\n    force_https = ENV[\"DISCOURSE_FORCE_HTTPS\"] == \"true\"\n    smtp_ready = ENV[\"DISCOURSE_SMTP_READY\"] == \"true\"\n\n    admin = User.find_by_username(username) || User.find_by_email(email) || User.where(admin: true).order(:id).first || User.new\n    is_new = admin.new_record?\n    admin.username = username if is_new\n    admin.name = \"Admin\" if is_new\n    admin.password = password if is_new\n    if admin.email != email\n      if admin.respond_to?(:user_emails)\n        existing_ue = UserEmail.find_by(email: email.downcase)\n        if existing_ue && existing_ue.user_id != admin.id\n          warn \"WARNING: email #{email} is already in use by another account\"\n        else\n          primary = admin.primary_email\n          if primary\n            primary.update!(email: email.downcase, primary: true)\n          else\n            admin.email = email\n          end\n        end\n      else\n        admin.email = email\n      end\n    end\n    admin.active = true\n    unless admin.save\n      warn admin.errors.full_messages.join(\"\\n\")\n      exit 1 if is_new\n    end\n    admin.grant_admin!\n    admin.activate\n    admin.email_tokens.update_all(confirmed: true) if admin.respond_to?(:email_tokens)\n\n    # Apply notification email & security hardening defaults safely.\n    settings = {\n      notification_email: notif,\n      contact_email: email,\n      force_https: force_https,\n      content_security_policy: true,\n      allow_user_api_keys: false,\n      max_logins_per_ip_per_hour: 30,\n      max_logins_per_ip_per_minute: 6,\n    }\n    if smtp_ready\n      settings[:disable_emails] = \"no\"\n      settings[:send_welcome_message] = true\n    end\n    settings.each do |k, v|\n      SiteSetting.set(k, v) if SiteSetting.respond_to?(k)\n    end\n    puts \"Discourse mail check: disable_emails=#{SiteSetting.disable_emails rescue :unknown} notification_email=#{SiteSetting.notification_email rescue :unknown} smtp=#{ActionMailer::Base.smtp_settings[:address] rescue :none}:#{ActionMailer::Base.smtp_settings[:port] rescue :none}\"\n  '\n  touch \"$DATA/.admin-created\"\n  touch \"$DATA/.security-hardened-v1\"\n  printf '%s\\n' \"$EFFECTIVE_ADMIN_EMAIL\" > \"$DATA/.admin-email-applied\"\n  printf '%s\\n' \"$MAIL_ENV_HASH\" > \"$DATA/.mail-env-applied\"\nfi\n\n# Start Sidekiq background worker so confirmation, signup, and notification emails actually send!\nSIDEKIQ_PID=\"\"\nif bundle exec ruby -e 'require \"sidekiq\"' >/dev/null 2>&1; then\n  echo \"Starting Discourse Sidekiq background mail worker (critical/default/low queues)...\"\n  bundle exec sidekiq -e production -c 2 -q critical,4 -q default,2 -q low,1 -q ultra_low,1 &\n  SIDEKIQ_PID=$!\nelse\n  echo \"WARNING: Sidekiq gem not found; queued Discourse emails may not be delivered\"\nfi\n\nSERVER_PID=\"\"\ncleanup() {\n  echo \"Stopping Discourse web server and Sidekiq worker...\"\n  [ -n \"$SERVER_PID\" ] && kill -TERM \"$SERVER_PID\" 2>/dev/null || true\n  [ -n \"$SIDEKIQ_PID\" ] && kill -TERM \"$SIDEKIQ_PID\" 2>/dev/null || true\n  wait \"$SERVER_PID\" 2>/dev/null || true\n  wait \"$SIDEKIQ_PID\" 2>/dev/null || true\n}\ntrap cleanup TERM INT EXIT\n\n# Prefer single-process Puma (no fork, no Nginx, no PassengerAgent, lower RAM under proot);\n# avoid Discourse's default config/puma.rb (which binds a unix socket and forks 4 workers).\nif bundle exec ruby -e 'require \"puma\"' >/dev/null 2>&1; then\n  cat > /tmp/homedroid-puma.rb <<PUMACFG\nenvironment \"production\"\nbind \"tcp://0.0.0.0:${DISCOURSE_PORT_NUMBER}\"\nthreads 1, 4\nworkers 0\npidfile \"/opt/bitnami/discourse/tmp/pids/server.pid\"\nPUMACFG\n  echo \"Starting Discourse on 0.0.0.0:${DISCOURSE_PORT_NUMBER} with Puma...\"\n  bundle exec puma -C /tmp/homedroid-puma.rb &\n  SERVER_PID=$!\nelif bundle exec ruby -e 'require \"phusion_passenger\"' >/dev/null 2>&1; then\n  echo \"Starting Discourse on 0.0.0.0:${DISCOURSE_PORT_NUMBER} with Passenger (builtin engine)...\"\n  bundle exec passenger start --engine=builtin -e production --address 0.0.0.0 -p \"${DISCOURSE_PORT_NUMBER}\" --spawn-method direct --max-pool-size 1 --min-instances 1 --no-friendly-error-pages --instance-registry-dir /tmp --log-file /dev/stderr --pid-file \"$BASE/tmp/pids/passenger.pid\" &\n  SERVER_PID=$!\nelse\n  echo \"Starting Discourse on 0.0.0.0:${DISCOURSE_PORT_NUMBER} with Rails server...\"\n  bundle exec rails server -e production -b 0.0.0.0 -p \"${DISCOURSE_PORT_NUMBER}\" -P \"$BASE/tmp/pids/server.pid\" &\n  SERVER_PID=$!\nfi\nwait \"$SERVER_PID\""
         ]
       }
     ],
@@ -2349,6 +2349,236 @@
         ]
       }
     ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "smf",
+    "name": "Simple Machines Forum",
+    "description": "Fast, classic open-source forum CMS (SMF 2.1.8) with built-in MariaDB sidecar. Open /install.php to finish setup; use DB host 127.0.0.1:3311, database smf, user smf, and the password under Connection details.",
+    "port": 8101,
+    "size": "≈ 190 MB",
+    "install": "set -eu\napk add --no-cache mariadb mariadb-client php84 php84-session php84-gd php84-xml php84-mbstring php84-openssl php84-ctype php84-iconv php84-simplexml php84-dom php84-fileinfo php84-mysqli php84-pdo php84-pdo_mysql php84-curl php84-zip php84-intl\nVER=v2.1.8\nSUM=e71819b5d9516c4ecea5e46957c13a37d6a751908c36ad6715e54636917862bc\nTMP=$(mktemp -d /tmp/smf.XXXXXX)\ntrap 'rm -rf \"$TMP\"' EXIT\nwget -q -O \"$TMP/smf.tgz\" \"https://codeload.github.com/SimpleMachines/SMF/tar.gz/refs/tags/${VER}\"\necho \"$SUM  $TMP/smf.tgz\" | sha256sum -c -\nmkdir -p \"$TMP/src\" /opt/smf.new /var/lib/smf\ntar -xzf \"$TMP/smf.tgz\" -C \"$TMP/src\" --strip-components=1\ncp -rP \"$TMP/src\"/. /opt/smf.new/\nfor f in install.php Settings.php Settings_bak.php; do\n  if [ -f \"/opt/smf.new/other/$f\" ] && [ ! -e \"/opt/smf.new/$f\" ]; then cp \"/opt/smf.new/other/$f\" \"/opt/smf.new/$f\"; fi\ndone\nfor f in /opt/smf.new/other/install_2-1*.sql; do\n  [ -f \"$f\" ] && cp \"$f\" /opt/smf.new/\ndone\nrm -rf /opt/smf.old\n[ -d /opt/smf ] && mv /opt/smf /opt/smf.old || true\nmv /opt/smf.new /opt/smf\nrm -rf /opt/smf.old\nprintf '%s\\n' \"$VER\" > /opt/smf/.homedroid-build",
+    "uninstall": "rm -rf /opt/smf",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "db",
+        "env": {
+          "MARIADB_PASSWORD": "{{secret}}"
+        },
+        "binds": [
+          [
+            "@data/db",
+            "/var/lib/smf-db"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "DBDATA=/var/lib/smf-db\nSOCK=/run/smf-mysqld/mysqld.sock\nmkdir -p \"$DBDATA\" /run/smf-mysqld\n(umask 077; printf '%s\\n' \"$MARIADB_PASSWORD\" > \"$DBDATA/.homedroid-password\")\nif [ ! -d \"$DBDATA/mysql\" ]; then\n  mysql_install_db --user=root --datadir=\"$DBDATA\" --skip-test-db >/dev/null\n  mariadbd --user=root --datadir=\"$DBDATA\" --skip-networking --socket=\"$SOCK\" --innodb-use-native-aio=0 &\n  pid=$!\n  i=0; until mariadb-admin --socket=\"$SOCK\" ping >/dev/null 2>&1; do i=$((i+1)); [ $i -lt 30 ] || exit 1; sleep 1; done\n  mariadb --socket=\"$SOCK\" -u root <<SQL\nCREATE DATABASE IF NOT EXISTS smf CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE USER IF NOT EXISTS 'smf'@'127.0.0.1' IDENTIFIED BY '${MARIADB_PASSWORD}';\nCREATE USER IF NOT EXISTS 'smf'@'localhost' IDENTIFIED BY '${MARIADB_PASSWORD}';\nGRANT ALL PRIVILEGES ON smf.* TO 'smf'@'127.0.0.1';\nGRANT ALL PRIVILEGES ON smf.* TO 'smf'@'localhost';\nFLUSH PRIVILEGES;\nSQL\n  mariadb-admin --socket=\"$SOCK\" -u root shutdown\n  wait $pid 2>/dev/null || true\nfi\nexec /usr/bin/mariadbd --user=root --datadir=\"$DBDATA\" --socket=\"$SOCK\" --bind-address=127.0.0.1 --port=3311 --innodb-use-native-aio=0 --innodb-buffer-pool-size=32M --skip-name-resolve"
+        ]
+      },
+      {
+        "name": "server",
+        "binds": [
+          [
+            "@data/smf",
+            "/var/lib/smf"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "BASE=/opt/smf\nDATA=/var/lib/smf\nmkdir -p \"$DATA/attachments\" \"$DATA/avatars\" \"$DATA/custom_avatar\" \"$DATA/cache\" \"$DATA/Packages\"\nif [ -f \"$BASE/Settings.php\" ] && [ ! -L \"$BASE/Settings.php\" ] && [ ! -s \"$DATA/Settings.php\" ]; then cp \"$BASE/Settings.php\" \"$DATA/Settings.php\"; fi\n[ -e \"$DATA/Settings.php\" ] || : > \"$DATA/Settings.php\"\nln -sfn \"$DATA/Settings.php\" \"$BASE/Settings.php\"\nfor d in attachments avatars custom_avatar cache Packages; do\n  src=\"$BASE/$d\"; dst=\"$DATA/$d\"\n  if [ -d \"$src\" ] && [ ! -L \"$src\" ]; then\n    if [ -z \"$(ls -A \"$dst\" 2>/dev/null || true)\" ] && [ -n \"$(ls -A \"$src\" 2>/dev/null || true)\" ]; then cp -rP \"$src\"/. \"$dst\"/; fi\n    rm -rf \"$src\"\n  fi\n  ln -sfn \"$dst\" \"$src\"\ndone\ni=0; until nc -z 127.0.0.1 3311 >/dev/null 2>&1 || [ $i -ge 30 ]; do i=$((i+1)); sleep 1; done\ncd \"$BASE\"\nexec php84 -d upload_max_filesize=32M -d post_max_size=32M -d memory_limit=192M -S 0.0.0.0:8101 -t \"$BASE\""
+        ]
+      }
+    ],
+    "connection": {
+      "username": "smf",
+      "passwordFile": "@data/db/.homedroid-password"
+    },
+    "update": {
+      "kind": "stamp",
+      "file": "/opt/smf/.homedroid-build",
+      "target": "v2.1.8"
+    }
+  },
+  {
+    "id": "woocommerce",
+    "name": "WooCommerce",
+    "description": "E-commerce online store built on WordPress 7.2 + WooCommerce 11.4.1 with built-in MariaDB sidecar. Open the site to finish setup, then activate WooCommerce under Plugins.",
+    "port": 8102,
+    "size": "≈ 460 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "wordpress:7.2.0-php8.3-apache"
+    },
+    "install": "set -eu\napk add --no-cache mariadb mariadb-client wget unzip\nVER=11.4.1\nSUM=33059bd2dec09c0574a876d29f2a03f990ab01a778d95acd086d45ff6cad298b\nTMP=$(mktemp -d /tmp/woo.XXXXXX)\ntrap 'rm -rf \"$TMP\"' EXIT\nwget -q -O \"$TMP/woocommerce.zip\" \"https://github.com/woocommerce/woocommerce/releases/download/${VER}/woocommerce.zip\"\necho \"$SUM  $TMP/woocommerce.zip\" | sha256sum -c -\nmkdir -p /var/lib/woocommerce-plugin.new\nunzip -qo \"$TMP/woocommerce.zip\" -d /var/lib/woocommerce-plugin.new\nrm -rf /var/lib/woocommerce-plugin.old\n[ -d /var/lib/woocommerce-plugin ] && mv /var/lib/woocommerce-plugin /var/lib/woocommerce-plugin.old || true\nmv /var/lib/woocommerce-plugin.new /var/lib/woocommerce-plugin\nrm -rf /var/lib/woocommerce-plugin.old\nprintf '%s\\n' \"$VER\" > /var/lib/woocommerce-plugin/.homedroid-build",
+    "uninstall": "rm -rf /var/lib/woocommerce-plugin",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "db",
+        "env": {
+          "MARIADB_PASSWORD": "{{secret}}"
+        },
+        "binds": [
+          [
+            "@data/db",
+            "/var/lib/woo-db"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "DBDATA=/var/lib/woo-db\nSOCK=/run/woo-mysqld/mysqld.sock\nmkdir -p \"$DBDATA\" /run/woo-mysqld\n(umask 077; printf '%s\\n' \"$MARIADB_PASSWORD\" > \"$DBDATA/.homedroid-password\")\nif [ ! -d \"$DBDATA/mysql\" ]; then\n  mysql_install_db --user=root --datadir=\"$DBDATA\" --skip-test-db >/dev/null\n  mariadbd --user=root --datadir=\"$DBDATA\" --skip-networking --socket=\"$SOCK\" --innodb-use-native-aio=0 &\n  pid=$!\n  i=0; until mariadb-admin --socket=\"$SOCK\" ping >/dev/null 2>&1; do i=$((i+1)); [ $i -lt 30 ] || exit 1; sleep 1; done\n  mariadb --socket=\"$SOCK\" -u root <<SQL\nCREATE DATABASE IF NOT EXISTS woocommerce CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE USER IF NOT EXISTS 'woocommerce'@'127.0.0.1' IDENTIFIED BY '${MARIADB_PASSWORD}';\nCREATE USER IF NOT EXISTS 'woocommerce'@'localhost' IDENTIFIED BY '${MARIADB_PASSWORD}';\nGRANT ALL PRIVILEGES ON woocommerce.* TO 'woocommerce'@'127.0.0.1';\nGRANT ALL PRIVILEGES ON woocommerce.* TO 'woocommerce'@'localhost';\nFLUSH PRIVILEGES;\nSQL\n  mariadb-admin --socket=\"$SOCK\" -u root shutdown\n  wait $pid 2>/dev/null || true\nfi\nexec /usr/bin/mariadbd --user=root --datadir=\"$DBDATA\" --socket=\"$SOCK\" --bind-address=127.0.0.1 --port=3312 --innodb-use-native-aio=0 --innodb-buffer-pool-size=48M --skip-name-resolve"
+        ]
+      },
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "WORDPRESS_DB_HOST": "127.0.0.1:3312",
+          "WORDPRESS_DB_NAME": "woocommerce",
+          "WORDPRESS_DB_USER": "woocommerce",
+          "WORDPRESS_DB_PASSWORD": "{{secret}}"
+        },
+        "binds": [
+          [
+            "@data/wp",
+            "/var/www/html"
+          ],
+          [
+            "/var/lib/woocommerce-plugin",
+            "/opt/woo-plugin"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /var/www/html/wp-content/plugins\nif [ -d /opt/woo-plugin/woocommerce ] && [ ! -d /var/www/html/wp-content/plugins/woocommerce ]; then\n  cp -rP /opt/woo-plugin/woocommerce /var/www/html/wp-content/plugins/woocommerce\nfi\ni=0; until php -r '$s=@fsockopen(\"127.0.0.1\",3312); exit($s?0:1);' >/dev/null 2>&1 || [ $i -ge 30 ]; do i=$((i+1)); sleep 1; done\nsed -i -E 's/^Listen .*/Listen 8102/' /etc/apache2/ports.conf\nsed -i -E 's/<VirtualHost \\*:80>/<VirtualHost *:8102>/' /etc/apache2/sites-available/000-default.conf\ngrep -q '^ServerName ' /etc/apache2/apache2.conf || echo 'ServerName localhost' >> /etc/apache2/apache2.conf\nexec docker-entrypoint.sh apache2-foreground"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "opencart",
+    "name": "OpenCart",
+    "description": "Popular open-source e-commerce shopping cart platform (OpenCart 4.1.0.4) with built-in MariaDB sidecar. Complete setup in the web installer; use DB host 127.0.0.1:3313, database opencart, user opencart, and the password under Connection details.",
+    "port": 8103,
+    "size": "≈ 230 MB",
+    "install": "set -eu\napk add --no-cache mariadb mariadb-client php84 php84-session php84-gd php84-xml php84-mbstring php84-openssl php84-ctype php84-iconv php84-simplexml php84-dom php84-fileinfo php84-mysqli php84-pdo php84-pdo_mysql php84-curl php84-zip php84-intl\nVER=4.1.0.4\nSUM=cdef537f5a0a7e1b4ddbe16f589dd2e80b10150a09bfbe93ce76ef2d5c3218c0\nTMP=$(mktemp -d /tmp/oc.XXXXXX)\ntrap 'rm -rf \"$TMP\"' EXIT\nwget -q -O \"$TMP/oc.zip\" \"https://github.com/opencart/opencart/releases/download/${VER}/opencart-${VER}.zip\"\necho \"$SUM  $TMP/oc.zip\" | sha256sum -c -\nmkdir -p \"$TMP/src\" /opt/opencart.new /var/lib/opencart\nunzip -qo \"$TMP/oc.zip\" -d \"$TMP/src\"\ncp -rP \"$TMP/src/upload\"/. /opt/opencart.new/\n[ -f /opt/opencart.new/config-dist.php ] && [ ! -f /opt/opencart.new/config.php ] && cp /opt/opencart.new/config-dist.php /opt/opencart.new/config.php || true\n[ -f /opt/opencart.new/admin/config-dist.php ] && [ ! -f /opt/opencart.new/admin/config.php ] && cp /opt/opencart.new/admin/config-dist.php /opt/opencart.new/admin/config.php || true\nrm -rf /opt/opencart.old\n[ -d /opt/opencart ] && mv /opt/opencart /opt/opencart.old || true\nmv /opt/opencart.new /opt/opencart\nrm -rf /opt/opencart.old\nprintf '%s\\n' \"$VER\" > /opt/opencart/.homedroid-build",
+    "uninstall": "rm -rf /opt/opencart",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "db",
+        "env": {
+          "MARIADB_PASSWORD": "{{secret}}"
+        },
+        "binds": [
+          [
+            "@data/db",
+            "/var/lib/opencart-db"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "DBDATA=/var/lib/opencart-db\nSOCK=/run/opencart-mysqld/mysqld.sock\nmkdir -p \"$DBDATA\" /run/opencart-mysqld\n(umask 077; printf '%s\\n' \"$MARIADB_PASSWORD\" > \"$DBDATA/.homedroid-password\")\nif [ ! -d \"$DBDATA/mysql\" ]; then\n  mysql_install_db --user=root --datadir=\"$DBDATA\" --skip-test-db >/dev/null\n  mariadbd --user=root --datadir=\"$DBDATA\" --skip-networking --socket=\"$SOCK\" --innodb-use-native-aio=0 &\n  pid=$!\n  i=0; until mariadb-admin --socket=\"$SOCK\" ping >/dev/null 2>&1; do i=$((i+1)); [ $i -lt 30 ] || exit 1; sleep 1; done\n  mariadb --socket=\"$SOCK\" -u root <<SQL\nCREATE DATABASE IF NOT EXISTS opencart CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE USER IF NOT EXISTS 'opencart'@'127.0.0.1' IDENTIFIED BY '${MARIADB_PASSWORD}';\nCREATE USER IF NOT EXISTS 'opencart'@'localhost' IDENTIFIED BY '${MARIADB_PASSWORD}';\nGRANT ALL PRIVILEGES ON opencart.* TO 'opencart'@'127.0.0.1';\nGRANT ALL PRIVILEGES ON opencart.* TO 'opencart'@'localhost';\nFLUSH PRIVILEGES;\nSQL\n  mariadb-admin --socket=\"$SOCK\" -u root shutdown\n  wait $pid 2>/dev/null || true\nfi\nexec /usr/bin/mariadbd --user=root --datadir=\"$DBDATA\" --socket=\"$SOCK\" --bind-address=127.0.0.1 --port=3313 --innodb-use-native-aio=0 --innodb-buffer-pool-size=48M --skip-name-resolve"
+        ]
+      },
+      {
+        "name": "server",
+        "binds": [
+          [
+            "@data/opencart",
+            "/var/lib/opencart"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "BASE=/opt/opencart\nDATA=/var/lib/opencart\nmkdir -p \"$DATA/admin\" \"$DATA/image\" \"$DATA/storage\"\nfor f in config.php admin/config.php; do\n  src=\"$BASE/$f\"; dst=\"$DATA/$f\"\n  if [ -f \"$src\" ] && [ ! -L \"$src\" ] && [ ! -s \"$dst\" ]; then cp \"$src\" \"$dst\"; fi\n  [ -e \"$dst\" ] || : > \"$dst\"\n  ln -sfn \"$dst\" \"$src\"\ndone\nfor pair in \"image:$DATA/image\" \"system/storage:$DATA/storage\"; do\n  rel=\"${pair%%:*}\"; dst=\"${pair#*:}\"; src=\"$BASE/$rel\"\n  if [ -d \"$src\" ] && [ ! -L \"$src\" ]; then\n    if [ -z \"$(ls -A \"$dst\" 2>/dev/null || true)\" ] && [ -n \"$(ls -A \"$src\" 2>/dev/null || true)\" ]; then cp -rP \"$src\"/. \"$dst\"/; fi\n    rm -rf \"$src\"\n  fi\n  ln -sfn \"$dst\" \"$src\"\ndone\ni=0; until nc -z 127.0.0.1 3313 >/dev/null 2>&1 || [ $i -ge 30 ]; do i=$((i+1)); sleep 1; done\ncd \"$BASE\"\nexec php84 -d upload_max_filesize=32M -d post_max_size=32M -d memory_limit=256M -S 0.0.0.0:8103 -t \"$BASE\""
+        ]
+      }
+    ],
+    "connection": {
+      "username": "opencart",
+      "passwordFile": "@data/db/.homedroid-password"
+    },
+    "update": {
+      "kind": "stamp",
+      "file": "/opt/opencart/.homedroid-build",
+      "target": "4.1.0.4"
+    }
+  },
+  {
+    "id": "flarum",
+    "name": "Flarum",
+    "description": "Modern, lightweight community forum (Flarum 1.8.20) with built-in MariaDB sidecar. Open the site to create your admin account; use DB host 127.0.0.1:3314, database flarum, user flarum, and the password under Connection details.",
+    "port": 8104,
+    "size": "≈ 260 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "crazymax/flarum:1.8.20"
+    },
+    "install": "apk add --no-cache mariadb mariadb-client",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "db",
+        "env": {
+          "MARIADB_PASSWORD": "{{secret}}"
+        },
+        "binds": [
+          [
+            "@data/db",
+            "/var/lib/flarum-db"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "DBDATA=/var/lib/flarum-db\nSOCK=/run/flarum-mysqld/mysqld.sock\nmkdir -p \"$DBDATA\" /run/flarum-mysqld\n(umask 077; printf '%s\\n' \"$MARIADB_PASSWORD\" > \"$DBDATA/.homedroid-password\")\nif [ ! -d \"$DBDATA/mysql\" ]; then\n  mysql_install_db --user=root --datadir=\"$DBDATA\" --skip-test-db >/dev/null\n  mariadbd --user=root --datadir=\"$DBDATA\" --skip-networking --socket=\"$SOCK\" --innodb-use-native-aio=0 &\n  pid=$!\n  i=0; until mariadb-admin --socket=\"$SOCK\" ping >/dev/null 2>&1; do i=$((i+1)); [ $i -lt 30 ] || exit 1; sleep 1; done\n  mariadb --socket=\"$SOCK\" -u root <<SQL\nCREATE DATABASE IF NOT EXISTS flarum CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nCREATE USER IF NOT EXISTS 'flarum'@'127.0.0.1' IDENTIFIED BY '${MARIADB_PASSWORD}';\nCREATE USER IF NOT EXISTS 'flarum'@'localhost' IDENTIFIED BY '${MARIADB_PASSWORD}';\nGRANT ALL PRIVILEGES ON flarum.* TO 'flarum'@'127.0.0.1';\nGRANT ALL PRIVILEGES ON flarum.* TO 'flarum'@'localhost';\nFLUSH PRIVILEGES;\nSQL\n  mariadb-admin --socket=\"$SOCK\" -u root shutdown\n  wait $pid 2>/dev/null || true\nfi\nexec /usr/bin/mariadbd --user=root --datadir=\"$DBDATA\" --socket=\"$SOCK\" --bind-address=127.0.0.1 --port=3314 --innodb-use-native-aio=0 --innodb-buffer-pool-size=48M --skip-name-resolve"
+        ]
+      },
+      {
+        "name": "server",
+        "image": "server",
+        "binds": [
+          [
+            "@data/flarum",
+            "/data"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "BASE=/opt/flarum\nmkdir -p /data/assets /data/extensions /data/storage/logs /data/storage/cache /data/storage/sessions /data/storage/tmp /data/storage/formatter /data/storage/locale\n[ -d \"$BASE/storage\" ] && [ ! -L \"$BASE/storage\" ] && rm -rf \"$BASE/storage\"\nln -sfn /data/storage \"$BASE/storage\"\n[ -d \"$BASE/public/assets\" ] && [ ! -L \"$BASE/public/assets\" ] && rm -rf \"$BASE/public/assets\"\nln -sfn /data/assets \"$BASE/public/assets\"\nif [ -s /data/config.php ]; then ln -sfn /data/config.php \"$BASE/config.php\"; fi\ncat > /tmp/flarum-router.php <<'PHP'\n<?php\n$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);\n$file = '/opt/flarum/public' . $path;\nif ($path !== '/' && is_file($file)) return false;\nrequire '/opt/flarum/public/index.php';\nPHP\ni=0; until php -r '$s=@fsockopen(\"127.0.0.1\",3314); exit($s?0:1);' >/dev/null 2>&1 || [ $i -ge 30 ]; do i=$((i+1)); sleep 1; done\ncd \"$BASE\"\nexec php -d upload_max_filesize=32M -d post_max_size=32M -d memory_limit=256M -S 0.0.0.0:8104 -t \"$BASE/public\" /tmp/flarum-router.php"
+        ]
+      }
+    ],
+    "connection": {
+      "username": "flarum",
+      "passwordFile": "@data/db/.homedroid-password"
+    },
     "update": {
       "kind": "oci"
     }

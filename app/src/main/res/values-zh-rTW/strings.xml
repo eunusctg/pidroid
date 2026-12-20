@@ -736,4 +736,8 @@
     <string name="kb_key_right">方向鍵右</string>
     <string name="kb_key_shift">Shift</string>
     <string name="kb_key_paste">貼上</string>
+    <string name="notif_server_running_title">piDroid 伺服器執行中</string>
+    <string name="notif_server_running_body">已在背景保護 · 點擊開啟</string>
+    <string name="settings_trim_others">啟動時釋放記憶體（保留 Chrome）</string>
+    <string name="settings_trim_others_body">啟動伺服器時要求 Android 釋放閒置的背景應用程式。Android 會保護前景應用程式；piDroid 與 Chrome 會始終保留。</string>
 </resources>

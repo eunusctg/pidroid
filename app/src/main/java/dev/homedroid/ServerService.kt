@@ -248,6 +248,13 @@ class ServerService : Service() {
         val process = android.app.ActivityManager.RunningAppProcessInfo()
         android.app.ActivityManager.getMyMemoryState(process)
         CameraService.rearm(this, process.importance == android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND)
+        if (Config(this).keepRunningTrimOthers) {
+            val appCtx = applicationContext
+            worker.execute {
+                val count = BackgroundHelper.trimOtherBackgroundApps(appCtx)
+                if (count > 0) Jobs.line("background protection: asked Android to release $count idle background app(s), kept piDroid & Chrome")
+            }
+        }
         worker.execute(::launch)
         scheduler.scheduleWithFixedDelay(::checkAutoDeploys, AUTO_DEPLOY_MINUTES, AUTO_DEPLOY_MINUTES, TimeUnit.MINUTES)
         // Phones joining or leaving change the balancer's upstreams.
@@ -308,6 +315,13 @@ class ServerService : Service() {
             }
         }
         return START_STICKY
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        if (!stopping) {
+            BackgroundHelper.scheduleRestartAlarm(this, delayMs = 1500L)
+        }
+        super.onTaskRemoved(rootIntent)
     }
 
     override fun onDestroy() {
@@ -1057,9 +1071,16 @@ class ServerService : Service() {
         )
         val notification = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle("piDroid server running")
+            .setContentTitle(getString(R.string.notif_server_running_title))
+            .setContentText(getString(R.string.notif_server_running_body))
+            .setCategory(Notification.CATEGORY_SERVICE)
             .setContentIntent(open)
             .setOngoing(true)
+            .apply {
+                if (Build.VERSION.SDK_INT >= 31) {
+                    setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+                }
+            }
             .build()
         if (Build.VERSION.SDK_INT >= 34) {
             startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)

@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "GitHub Release tag (e.g. v2.1.0)"
+        description: "GitHub Release tag (e.g. v2.2.0)"
         required: false
-        default: "v2.1.0"
+        default: "v2.2.0"
         type: string
 
 permissions:
@@ -187,20 +187,20 @@ jobs:
       - name: Publish signed GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag || 'v2.1.0' }}
-          name: piDroid ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag || 'v2.1.0' }}
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag || 'v2.2.0' }}
+          name: piDroid ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag || 'v2.2.0' }}
           prerelease: false
           make_latest: "true"
           body: |
-            ## piDroid ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag || 'v2.1.0' }} — Signed Production Release
+            ## piDroid ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag || 'v2.2.0' }} — Signed Production Release
 
             Signed release build of **piDroid** (`dev.pidroid`, packaged as `pidroid-release.apk`).
 
             ### Highlights
-            - **49+ self-hosted apps & CMS** including Drupal, MyBB, Grav, MediaWiki, Roundcube, Kanboard, Discourse, Ghost, Directus, DokuWiki, PocketBase, FreshRSS, Linkding, ntfy, Gotify, Jellyfin, and Home Assistant
-            - **Gemini AI Assistant & Cloud Sync** via Firebase AI Logic, App Check, Google Sign-In, and Firestore
-            - **Automatic Update Notifications** for both debug and stable builds
-            - **3D Tactile Depth & Smooth Motion** across native Android screens and the web dashboard
+            - **53+ self-hosted apps & CMS** including WooCommerce, OpenCart, Flarum, Simple Machines Forum (SMF), MyBB, Drupal, Discourse, Grav, MediaWiki, Roundcube, Kanboard, Ghost, Directus, DokuWiki, PocketBase, FreshRSS, Linkding, ntfy, Gotify, Jellyfin, and Home Assistant
+            - **Discourse SMTP Confirmation Fix** with bundled Sidekiq background mailer worker and automatic config sync
+            - **Smooth Start/Stop Animations & Background Protection** (ripple glow, breathing status beacon, task-removal restart alarm, and Chrome-preserving idle memory trim)
+            - **Built-in 104-Key PC Keyboard**, Gemini AI & Cloud Sync, and automatic update notifications for both debug and stable builds
 
             ### Release Details
             - Commit: `${{ github.sha }}`

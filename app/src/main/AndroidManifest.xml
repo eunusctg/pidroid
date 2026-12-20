@@ -35,6 +35,7 @@
     <!-- Dock mode: opening over the lock screen when the phone is plugged in (see DockLauncher). -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
     <!-- Updating the app from the web dashboard. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Lets Android skip its confirmation for an app update when the user turns on "Install app updates without asking" (Android 12+). -->
@@ -129,6 +130,7 @@
         <service
             android:name=".ServerService"
             android:exported="false"
+            android:stopWithTask="false"
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"

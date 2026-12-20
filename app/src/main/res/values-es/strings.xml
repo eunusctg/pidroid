@@ -739,4 +739,8 @@
     <string name="kb_key_right">Flecha derecha</string>
     <string name="kb_key_shift">Mayús</string>
     <string name="kb_key_paste">Pegar</string>
+    <string name="notif_server_running_title">Servidor piDroid en ejecución</string>
+    <string name="notif_server_running_body">Protegido en segundo plano · Toca para abrir</string>
+    <string name="settings_trim_others">Liberar memoria al iniciar (mantener Chrome)</string>
+    <string name="settings_trim_others_body">Pide a Android que libere aplicaciones inactivas en segundo plano al iniciar el servidor. Android protege las apps en primer plano; piDroid y Chrome siempre se mantienen.</string>
 </resources>

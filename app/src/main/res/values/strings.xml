@@ -739,4 +739,8 @@
     <string name="kb_key_right">Arrow Right</string>
     <string name="kb_key_shift">Shift</string>
     <string name="kb_key_paste">Paste</string>
+    <string name="notif_server_running_title">piDroid server running</string>
+    <string name="notif_server_running_body">Protected in background · Tap to open</string>
+    <string name="settings_trim_others">Free memory on start (keep Chrome)</string>
+    <string name="settings_trim_others_body">Asks Android to release idle background apps when starting the server. Android protects foreground apps; piDroid and Chrome are always kept.</string>
 </resources>

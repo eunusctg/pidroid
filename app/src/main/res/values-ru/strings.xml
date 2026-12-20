@@ -745,4 +745,8 @@
     <string name="kb_key_right">Стрелка вправо</string>
     <string name="kb_key_shift">Shift</string>
     <string name="kb_key_paste">Вставить</string>
+    <string name="notif_server_running_title">Сервер piDroid работает</string>
+    <string name="notif_server_running_body">Защищён в фоне · Нажмите, чтобы открыть</string>
+    <string name="settings_trim_others">Освободить память при запуске (сохранить Chrome)</string>
+    <string name="settings_trim_others_body">Просит Android выгрузить неактивные фоновые приложения при запуске сервера. Android защищает активные приложения; piDroid и Chrome всегда сохраняются.</string>
 </resources>

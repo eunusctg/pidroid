@@ -304,5 +304,25 @@
     "ram": "20–50 MB",
     "cpu": "low",
     "note": "Lightweight PHP and SQLite Kanban board; stays minimal at idle."
+  },
+  "smf": {
+    "ram": "65–140 MB",
+    "cpu": "low",
+    "note": "PHP 8.4 forum with lightweight MariaDB sidecar; low CPU between page loads."
+  },
+  "woocommerce": {
+    "ram": "160–360 MB",
+    "cpu": "medium",
+    "note": "WordPress + WooCommerce store with MariaDB sidecar; spikes briefly during checkout or plugin installs."
+  },
+  "opencart": {
+    "ram": "85–190 MB",
+    "cpu": "low",
+    "note": "PHP 8.4 e-commerce storefront with MariaDB sidecar; light between storefront visits."
+  },
+  "flarum": {
+    "ram": "90–210 MB",
+    "cpu": "low",
+    "note": "Modern PHP forum with MariaDB sidecar; stays snappy with low idle CPU."
   }
 }

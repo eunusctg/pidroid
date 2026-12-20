@@ -752,4 +752,8 @@
     <string name="kb_key_right">سهم لليمين</string>
     <string name="kb_key_shift">Shift</string>
     <string name="kb_key_paste">لصق</string>
+    <string name="notif_server_running_title">خادم piDroid يعمل</string>
+    <string name="notif_server_running_body">محمي في الخلفية · اضغط للفتح</string>
+    <string name="settings_trim_others">تحرير الذاكرة عند البدء (إبقاء Chrome)</string>
+    <string name="settings_trim_others_body">يطلب من Android تحرير التطبيقات الخاملة في الخلفية عند بدء الخادم. يحمي Android التطبيقات النشطة في المقدمة؛ يتم دائماً إبقاء piDroid وChrome.</string>
 </resources>

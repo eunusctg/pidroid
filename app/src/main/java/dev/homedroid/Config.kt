@@ -197,6 +197,11 @@ class Config(ctx: Context) {
         get() = prefs.getBoolean("autostart", true)
         set(v) = prefs.edit().putBoolean("autostart", v).apply()
 
+    /** Ask Android to release idle background apps (keeping piDroid and Chrome) when the server starts. */
+    var keepRunningTrimOthers: Boolean
+        get() = prefs.getBoolean("keep_running_trim_others", true)
+        set(v) = prefs.edit().putBoolean("keep_running_trim_others", v).apply()
+
     var sshEnabled: Boolean
         get() = prefs.getBoolean("ssh", true)
         set(v) = prefs.edit().putBoolean("ssh", v).apply()

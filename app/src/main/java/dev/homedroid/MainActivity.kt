@@ -1,8 +1,19 @@
 package dev.homedroid
 
 import android.Manifest
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.LayoutTransition
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
+import android.animation.ValueAnimator
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Outline
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -11,15 +22,15 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
-import android.graphics.Color
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.widget.FrameLayout
-import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import java.util.concurrent.Executors
@@ -30,9 +41,12 @@ class MainActivity : MobileActivity() {
     private val p get() = design.p
 
     // Hero
+    private lateinit var heroFrame: FrameLayout
     private lateinit var hero: LinearLayout
     private lateinit var heroBg: GradientDrawable
+    private lateinit var heroPulse: HeroPulseView
     private lateinit var status: MobileUi.Pill
+    private lateinit var statusDot: View
     private lateinit var phone: TextView
     private lateinit var summary: TextView
     private lateinit var toggle: UiButton
@@ -44,6 +58,8 @@ class MainActivity : MobileActivity() {
     private val heroTexts = mutableListOf<TextView>()
     private val heroIcons = mutableListOf<IconView>()
     private var heroOnline: Boolean? = null
+    private var dotPulse: ObjectAnimator? = null
+    private var dotPulseMode: Int = 0 // 0=off, 1=online calm, 2=starting fast
 
     // Vitals
     private lateinit var heat: MobileUi.Banner
@@ -87,6 +103,7 @@ class MainActivity : MobileActivity() {
         cfg = Config(this)
         Paths(this).ensure()
         val page = design.page(MainActivity::class.java, getString(R.string.nav_overview), maxWidth = 1040)
+        page.layoutTransition = smoothLayoutTransition()
         page.addView(buildHero())
 
         heat = design.banner(Tone.Warning, Icon.Thermometer, getString(R.string.home_warm_title),
@@ -113,7 +130,9 @@ class MainActivity : MobileActivity() {
         network = design.gaugeTile(Icon.Network, getString(R.string.home_network), ring = false)
         design.grid(page, listOf(battery, temperature, cpu, memory, storage, network).map { it.view })
 
-        services = design.group(page, getString(R.string.home_services))
+        services = design.group(page, getString(R.string.home_services)).apply {
+            layoutTransition = smoothLayoutTransition()
+        }
         servicesEmpty = design.state(Icon.Server, getString(R.string.home_no_services),
             getString(R.string.home_no_services_body))
         servicesEmpty.layoutParams = design.lp()
@@ -151,16 +170,30 @@ class MainActivity : MobileActivity() {
         refresh()
     }
 
-    private fun buildHero(): LinearLayout {
+    private fun buildHero(): View {
         heroBg = design.shape(p.surfaceHigh, Shape.LG)
         hero = design.column().apply {
             background = heroBg
             setPadding(design.dp(Space.MD), design.dp(Space.MD), design.dp(Space.MD), design.dp(Space.MD))
+            cameraDistance = resources.displayMetrics.density * 1400f
+        }
+        heroPulse = HeroPulseView(this)
+        val cornerPx = design.dp(Shape.LG).toFloat()
+        heroFrame = FrameLayout(this).apply {
             layoutParams = design.lp()
+            clipToOutline = true
+            outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) {
+                    outline.setRoundRect(0, 0, view.width, view.height, cornerPx)
+                }
+            }
+            addView(hero, FrameLayout.LayoutParams(-1, -2))
+            addView(heroPulse, FrameLayout.LayoutParams(-1, -1))
         }
         val state = design.column()
         val top = design.row()
         status = design.pill(getString(R.string.home_offline), Tone.Neutral)
+        statusDot = status.view.getChildAt(0)
         top.addView(status.view, design.lp(-2, -2))
         val name = runCatching { android.provider.Settings.Global.getString(contentResolver, android.provider.Settings.Global.DEVICE_NAME) }.getOrNull()
             ?.takeIf { it.isNotBlank() } ?: "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}"
@@ -219,7 +252,218 @@ class MainActivity : MobileActivity() {
             hero.addView(state)
             hero.addView(connection, design.lp(top = Space.SM))
         }
-        return hero
+        return heroFrame
+    }
+
+    private fun smoothLayoutTransition() = LayoutTransition().apply {
+        setDuration(Motion.MEDIUM)
+        setInterpolator(LayoutTransition.APPEARING, Motion.decelerate)
+        setInterpolator(LayoutTransition.DISAPPEARING, Motion.accelerate)
+        setInterpolator(LayoutTransition.CHANGE_APPEARING, Motion.emphasized)
+        setInterpolator(LayoutTransition.CHANGE_DISAPPEARING, Motion.emphasized)
+        enableTransitionType(LayoutTransition.CHANGING)
+    }
+
+    private fun pulseOrigin(): Pair<Float, Float> {
+        val locHero = IntArray(2)
+        val locBtn = IntArray(2)
+        heroFrame.getLocationInWindow(locHero)
+        toggle.getLocationInWindow(locBtn)
+        val cx = (locBtn[0] - locHero[0]) + toggle.width / 2f
+        val cy = (locBtn[1] - locHero[1]) + toggle.height / 2f
+        return if (cx > 0f && cy > 0f) cx to cy else (heroFrame.width * 0.85f) to (heroFrame.height * 0.35f)
+    }
+
+    private fun animateServerToggle(starting: Boolean) {
+        if (!Motion.enabled()) return
+        val (cx, cy) = pulseOrigin()
+        if (starting) {
+            heroPulse.playStart(cx, cy, p.primary)
+            heroFrame.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+            heroFrame.animate().cancel()
+            heroFrame.rotationX = 2.5f
+            heroFrame.scaleX = 0.986f
+            heroFrame.scaleY = 0.986f
+            heroFrame.animate()
+                .rotationX(0f)
+                .scaleX(1.012f)
+                .scaleY(1.012f)
+                .translationZ(design.dp(6).toFloat())
+                .setDuration(220L)
+                .setInterpolator(Motion.decelerate)
+                .withEndAction {
+                    heroFrame.animate()
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .translationZ(design.dp(2).toFloat())
+                        .setDuration(260L)
+                        .setInterpolator(Motion.emphasized)
+                        .withEndAction { heroFrame.setLayerType(View.LAYER_TYPE_NONE, null) }
+                        .start()
+                }
+                .start()
+            toggle.animate().cancel()
+            toggle.scaleX = 0.92f
+            toggle.scaleY = 0.92f
+            toggle.animate().scaleX(1f).scaleY(1f).setDuration(260L).setInterpolator(Motion.decelerate).start()
+        } else {
+            heroPulse.playStop(cx, cy, p.onSurfaceVariant)
+            heroFrame.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+            heroFrame.animate().cancel()
+            heroFrame.animate()
+                .scaleX(0.984f)
+                .scaleY(0.984f)
+                .translationZ(0f)
+                .setDuration(180L)
+                .setInterpolator(Motion.accelerate)
+                .withEndAction {
+                    heroFrame.animate()
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .setDuration(280L)
+                        .setInterpolator(Motion.emphasized)
+                        .withEndAction { heroFrame.setLayerType(View.LAYER_TYPE_NONE, null) }
+                        .start()
+                }
+                .start()
+            toggle.animate().cancel()
+            toggle.scaleX = 0.93f
+            toggle.scaleY = 0.93f
+            toggle.animate().scaleX(1f).scaleY(1f).setDuration(240L).setInterpolator(Motion.emphasized).start()
+        }
+    }
+
+    private fun updateStatusBeacon(mode: Int) {
+        if (!Motion.enabled()) {
+            stopStatusBeacon()
+            return
+        }
+        if (dotPulseMode == mode) return
+        stopStatusBeacon()
+        if (mode == 0) return
+        dotPulseMode = mode
+        val scale = if (mode == 2) 1.55f else 1.28f
+        val minAlpha = if (mode == 2) 0.35f else 0.55f
+        val dur = if (mode == 2) 550L else 1400L
+        dotPulse = ObjectAnimator.ofPropertyValuesHolder(
+            statusDot,
+            PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, scale),
+            PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, scale),
+            PropertyValuesHolder.ofFloat(View.ALPHA, 1f, minAlpha),
+        ).apply {
+            duration = dur
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+            interpolator = Motion.standard
+            start()
+        }
+    }
+
+    private fun stopStatusBeacon() {
+        dotPulse?.cancel()
+        dotPulse = null
+        dotPulseMode = 0
+        if (::statusDot.isInitialized) {
+            statusDot.scaleX = 1f
+            statusDot.scaleY = 1f
+            statusDot.alpha = 1f
+        }
+    }
+
+    /** Translucent expanding/collapsing ripple rings rendered smoothly over the hero card. */
+    private class HeroPulseView(ctx: Context) : View(ctx) {
+        private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        private var cx = 0f
+        private var cy = 0f
+        private var progress = 0f
+        private var expanding = true
+        private var running = false
+        private var color = Color.WHITE
+        private var anim: ValueAnimator? = null
+
+        init {
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+            isClickable = false
+            isFocusable = false
+        }
+
+        fun playStart(x: Float, y: Float, tint: Int) {
+            cx = x; cy = y; color = tint; expanding = true
+            startAnim(760L)
+        }
+
+        fun playStop(x: Float, y: Float, tint: Int) {
+            cx = x; cy = y; color = tint; expanding = false
+            startAnim(520L)
+        }
+
+        private fun startAnim(durationMs: Long) {
+            anim?.cancel()
+            running = true
+            setLayerType(LAYER_TYPE_HARDWARE, null)
+            anim = ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = durationMs
+                interpolator = if (expanding) Motion.decelerate else Motion.emphasized
+                addUpdateListener {
+                    progress = it.animatedValue as Float
+                    invalidate()
+                }
+                addListener(object : AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(animation: Animator) {
+                        if (anim === animation) {
+                            running = false
+                            anim = null
+                            setLayerType(LAYER_TYPE_NONE, null)
+                            invalidate()
+                        }
+                    }
+                })
+                start()
+            }
+        }
+
+        fun cancel() {
+            anim?.cancel()
+            anim = null
+            running = false
+            setLayerType(LAYER_TYPE_NONE, null)
+            invalidate()
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            if (!running || width == 0 || height == 0) return
+            val maxR = kotlin.math.hypot(
+                maxOf(cx, width - cx),
+                maxOf(cy, height - cy),
+            ) * 1.08f
+            val density = resources.displayMetrics.density
+            if (expanding) {
+                val r1 = maxR * progress
+                val a1 = ((1f - progress) * 0.28f * 255).toInt().coerceIn(0, 255)
+                fill.color = (color and 0x00FFFFFF) or ((a1 / 3) shl 24)
+                ring.color = (color and 0x00FFFFFF) or (a1 shl 24)
+                ring.strokeWidth = (18f * (1f - progress * 0.7f)) * density
+                canvas.drawCircle(cx, cy, r1, fill)
+                canvas.drawCircle(cx, cy, r1, ring)
+
+                val delayed = ((progress - 0.16f) / 0.84f).coerceIn(0f, 1f)
+                if (delayed > 0f) {
+                    val r2 = maxR * delayed * 0.92f
+                    val a2 = ((1f - delayed) * 0.36f * 255).toInt().coerceIn(0, 255)
+                    ring.color = (color and 0x00FFFFFF) or (a2 shl 24)
+                    ring.strokeWidth = (4f * (1f - delayed * 0.5f)) * density
+                    canvas.drawCircle(cx, cy, r2, ring)
+                }
+            } else {
+                val inv = 1f - progress
+                val r = maxR * inv * 0.95f
+                val a = (inv * 0.26f * 255).toInt().coerceIn(0, 255)
+                ring.color = (color and 0x00FFFFFF) or (a shl 24)
+                ring.strokeWidth = (12f * inv + 2f) * density
+                canvas.drawCircle(cx, cy, r, ring)
+            }
+        }
     }
 
     private fun dashboardUrl(): String? = Device.dashboardIpv4(this)?.let { "http://$it:${cfg.dashboardPort}" }
@@ -235,12 +479,19 @@ class MainActivity : MobileActivity() {
         if (ServerService.active) {
             design.confirm(getString(R.string.home_stop_title), getString(R.string.home_stop_body),
                 getString(R.string.home_stop_server), destructive = true) {
+                animateServerToggle(starting = false)
                 ServerService.stop(this); design.haptic(toggle, Haptic.Confirm)
-                ui.postDelayed(::refresh, 300)
+                ui.postDelayed(::refresh, 280)
             }
         } else {
             design.haptic(toggle, Haptic.Confirm)
-            ServerService.start(this); ui.postDelayed(::refresh, 300)
+            animateServerToggle(starting = true)
+            ServerService.start(this)
+            if (cfg.keepRunningTrimOthers) {
+                val appCtx = applicationContext
+                runCatching { worker.execute { BackgroundHelper.trimOtherBackgroundApps(appCtx) } }
+            }
+            ui.postDelayed(::refresh, 280)
         }
     }
 
@@ -363,6 +614,8 @@ class MainActivity : MobileActivity() {
 
     override fun onPause() {
         ui.removeCallbacks(tick)
+        stopStatusBeacon()
+        if (::heroPulse.isInitialized) heroPulse.cancel()
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         super.onPause()
     }
@@ -466,7 +719,12 @@ class MainActivity : MobileActivity() {
         lastTouch = SystemClock.elapsedRealtime()
         refresh(); sampleVitals()
     }
-    override fun onDestroy() { worker.shutdownNow(); super.onDestroy() }
+    override fun onDestroy() {
+        stopStatusBeacon()
+        if (::heroPulse.isInitialized) heroPulse.cancel()
+        worker.shutdownNow()
+        super.onDestroy()
+    }
 
     private fun refresh() {
         val sv = ServerService.supervisor
@@ -475,10 +733,10 @@ class MainActivity : MobileActivity() {
         val running = daemons.count { it.state == Supervisor.State.RUNNING }
         val trouble = daemons.count { it.state == Supervisor.State.BACKOFF }
         when {
-            online && trouble > 0 -> status.set(getString(R.string.home_needs_attention), Tone.Warning)
-            online -> status.set(getString(R.string.home_online), Tone.Success)
-            ServerService.active -> status.set(getString(R.string.state_starting), Tone.Warning)
-            else -> status.set(getString(R.string.home_offline), Tone.Neutral)
+            online && trouble > 0 -> { status.set(getString(R.string.home_needs_attention), Tone.Warning); updateStatusBeacon(2) }
+            online -> { status.set(getString(R.string.home_online), Tone.Success); updateStatusBeacon(1) }
+            ServerService.active -> { status.set(getString(R.string.state_starting), Tone.Warning); updateStatusBeacon(2) }
+            else -> { status.set(getString(R.string.home_offline), Tone.Neutral); updateStatusBeacon(0) }
         }
         summary.setTextIfChanged(when {
             online && daemons.isEmpty() -> getString(R.string.home_summary_none)

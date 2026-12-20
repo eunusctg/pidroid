@@ -19,8 +19,8 @@ android {
     applicationId = "dev.pidroid"
     minSdk = 26
     targetSdk = 36
-    versionCode = 20021
-    versionName = "2.1.1"
+    versionCode = 20022
+    versionName = "2.2.0"
 
     val buildTimeMs = (project.findProperty("pidroid.buildTimeMs") as String?)?.toLongOrNull()
       ?: System.currentTimeMillis()

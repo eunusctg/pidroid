@@ -171,10 +171,10 @@ jobs:
             Automated debug APK built from `${{ github.ref_name }}` (`${{ github.sha }}`).
 
             ### Highlights
-            - **49+ self-hosted apps & CMS** (WordPress, Drupal, MyBB, Discourse, MediaWiki, Grav, Ghost, Directus, Roundcube, Kanboard, Jellyfin, Home Assistant, and more)
-            - **Gemini AI & Cloud Sync** powered by Firebase AI Logic, App Check, Google Sign-In, and Firestore
-            - **Automatic Update Notifications** for both debug and stable builds
-            - **3D Tactile UI & Smooth Motion** across the Android app and web dashboard
+            - **53+ self-hosted apps & CMS** (WordPress, WooCommerce, OpenCart, Drupal, MyBB, Simple Machines Forum, Flarum, Discourse, MediaWiki, Grav, Ghost, Directus, Roundcube, Kanboard, Jellyfin, Home Assistant, and more)
+            - **Discourse SMTP Confirmation Fix** with bundled Sidekiq background mailer worker and config sync
+            - **Smooth Start/Stop Animations & Background Protection** (ripple glow, breathing status beacon, restart-on-task-remove, Chrome-preserving idle memory trim)
+            - **Built-in 104-Key PC Keyboard**, Gemini AI & Cloud Sync, and automatic debug/stable update notifications
 
             ### Details
             - Package: `dev.pidroid` (`pidroid-debug.apk`)
