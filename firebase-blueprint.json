@@ -1,0 +1,73 @@
+{
+  "entities": {
+    "ServerNote": {
+      "title": "Server Note",
+      "description": "A user-authored note synced across devices for documenting server setups, ports, and CMS tips.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the authenticated owner (request.auth.uid)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short title for the note (1-120 characters)."
+        },
+        "body": {
+          "type": "string",
+          "description": "Note contents (0-4000 characters)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "title", "body", "createdAt", "updatedAt"]
+    },
+    "AiHistoryEntry": {
+      "title": "AI History Entry",
+      "description": "A saved Gemini Q&A entry scoped to the authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the authenticated owner (request.auth.uid)."
+        },
+        "prompt": {
+          "type": "string",
+          "description": "Prompt submitted to Gemini (1-2000 characters)."
+        },
+        "response": {
+          "type": "string",
+          "description": "Response returned by Gemini (1-16000 characters)."
+        },
+        "model": {
+          "type": "string",
+          "description": "Model identifier that generated the response (1-64 characters)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "prompt", "response", "model", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/ServerNote" },
+      "description": "Per-user cloud-synced server notes."
+    },
+    "/users/{userId}/ai_history/{entryId}": {
+      "schema": { "$ref": "#/entities/AiHistoryEntry" },
+      "description": "Per-user saved Gemini AI conversations."
+    }
+  }
+}

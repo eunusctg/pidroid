@@ -116,6 +116,120 @@ object Updater {
         return true
     }
 
+    const val NOTIFY_NOTIFICATION_ID = 4
+    @Volatile private var notifyChecking = false
+
+    /**
+     * Checks GitHub for any newer debug OR stable release and notifies the user once per build.
+     * Runs safely on a background daemon thread; never blocks the UI thread.
+     */
+    fun checkAndNotify(ctx: Context, force: Boolean = false, onDone: ((String) -> Unit)? = null) {
+        val appCtx = ctx.applicationContext
+        val cfg = Config(appCtx)
+        if (!force && !cfg.updateNotifyEnabled) return
+        val now = System.currentTimeMillis()
+        if (!force && !UpdaterCore.notifyCheckDue(now, cfg.lastNotifyCheckAt)) return
+        synchronized(this) {
+            if (notifyChecking) return
+            notifyChecking = true
+        }
+        Thread({
+            var statusMessage = appCtx.getString(R.string.update_check_up_to_date)
+            try {
+                cfg.lastNotifyCheckAt = System.currentTimeMillis()
+                val conn = open("https://api.github.com/repos/$REPO/releases?per_page=20", appCtx)
+                val list = JSONArray(conn.inputStream.use { it.readBytes().toString(Charsets.UTF_8) })
+                val candidates = (0 until list.length()).mapNotNull { i ->
+                    val r = list.optJSONObject(i) ?: return@mapNotNull null
+                    if (r.optBoolean("draft")) return@mapNotNull null
+                    val tag = r.optString("tag_name")
+                    val name = r.optString("name")
+                    val prerelease = r.optBoolean("prerelease")
+                    val publishedAt = r.optString("published_at")
+                    val assets = r.optJSONArray("assets")
+                    val hasApk = assets != null && (0 until assets.length()).any {
+                        assets.optJSONObject(it)?.optString("name")?.endsWith(".apk") == true
+                    }
+                    UpdaterCore.ReleaseCandidate(
+                        tag = tag,
+                        name = name,
+                        version = tag.removePrefix("v"),
+                        htmlUrl = r.optString("html_url").ifBlank { "https://github.com/$REPO/releases" },
+                        publishedAt = publishedAt,
+                        publishedAtMs = UpdaterCore.parseIsoEpochMs(publishedAt),
+                        isDebugBuild = UpdaterCore.isDebugRelease(tag, name, prerelease),
+                        prerelease = prerelease,
+                        hasApk = hasApk,
+                    )
+                }
+                val installedVersion = installed(appCtx).versionName.orEmpty()
+                val pick = UpdaterCore.pickUpdateToNotify(
+                    candidates = candidates,
+                    installedVersion = installedVersion,
+                    installedBuildTimeMs = BuildConfig.BUILD_TIME_MS,
+                    lastNotifiedKey = if (force) "" else cfg.lastNotifiedUpdateKey,
+                )
+                if (pick != null) {
+                    val key = UpdaterCore.notifyKey(pick.tag, pick.publishedAt)
+                    cfg.lastNotifiedUpdateKey = key
+                    postUpdateNotification(appCtx, pick)
+                    val label = if (pick.isDebugBuild) {
+                        appCtx.getString(R.string.update_notify_title_debug)
+                    } else {
+                        appCtx.getString(R.string.update_notify_title_stable, pick.version)
+                    }
+                    statusMessage = label
+                }
+            } catch (e: Exception) {
+                statusMessage = appCtx.getString(R.string.update_check_failed, e.message ?: e.javaClass.simpleName)
+            } finally {
+                notifyChecking = false
+                if (onDone != null) {
+                    android.os.Handler(android.os.Looper.getMainLooper()).post { onDone(statusMessage) }
+                }
+            }
+        }, "update-notify").apply { isDaemon = true; start() }
+    }
+
+    private fun postUpdateNotification(ctx: Context, candidate: UpdaterCore.ReleaseCandidate) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(
+            NotificationChannel(CHANNEL, ctx.getString(R.string.update_channel_name), NotificationManager.IMPORTANCE_HIGH)
+        )
+        val openUrl = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(candidate.htmlUrl))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val tap = PendingIntent.getActivity(
+            ctx,
+            NOTIFY_NOTIFICATION_ID,
+            openUrl,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val title = if (candidate.isDebugBuild) {
+            ctx.getString(R.string.update_notify_title_debug)
+        } else {
+            ctx.getString(R.string.update_notify_title_stable, candidate.version)
+        }
+        val body = if (candidate.isDebugBuild) {
+            ctx.getString(R.string.update_notify_body_debug, candidate.name.ifBlank { candidate.tag })
+        } else {
+            ctx.getString(R.string.update_notify_body_stable)
+        }
+        nm.notify(
+            NOTIFY_NOTIFICATION_ID,
+            Notification.Builder(ctx, CHANNEL)
+                .setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(Notification.BigTextStyle().bigText(body))
+                .setContentIntent(tap)
+                .setAutoCancel(true)
+                .build(),
+        )
+    }
+
     /** Reads the newest release from GitHub and picks the APK for this phone. */
     private fun check(ctx: Context) {
         checkedAt = System.currentTimeMillis()

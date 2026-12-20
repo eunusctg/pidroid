@@ -78,6 +78,13 @@
             android:label="@string/label_apps"
             android:parentActivityName=".MainActivity" />
 
+        <activity
+            android:name=".CloudAiActivity"
+            android:exported="false"
+            android:label="@string/label_cloud_ai"
+            android:windowSoftInputMode="adjustResize"
+            android:parentActivityName=".MainActivity" />
+
         <activity android:name=".MacroPadActivity" android:exported="false"
             android:label="MacroPads" android:windowSoftInputMode="adjustResize" />
         <service android:name=".DesktopWebcamService" android:exported="false"

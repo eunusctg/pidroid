@@ -88,4 +88,78 @@ class UpdaterCoreTest {
         assertEquals("silent-declined", UpdaterCore.confirmReason(true))
         assertEquals("manual", UpdaterCore.confirmReason(false))
     }
+
+    @Test fun notifiesForBothNewerDebugAndNewerStableBuilds() {
+        val baseTime = UpdaterCore.parseIsoEpochMs("2026-12-19T12:00:00Z")
+        val debugNew = UpdaterCore.ReleaseCandidate(
+            tag = "debug-latest",
+            name = "piDroid Debug APK (Latest)",
+            version = "debug-latest",
+            htmlUrl = "https://github.com/eunusctg/pidroid/releases/tag/debug-latest",
+            publishedAt = "2026-12-19T14:00:00Z",
+            publishedAtMs = baseTime + 2 * 3600_000L,
+            isDebugBuild = true,
+            prerelease = true,
+            hasApk = true,
+        )
+        val stableNew = UpdaterCore.ReleaseCandidate(
+            tag = "v2.2.0",
+            name = "piDroid v2.2.0",
+            version = "2.2.0",
+            htmlUrl = "https://github.com/eunusctg/pidroid/releases/tag/v2.2.0",
+            publishedAt = "2026-12-19T13:00:00Z",
+            publishedAtMs = baseTime + 3600_000L,
+            isDebugBuild = false,
+            prerelease = false,
+            hasApk = true,
+        )
+        val pick = UpdaterCore.pickUpdateToNotify(
+            candidates = listOf(stableNew, debugNew),
+            installedVersion = "2.1.0",
+            installedBuildTimeMs = baseTime,
+            lastNotifiedKey = "",
+        )
+        assertEquals("debug-latest", pick?.tag)
+
+        // Already notified for debug-latest -> falls through to stableNew
+        val nextPick = UpdaterCore.pickUpdateToNotify(
+            candidates = listOf(stableNew, debugNew),
+            installedVersion = "2.1.0",
+            installedBuildTimeMs = baseTime,
+            lastNotifiedKey = UpdaterCore.notifyKey(debugNew.tag, debugNew.publishedAt),
+        )
+        assertEquals("v2.2.0", nextPick?.tag)
+    }
+
+    @Test fun ignoresFreshlyInstalledSameBuildWithinSkewWindow() {
+        val baseTime = UpdaterCore.parseIsoEpochMs("2026-12-19T12:00:00Z")
+        val sameDebug = UpdaterCore.ReleaseCandidate(
+            tag = "debug-latest",
+            name = "piDroid Debug APK (Latest)",
+            version = "debug-latest",
+            htmlUrl = "https://example.test",
+            publishedAt = "2026-12-19T12:05:00Z",
+            publishedAtMs = baseTime + 5 * 60_000L,
+            isDebugBuild = true,
+            prerelease = true,
+            hasApk = true,
+        )
+        assertNull(
+            UpdaterCore.pickUpdateToNotify(
+                candidates = listOf(sameDebug),
+                installedVersion = "2.1.0",
+                installedBuildTimeMs = baseTime,
+                lastNotifiedKey = "",
+            )
+        )
+    }
+
+    @Test fun notifyHelpersHandleMalformedDatesAndCooldowns() {
+        assertEquals(0L, UpdaterCore.parseIsoEpochMs("not-a-date"))
+        assertTrue(UpdaterCore.isDebugRelease("debug-latest", "Debug", true))
+        assertFalse(UpdaterCore.isDebugRelease("v2.1.0", "piDroid v2.1.0", false))
+        assertTrue(UpdaterCore.notifyCheckDue(1000L, 0L))
+        assertFalse(UpdaterCore.notifyCheckDue(UpdaterCore.NOTIFY_CHECK_EVERY_MS, UpdaterCore.NOTIFY_CHECK_EVERY_MS - 1000L))
+        assertTrue(UpdaterCore.notifyCheckDue(2 * UpdaterCore.NOTIFY_CHECK_EVERY_MS, UpdaterCore.NOTIFY_CHECK_EVERY_MS))
+    }
 }

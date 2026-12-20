@@ -83,6 +83,7 @@ class MainActivity : MobileActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        configureAppCheck(this, intent)
         cfg = Config(this)
         Paths(this).ensure()
         val page = design.page(MainActivity::class.java, getString(R.string.nav_overview), maxWidth = 1040)
@@ -127,6 +128,7 @@ class MainActivity : MobileActivity() {
             design.actionTile(Icon.Globe, getString(R.string.home_web_hosting), getString(R.string.home_web_hosting_body), tone = Tone.Primary) { DashboardActivity.open(this, "web-hosting") },
             design.actionTile(Icon.Folder, getString(R.string.home_files), getString(R.string.home_files_body), tone = Tone.Primary) { DashboardActivity.open(this, "files") },
             design.actionTile(Icon.Sparkle, getString(R.string.home_ai), getString(R.string.home_ai_body)) { DashboardActivity.open(this, "ai") },
+            design.actionTile(Icon.Cloud, getString(R.string.home_cloud_ai), getString(R.string.home_cloud_ai_body), tone = Tone.Primary) { CloudAiActivity.open(this) },
             design.actionTile(Icon.Layers, getString(R.string.home_deploys), getString(R.string.home_deploys_body)) { DashboardActivity.open(this, "deploys") },
             design.actionTile(Icon.Nodes, getString(R.string.home_phones), getString(R.string.home_phones_body)) { DashboardActivity.open(this, "cluster") },
             design.actionTile(Icon.Camera, getString(R.string.home_camera), getString(R.string.home_camera_body)) { DashboardActivity.open(this, "camera") },
@@ -354,6 +356,7 @@ class MainActivity : MobileActivity() {
         // After a reboot, newer Android only lets the camera come back while Homedroid is on screen.
         if (ServerService.active) CameraService.rearm(this, inForeground = true)
         exitStandby()
+        Updater.checkAndNotify(this)
         ui.removeCallbacks(tick); ui.post(tick)
     }
 

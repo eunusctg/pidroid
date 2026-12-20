@@ -154,6 +154,21 @@ class Config(ctx: Context) {
         get() = prefs.getLong("app_auto_checked_at", 0L)
         set(v) = prefs.edit().putLong("app_auto_checked_at", v).apply()
 
+    /** Notify automatically whenever a newer debug or stable build is published on GitHub. On by default. */
+    var updateNotifyEnabled: Boolean
+        get() = prefs.getBoolean("update_notify_enabled", true)
+        set(v) = prefs.edit().putBoolean("update_notify_enabled", v).apply()
+
+    /** When the last update notification check ran (epoch millis), 0 for never. */
+    var lastNotifyCheckAt: Long
+        get() = prefs.getLong("last_notify_check_at", 0L)
+        set(v) = prefs.edit().putLong("last_notify_check_at", v).apply()
+
+    /** Dedup key ("<tag>|<publishedAt>") of the latest release already notified. */
+    var lastNotifiedUpdateKey: String
+        get() = prefs.getString("last_notified_update_key", "").orEmpty()
+        set(v) = prefs.edit().putString("last_notified_update_key", v).apply()
+
     /** "Update modules automatically" (off by default), its daily window and the date its window last ran (see [AutoUpdateCore]). */
     var modulesAutoUpdate: AutoUpdateCore.Schedule
         get() = AutoUpdateCore.Schedule(

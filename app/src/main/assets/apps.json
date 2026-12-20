@@ -1793,5 +1793,564 @@
     "update": {
       "kind": "oci"
     }
+  },
+  {
+    "id": "ghost",
+    "name": "Ghost",
+    "description": "Modern blogging, publishing, and newsletter CMS backed by SQLite. Open /ghost to create your admin account.",
+    "port": 2368,
+    "size": "≈ 170 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "ghost:5.130.6-alpine"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "NODE_ENV": "production",
+          "url": "http://localhost:2368",
+          "GHOST_INSTALL": "/var/lib/ghost",
+          "GHOST_CONTENT": "/var/lib/ghost/content"
+        },
+        "binds": [
+          [
+            "@data/content",
+            "/var/lib/ghost/content"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p \"$GHOST_CONTENT/data\" \"$GHOST_CONTENT/themes\" \"$GHOST_CONTENT/images\" \"$GHOST_CONTENT/files\" \"$GHOST_CONTENT/logs\" \"$GHOST_CONTENT/settings\" \"$GHOST_CONTENT/media\"\nif [ -d \"$GHOST_INSTALL/content.orig\" ]; then\n  for src in \"$GHOST_INSTALL/content.orig\"/*/ \"$GHOST_INSTALL/content.orig\"/themes/*; do\n    [ -e \"$src\" ] || continue\n    src=\"${src%/}\"\n    target=\"$GHOST_CONTENT/${src#$GHOST_INSTALL/content.orig/}\"\n    mkdir -p \"$(dirname \"$target\")\"\n    if [ ! -e \"$target\" ]; then\n      tar -cC \"$(dirname \"$src\")\" \"$(basename \"$src\")\" | tar -xC \"$(dirname \"$target\")\"\n    fi\n  done\nfi\ncat > \"$GHOST_INSTALL/config.production.json\" <<'EOF'\n{\n  \"url\": \"http://localhost:2368\",\n  \"server\": {\n    \"port\": 2368,\n    \"host\": \"0.0.0.0\"\n  },\n  \"database\": {\n    \"client\": \"sqlite3\",\n    \"connection\": {\n      \"filename\": \"/var/lib/ghost/content/data/ghost.db\"\n    }\n  },\n  \"mail\": {\n    \"transport\": \"Direct\"\n  },\n  \"logging\": {\n    \"transports\": [\"stdout\"]\n  },\n  \"process\": \"local\",\n  \"paths\": {\n    \"contentPath\": \"/var/lib/ghost/content\"\n  }\n}\nEOF\ncd \"$GHOST_INSTALL\"\nexec node current/index.js"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "directus",
+    "name": "Directus",
+    "description": "Open-source headless CMS and SQL data studio backed by SQLite. Admin login: admin@example.com / password under Connection details.",
+    "port": 8055,
+    "size": "≈ 210 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "directus/directus:12.7.0"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "NODE_ENV": "production",
+          "HOST": "0.0.0.0",
+          "PORT": "8055",
+          "DB_CLIENT": "sqlite3",
+          "DB_FILENAME": "/directus/database/database.sqlite",
+          "ADMIN_EMAIL": "admin@example.com",
+          "TELEMETRY": "false",
+          "NPM_CONFIG_UPDATE_NOTIFIER": "false"
+        },
+        "binds": [
+          [
+            "@data/database",
+            "/directus/database"
+          ],
+          [
+            "@data/uploads",
+            "/directus/uploads"
+          ],
+          [
+            "@data/extensions",
+            "/directus/extensions"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /directus/database /directus/uploads /directus/extensions\nif [ ! -s /directus/database/.homedroid-password ]; then\n  (umask 077\n   pw=\"Dr$(od -An -N10 -tx1 /dev/urandom | tr -d ' \\n')\"\n   [ \"${#pw}\" -eq 22 ]\n   printf '%s\\n' \"$pw\" > /directus/database/.homedroid-password.new\n   mv /directus/database/.homedroid-password.new /directus/database/.homedroid-password)\nfi\nif [ ! -s /directus/database/.homedroid-key ]; then\n  (umask 077\n   k=\"$(od -An -N16 -tx1 /dev/urandom | tr -d ' \\n')\"\n   s=\"$(od -An -N32 -tx1 /dev/urandom | tr -d ' \\n')\"\n   printf 'KEY=%s\\nSECRET=%s\\n' \"$k\" \"$s\" > /directus/database/.homedroid-key.new\n   mv /directus/database/.homedroid-key.new /directus/database/.homedroid-key)\nfi\nset -a\n. /directus/database/.homedroid-key\nset +a\nexport ADMIN_PASSWORD=\"$(tr -d '\\r\\n' < /directus/database/.homedroid-password)\"\ncd /directus\nnode cli.js bootstrap\nexec node cli.js start"
+        ]
+      }
+    ],
+    "connection": {
+      "username": "admin@example.com",
+      "passwordFile": "@data/database/.homedroid-password"
+    },
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "dokuwiki",
+    "name": "DokuWiki",
+    "description": "Lightweight flat-file wiki and documentation CMS (no database needed). Open /install.php after first start to finish setup.",
+    "port": 8088,
+    "size": "≈ 35 MB",
+    "install": "set -eu\napk add --no-cache php84 php84-session php84-gd php84-xml php84-mbstring php84-openssl php84-ctype php84-iconv php84-simplexml php84-dom php84-fileinfo php84-tokenizer\nVER=release-2026-07-14d\nSUM=7fcbffd115f53155525f243e591b492198df47c7244fc67a47cbe767e4a608b1\nTMP=$(mktemp -d /tmp/dokuwiki.XXXXXX)\ntrap 'rm -rf \"$TMP\"' EXIT\nwget -q -O \"$TMP/dokuwiki.tgz\" \"https://github.com/dokuwiki/dokuwiki/releases/download/${VER}/dokuwiki-${VER#release-}.tgz\"\necho \"$SUM  $TMP/dokuwiki.tgz\" | sha256sum -c -\nmkdir -p \"$TMP/src\" /opt/dokuwiki.new /var/lib/dokuwiki/data /var/lib/dokuwiki/conf\ntar -xzf \"$TMP/dokuwiki.tgz\" -C \"$TMP/src\" --strip-components=1\ncp -rP \"$TMP/src\"/. /opt/dokuwiki.new/\nrm -rf /opt/dokuwiki.old\n[ -d /opt/dokuwiki ] && mv /opt/dokuwiki /opt/dokuwiki.old || true\nmv /opt/dokuwiki.new /opt/dokuwiki\nrm -rf /opt/dokuwiki.old\nprintf '%s\\n' \"$VER\" > /opt/dokuwiki/.homedroid-build",
+    "uninstall": "rm -rf /opt/dokuwiki",
+    "data": [
+      "/var/lib/dokuwiki"
+    ],
+    "run": [
+      "/bin/sh",
+      "-ec",
+      "BASE=/opt/dokuwiki\nDATA=/var/lib/dokuwiki\nfor d in data conf; do\n  mkdir -p \"$DATA/$d\"\n  if [ -d \"$BASE/$d\" ] && [ ! -L \"$BASE/$d\" ]; then\n    if [ -z \"$(ls -A \"$DATA/$d\" 2>/dev/null || true)\" ] && [ -n \"$(ls -A \"$BASE/$d\" 2>/dev/null || true)\" ]; then\n      cp -rP \"$BASE/$d\"/. \"$DATA/$d\"/\n    fi\n    rm -rf \"$BASE/$d\"\n  fi\n  ln -sfn \"$DATA/$d\" \"$BASE/$d\"\ndone\ncd \"$BASE\"\nexec php84 -d upload_max_filesize=32M -d post_max_size=32M -S 0.0.0.0:8088 -t \"$BASE\""
+    ],
+    "update": {
+      "kind": "stamp",
+      "file": "/opt/dokuwiki/.homedroid-build",
+      "target": "release-2026-07-14d"
+    }
+  },
+  {
+    "id": "pocketbase",
+    "name": "PocketBase",
+    "description": "Single-binary open-source backend with Admin CMS, realtime SQLite database, auth, and file storage. Admin UI lives at /_/.",
+    "port": 8091,
+    "size": "≈ 18 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "install": "set -eu\nVER=0.40.6\nARCH=$(uname -m)\ncase \"$ARCH\" in\n  aarch64) PB_ARCH=arm64; SUM=d22c66ceb67ca92b7d767f36d826e848a276bcfa3c197ead20bf87c42208984f ;;\n  x86_64)  PB_ARCH=amd64; SUM=0e1f609158ed945f809f8a02ae012aa0427129c66ebb63c1aee76f2c0309373f ;;\n  *) echo \"Unsupported architecture: $ARCH\"; exit 1 ;;\nesac\nTMP=$(mktemp -d /tmp/pocketbase.XXXXXX)\ntrap 'rm -rf \"$TMP\"' EXIT\nwget -q -O \"$TMP/pb.zip\" \"https://github.com/pocketbase/pocketbase/releases/download/v${VER}/pocketbase_${VER}_linux_${PB_ARCH}.zip\"\necho \"$SUM  $TMP/pb.zip\" | sha256sum -c -\nmkdir -p /opt/pocketbase /var/lib/pocketbase\nunzip -qo \"$TMP/pb.zip\" pocketbase -d \"$TMP\"\nchmod 755 \"$TMP/pocketbase\"\nmv \"$TMP/pocketbase\" /opt/pocketbase/pocketbase.new\nmv /opt/pocketbase/pocketbase.new /opt/pocketbase/pocketbase\nprintf '%s\\n' \"$VER\" > /opt/pocketbase/.homedroid-build",
+    "uninstall": "rm -rf /opt/pocketbase",
+    "data": [
+      "/var/lib/pocketbase"
+    ],
+    "run": [
+      "/bin/sh",
+      "-ec",
+      "DATA=/var/lib/pocketbase\nmkdir -p \"$DATA\"\nif [ ! -s \"$DATA/.homedroid-password\" ]; then\n  (umask 077\n   pw=\"Pb$(od -An -N10 -tx1 /dev/urandom | tr -d ' \\n')\"\n   [ \"${#pw}\" -eq 22 ]\n   printf '%s\\n' \"$pw\" > \"$DATA/.homedroid-password.new\"\n   mv \"$DATA/.homedroid-password.new\" \"$DATA/.homedroid-password\")\nfi\nPW=\"$(tr -d '\\r\\n' < \"$DATA/.homedroid-password\")\"\nif [ ! -f \"$DATA/.admin-created\" ]; then\n  /opt/pocketbase/pocketbase superuser upsert admin@example.com \"$PW\" --dir=\"$DATA\"\n  touch \"$DATA/.admin-created\"\nfi\nexec /opt/pocketbase/pocketbase serve --http=0.0.0.0:8091 --dir=\"$DATA\""
+    ],
+    "connection": {
+      "username": "admin@example.com",
+      "passwordFile": "@data/pocketbase/.homedroid-password"
+    },
+    "update": {
+      "kind": "stamp",
+      "file": "/opt/pocketbase/.homedroid-build",
+      "target": "0.40.6"
+    }
+  },
+  {
+    "id": "freshrss",
+    "name": "FreshRSS",
+    "description": "Fast, lightweight self-hosted RSS and Atom feed reader with SQLite built in and Fever/Google Reader API support.",
+    "port": 8086,
+    "size": "≈ 30 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "freshrss/freshrss:1.31.0-alpine"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "LISTEN": "0.0.0.0:8086",
+          "ENABLE_ACCESS_LOG": "0",
+          "TZ": "UTC"
+        },
+        "binds": [
+          [
+            "@data/data",
+            "/var/www/FreshRSS/data"
+          ],
+          [
+            "@data/extensions",
+            "/var/www/FreshRSS/extensions"
+          ]
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "linkding",
+    "name": "Linkding",
+    "description": "Self-hosted bookmark manager with tags, full-text search, and browser extensions. Admin login: admin / password under Connection details.",
+    "port": 9090,
+    "size": "≈ 50 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "sissbruecker/linkding:1.47.0-alpine"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "LD_SERVER_HOST": "0.0.0.0",
+          "LD_SERVER_PORT": "9090",
+          "LD_SUPERUSER_NAME": "admin",
+          "LD_DISABLE_BACKGROUND_TASKS": "True"
+        },
+        "binds": [
+          [
+            "@data/data",
+            "/etc/linkding/data"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "cd /etc/linkding\nmkdir -p data data/favicons data/previews data/assets\nif [ ! -s data/.homedroid-password ]; then\n  (umask 077\n   pw=\"Ld$(od -An -N10 -tx1 /dev/urandom | tr -d ' \\n')\"\n   [ \"${#pw}\" -eq 22 ]\n   printf '%s\\n' \"$pw\" > data/.homedroid-password.new\n   mv data/.homedroid-password.new data/.homedroid-password)\nfi\nexport LD_SUPERUSER_PASSWORD=\"$(tr -d '\\r\\n' < data/.homedroid-password)\"\npython manage.py generate_secret_key\npython manage.py migrate\npython manage.py enable_wal\npython manage.py create_initial_superuser\npython manage.py migrate_tasks\nsed -E -e 's/^processes *=.*/processes = 1/' -e '/^(uid|gid) *=/d' uwsgi.ini > /tmp/linkding-uwsgi.ini\nexec uwsgi --http 0.0.0.0:9090 /tmp/linkding-uwsgi.ini"
+        ]
+      }
+    ],
+    "connection": {
+      "username": "admin",
+      "passwordFile": "@data/data/.homedroid-password"
+    },
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "ntfy",
+    "name": "ntfy",
+    "description": "Lightweight HTTP pub-sub push notification server with Android, iOS, and web apps. Send alerts with a single curl command.",
+    "port": 8092,
+    "size": "≈ 36 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "binwiederhier/ntfy:v2.38.4"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "binds": [
+          [
+            "@data/cache",
+            "/var/cache/ntfy"
+          ]
+        ],
+        "run": [
+          "ntfy",
+          "serve",
+          "--listen-http",
+          ":8092",
+          "--cache-file",
+          "/var/cache/ntfy/cache.db"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "gotify",
+    "name": "Gotify",
+    "description": "Self-hosted push notification server with web UI and REST API. Admin login: admin / password under Connection details.",
+    "port": 8093,
+    "size": "≈ 54 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "gotify/server:3.2.0"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "GOTIFY_SERVER_PORT": "8093",
+          "GOTIFY_DATABASE_DIALECT": "sqlite3",
+          "GOTIFY_DATABASE_CONNECTION": "/app/data/gotify.db",
+          "GOTIFY_UPLOADEDIMAGESDIR": "/app/data/images",
+          "GOTIFY_PLUGINSDIR": "/app/data/plugins",
+          "GOTIFY_DEFAULTUSER_NAME": "admin",
+          "GOTIFY_REGISTRATION": "false"
+        },
+        "binds": [
+          [
+            "@data/data",
+            "/app/data"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /app/data /app/data/images /app/data/plugins\nif [ ! -s /app/data/.homedroid-password ]; then\n  (umask 077\n   pw=\"Gt$(od -An -N10 -tx1 /dev/urandom | tr -d ' \\n')\"\n   [ \"${#pw}\" -eq 22 ]\n   printf '%s\\n' \"$pw\" > /app/data/.homedroid-password.new\n   mv /app/data/.homedroid-password.new /app/data/.homedroid-password)\nfi\nexport GOTIFY_DEFAULTUSER_PASS=\"$(tr -d '\\r\\n' < /app/data/.homedroid-password)\"\ncd /app\nexec ./gotify-app serve"
+        ]
+      }
+    ],
+    "connection": {
+      "username": "admin",
+      "passwordFile": "@data/data/.homedroid-password"
+    },
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "mybb",
+    "name": "MyBB",
+    "description": "Classic open-source forum CMS (Softaculous favorite) with SQLite 3 support — no MySQL required. Open /install/ to finish setup.",
+    "port": 8087,
+    "size": "≈ 30 MB",
+    "install": "set -eu\napk add --no-cache php84 php84-session php84-gd php84-xml php84-mbstring php84-openssl php84-ctype php84-iconv php84-simplexml php84-dom php84-fileinfo php84-sqlite3 php84-pdo php84-pdo_sqlite php84-curl\nVER=mybb_1841\nSUM=48cc76e9e1146ea052756575991f43f51a634f125eea06d05ce9041b03eedeaa\nTMP=$(mktemp -d /tmp/mybb.XXXXXX)\ntrap 'rm -rf \"$TMP\"' EXIT\nwget -q -O \"$TMP/mybb.zip\" \"https://github.com/mybb/mybb/releases/download/${VER}/${VER}.zip\"\necho \"$SUM  $TMP/mybb.zip\" | sha256sum -c -\nmkdir -p \"$TMP/src\" /opt/mybb.new /var/lib/mybb\nunzip -qo \"$TMP/mybb.zip\" -d \"$TMP/src\"\nif [ -d \"$TMP/src/Upload\" ]; then SRC=\"$TMP/src/Upload\"; else SRC=\"$TMP/src\"; fi\ncp -rP \"$SRC\"/. /opt/mybb.new/\nrm -rf /opt/mybb.old\n[ -d /opt/mybb ] && mv /opt/mybb /opt/mybb.old || true\nmv /opt/mybb.new /opt/mybb\nrm -rf /opt/mybb.old\nprintf '%s\\n' \"$VER\" > /opt/mybb/.homedroid-build",
+    "uninstall": "rm -rf /opt/mybb",
+    "data": [
+      "/var/lib/mybb"
+    ],
+    "run": [
+      "/bin/sh",
+      "-ec",
+      "BASE=/opt/mybb\nDATA=/var/lib/mybb\nmkdir -p \"$DATA/uploads\" \"$DATA/cache\" \"$DATA/inc\"\nfor f in inc/config.php inc/settings.php; do\n  src=\"$BASE/$f\"\n  dst=\"$DATA/$f\"\n  if [ -f \"$src\" ] && [ ! -L \"$src\" ] && [ ! -s \"$dst\" ]; then cp \"$src\" \"$dst\"; fi\n  [ -e \"$dst\" ] || : > \"$dst\"\n  ln -sfn \"$dst\" \"$src\"\ndone\nfor d in uploads cache; do\n  src=\"$BASE/$d\"\n  dst=\"$DATA/$d\"\n  if [ -d \"$src\" ] && [ ! -L \"$src\" ]; then\n    if [ -z \"$(ls -A \"$dst\" 2>/dev/null || true)\" ] && [ -n \"$(ls -A \"$src\" 2>/dev/null || true)\" ]; then cp -rP \"$src\"/. \"$dst\"/; fi\n    rm -rf \"$src\"\n  fi\n  ln -sfn \"$dst\" \"$src\"\ndone\ncd \"$BASE\"\nexec php84 -d upload_max_filesize=32M -d post_max_size=32M -S 0.0.0.0:8087 -t \"$BASE\""
+    ],
+    "update": {
+      "kind": "stamp",
+      "file": "/opt/mybb/.homedroid-build",
+      "target": "mybb_1841"
+    }
+  },
+  {
+    "id": "grav",
+    "name": "Grav",
+    "description": "Fast, modern flat-file CMS with Admin panel (no database required). Open the site to create your admin account.",
+    "port": 8097,
+    "size": "≈ 45 MB",
+    "install": "set -eu\napk add --no-cache php84 php84-session php84-gd php84-xml php84-mbstring php84-openssl php84-ctype php84-iconv php84-simplexml php84-dom php84-fileinfo php84-curl php84-zip php84-intl\nVER=2.2.47\nSUM=1aa9d5dab88e75e4cd1f4d991ea789e835b1edbb3d95702f9a278886d811cf9a\nTMP=$(mktemp -d /tmp/grav.XXXXXX)\ntrap 'rm -rf \"$TMP\"' EXIT\nwget -q -O \"$TMP/grav.zip\" \"https://github.com/getgrav/grav/releases/download/${VER}/grav-admin-v${VER}.zip\"\necho \"$SUM  $TMP/grav.zip\" | sha256sum -c -\nmkdir -p \"$TMP/src\" /opt/grav.new /var/lib/grav\nunzip -qo \"$TMP/grav.zip\" -d \"$TMP/src\"\nif [ -d \"$TMP/src/grav-admin\" ]; then SRC=\"$TMP/src/grav-admin\"; else SRC=\"$TMP/src\"; fi\ncp -rP \"$SRC\"/. /opt/grav.new/\nrm -rf /opt/grav.old\n[ -d /opt/grav ] && mv /opt/grav /opt/grav.old || true\nmv /opt/grav.new /opt/grav\nrm -rf /opt/grav.old\nprintf '%s\\n' \"$VER\" > /opt/grav/.homedroid-build",
+    "uninstall": "rm -rf /opt/grav",
+    "data": [
+      "/var/lib/grav"
+    ],
+    "run": [
+      "/bin/sh",
+      "-ec",
+      "BASE=/opt/grav\nDATA=/var/lib/grav\nfor d in user backup; do\n  src=\"$BASE/$d\"\n  dst=\"$DATA/$d\"\n  mkdir -p \"$dst\"\n  if [ -d \"$src\" ] && [ ! -L \"$src\" ]; then\n    if [ -z \"$(ls -A \"$dst\" 2>/dev/null || true)\" ] && [ -n \"$(ls -A \"$src\" 2>/dev/null || true)\" ]; then cp -rP \"$src\"/. \"$dst\"/; fi\n    rm -rf \"$src\"\n  fi\n  ln -sfn \"$dst\" \"$src\"\ndone\ncd \"$BASE\"\nexec php84 -d upload_max_filesize=32M -d post_max_size=32M -S 0.0.0.0:8097 -t \"$BASE\" \"$BASE/system/router.php\""
+    ],
+    "update": {
+      "kind": "stamp",
+      "file": "/opt/grav/.homedroid-build",
+      "target": "2.2.47"
+    }
+  },
+  {
+    "id": "drupal",
+    "name": "Drupal",
+    "description": "Flexible enterprise CMS (Softaculous flagship) with PHP 8.4 and SQLite 3 built in. Complete setup in the web installer.",
+    "port": 8089,
+    "size": "≈ 210 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "drupal:11.5.1-php8.4-apache"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "binds": [
+          [
+            "@data/sites",
+            "/opt/drupal/web/sites"
+          ],
+          [
+            "@data/modules",
+            "/opt/drupal/web/modules"
+          ],
+          [
+            "@data/themes",
+            "/opt/drupal/web/themes"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /opt/drupal/web/sites/default /opt/drupal/web/modules /opt/drupal/web/themes\nsed -i -E 's/^Listen .*/Listen 8089/' /etc/apache2/ports.conf\nsed -i -E 's/<VirtualHost \\*:80>/<VirtualHost *:8089>/' /etc/apache2/sites-available/000-default.conf\ngrep -q '^ServerName ' /etc/apache2/apache2.conf || echo 'ServerName localhost' >> /etc/apache2/apache2.conf\nexec docker-php-entrypoint apache2-foreground"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "mediawiki",
+    "name": "MediaWiki",
+    "description": "The collaborative wiki CMS powering Wikipedia, with SQLite 3 built in. Open the site to run the web installer.",
+    "port": 8098,
+    "size": "≈ 340 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "mediawiki:1.47.1"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "binds": [
+          [
+            "@data/data",
+            "/var/www/data"
+          ],
+          [
+            "@data/images",
+            "/var/www/html/images"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /var/www/data /var/www/html/images\nif [ -s /var/www/data/LocalSettings.php ]; then ln -sfn /var/www/data/LocalSettings.php /var/www/html/LocalSettings.php; fi\nsed -i -E 's/^Listen .*/Listen 8098/' /etc/apache2/ports.conf\nsed -i -E 's/<VirtualHost \\*:80>/<VirtualHost *:8098>/' /etc/apache2/sites-available/000-default.conf\ngrep -q '^ServerName ' /etc/apache2/apache2.conf || echo 'ServerName localhost' >> /etc/apache2/apache2.conf\nexec docker-php-entrypoint apache2-foreground"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "roundcube",
+    "name": "Roundcube",
+    "description": "Classic browser-based IMAP webmail client (Softaculous favorite) backed by SQLite.",
+    "port": 8099,
+    "size": "≈ 265 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "roundcube/roundcubemail:1.6.22-apache"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "ROUNDCUBEMAIL_DB_TYPE": "sqlite",
+          "ROUNDCUBEMAIL_DEFAULT_HOST": "localhost",
+          "ROUNDCUBEMAIL_SMTP_SERVER": "localhost"
+        },
+        "binds": [
+          [
+            "@data/db",
+            "/var/roundcube/db"
+          ],
+          [
+            "@data/config",
+            "/var/roundcube/config"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /var/roundcube/db /var/roundcube/config\nsed -i -E 's/^Listen .*/Listen 8099/' /etc/apache2/ports.conf\nsed -i -E 's/<VirtualHost \\*:80>/<VirtualHost *:8099>/' /etc/apache2/sites-available/000-default.conf\ngrep -q '^ServerName ' /etc/apache2/apache2.conf || echo 'ServerName localhost' >> /etc/apache2/apache2.conf\nexec /docker-entrypoint.sh apache2-foreground"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "kanboard",
+    "name": "Kanboard",
+    "description": "Lightweight Kanban project management board with SQLite built in. Default first login: admin / admin (change immediately after login).",
+    "port": 8100,
+    "size": "≈ 35 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "kanboard/kanboard:v1.2.59"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "binds": [
+          [
+            "@data/data",
+            "/var/www/app/data"
+          ],
+          [
+            "@data/plugins",
+            "/var/www/app/plugins"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /var/www/app/data /var/www/app/plugins\ncd /var/www/app\nexec php -d upload_max_filesize=32M -d post_max_size=32M -S 0.0.0.0:8100 -t /var/www/app"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
   }
 ]

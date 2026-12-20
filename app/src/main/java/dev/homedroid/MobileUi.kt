@@ -144,6 +144,29 @@ class MobileUi(val activity: Activity) {
         }
     }
 
+    /** Tactile 3D depth feedback: subtle press tilt, lift, and scale with perspective camera distance. */
+    fun depthPress(view: View, scale: Float = 0.985f, tiltDeg: Float = 2.5f) {
+        view.cameraDistance = dpf(1400f)
+        view.stateListAnimator = StateListAnimator().apply {
+            addState(intArrayOf(android.R.attr.state_pressed), ObjectAnimator.ofPropertyValuesHolder(
+                view,
+                PropertyValuesHolder.ofFloat(View.SCALE_X, scale),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, scale),
+                PropertyValuesHolder.ofFloat(View.ROTATION_X, -tiltDeg),
+                PropertyValuesHolder.ofFloat(View.TRANSLATION_Z, dpf(4f)),
+            ).setDuration(Motion.SHORT))
+            addState(intArrayOf(), ObjectAnimator.ofPropertyValuesHolder(
+                view,
+                PropertyValuesHolder.ofFloat(View.SCALE_X, 1f),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f),
+                PropertyValuesHolder.ofFloat(View.ROTATION_X, 0f),
+                PropertyValuesHolder.ofFloat(View.TRANSLATION_Z, 0f),
+            ).setDuration(Motion.MEDIUM).apply {
+                interpolator = Motion.emphasized
+            })
+        }
+    }
+
     /** True when the screen is laid out right to left (Arabic). */
     val rtl: Boolean get() = activity.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
     /** Turns the "chevron right" icon into one that points back: left in LTR, right in RTL. */
@@ -240,16 +263,31 @@ class MobileUi(val activity: Activity) {
         if (Build.VERSION.SDK_INT < 33) snackbar(activity.getString(R.string.common_copied, label), host = host)
     }
 
-    /** Fades and lifts the children of [container] in, one after another. */
+    /** Fades, tilts slightly in 3D perspective, and lifts the children of [container] in smoothly. */
     fun enter(container: ViewGroup) {
         if (!Motion.enabled()) return
+        val cam = dpf(1400f)
         var delay = 0L
         for (i in 0 until container.childCount) {
             val v = container.getChildAt(i)
             if (v.visibility != View.VISIBLE) continue
-            v.alpha = 0f; v.translationY = dpf(16f)
-            v.animate().alpha(1f).translationY(0f).setStartDelay(delay).setDuration(Motion.LONG).setInterpolator(Motion.decelerate).start()
-            delay = (delay + 35).coerceAtMost(280)
+            v.cameraDistance = cam
+            v.alpha = 0f
+            v.translationY = dpf(18f)
+            v.rotationX = 6f
+            v.scaleX = 0.975f
+            v.scaleY = 0.975f
+            v.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .rotationX(0f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setStartDelay(delay)
+                .setDuration(Motion.LONG)
+                .setInterpolator(Motion.decelerate)
+                .start()
+            delay = (delay + 32).coerceAtMost(260)
         }
     }
 
@@ -441,8 +479,17 @@ class MobileUi(val activity: Activity) {
 
     fun card(kind: CardKind = CardKind.Filled, color: Int? = null, padding: Int = Space.LG, radius: Int = Shape.XL - 4): LinearLayout = column().apply {
         val fill = color ?: when (kind) { CardKind.Filled -> containerColor; CardKind.Outlined -> p.background; CardKind.Elevated -> p.surfaceLow }
-        background = shape(fill, radius, if (kind == CardKind.Outlined) p.outlineVariant else null)
-        if (kind == CardKind.Elevated) elevation = dpf(2f)
+        val rim = when (kind) {
+            CardKind.Outlined -> p.outlineVariant
+            CardKind.Elevated -> p.alpha(p.outlineVariant, if (p.dark) 0.55f else 0.35f)
+            CardKind.Filled -> p.alpha(p.outlineVariant, if (p.dark) 0.35f else 0.22f)
+        }
+        background = shape(fill, radius, rim, if (kind == CardKind.Outlined) 1f else 0.75f)
+        elevation = when (kind) {
+            CardKind.Elevated -> dpf(4f)
+            CardKind.Filled -> dpf(1.5f)
+            CardKind.Outlined -> 0f
+        }
         setPadding(dp(padding), dp(padding), dp(padding), dp(padding))
         layoutParams = lp(bottom = Space.MD)
     }

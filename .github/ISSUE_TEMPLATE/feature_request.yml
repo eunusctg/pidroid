@@ -1,0 +1,33 @@
+name: Feature or App Request
+description: Suggest a new self-hosted app/CMS, UI improvement, or feature
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Have an idea or a self-hosted app you would like to see in **piDroid**? Share the details below!
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - New self-hosted app / CMS
+        - Web Hosting panel
+        - Android UI / UX
+        - Gemini AI / Cloud Sync
+        - Auto-updates & CI/CD
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What would you like to add?
+      placeholder: Describe the feature, upstream app link, default port, and why it is useful on Android.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Notes or references (optional)
+      placeholder: Link to upstream Docker image, release tarball, or docs.

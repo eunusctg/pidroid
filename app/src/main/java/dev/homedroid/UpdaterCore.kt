@@ -113,5 +113,69 @@ object UpdaterCore {
         return '-' in b && '-' !in a
     }
 
+    // --- Automatic update notifications (both debug and stable builds) ---
+
+    const val NOTIFY_CHECK_EVERY_MS = 3 * 3600_000L
+    /** Tolerance so a freshly installed CI build does not immediately notify about itself. */
+    const val BUILD_PUBLISH_SKEW_MS = 10 * 60_000L
+
+    data class ReleaseCandidate(
+        val tag: String,
+        val name: String,
+        val version: String,
+        val htmlUrl: String,
+        val publishedAt: String,
+        val publishedAtMs: Long,
+        val isDebugBuild: Boolean,
+        val prerelease: Boolean,
+        val hasApk: Boolean,
+    )
+
+    fun notifyKey(tag: String, publishedAt: String): String = "$tag|$publishedAt"
+
+    fun isDebugRelease(tag: String, name: String, prerelease: Boolean): Boolean =
+        prerelease || tag.contains("debug", ignoreCase = true) || name.contains("debug", ignoreCase = true)
+
+    fun parseIsoEpochMs(iso: String): Long {
+        if (iso.isBlank()) return 0L
+        return try {
+            java.time.Instant.parse(iso.trim()).toEpochMilli()
+        } catch (_: Exception) {
+            0L
+        }
+    }
+
+    fun notifyCheckDue(nowMs: Long, lastCheckMs: Long, intervalMs: Long = NOTIFY_CHECK_EVERY_MS): Boolean =
+        lastCheckMs <= 0L || nowMs < lastCheckMs || nowMs - lastCheckMs >= intervalMs
+
+    /**
+     * Picks the best new release (debug OR stable) to notify the user about, or null when
+     * nothing newer exists or this exact release was already notified.
+     */
+    fun pickUpdateToNotify(
+        candidates: List<ReleaseCandidate>,
+        installedVersion: String,
+        installedBuildTimeMs: Long,
+        lastNotifiedKey: String,
+    ): ReleaseCandidate? {
+        val eligible = candidates.filter { c ->
+            if (!c.hasApk || c.tag.isBlank()) return@filter false
+            val key = notifyKey(c.tag, c.publishedAt)
+            if (key == lastNotifiedKey) return@filter false
+            val newerVersion = c.version.isNotBlank() && c.version.first().isDigit() && newer(c.version, installedVersion)
+            val newerTimestamp = c.publishedAtMs > 0L && installedBuildTimeMs > 0L &&
+                c.publishedAtMs > installedBuildTimeMs + BUILD_PUBLISH_SKEW_MS
+            if (c.isDebugBuild) {
+                newerTimestamp || newerVersion
+            } else {
+                newerVersion || newerTimestamp
+            }
+        }
+        return eligible.maxWithOrNull(
+            compareBy<ReleaseCandidate> { it.publishedAtMs }
+                .thenBy { if (!it.isDebugBuild) 1 else 0 }
+        )
+    }
+
     private val LINE = Regex("([0-9a-fA-F]{64}) [ *]?([^/\\\\ ][^/\\\\]*)")
 }

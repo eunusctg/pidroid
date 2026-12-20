@@ -1,0 +1,43 @@
+name: Bug Report
+description: Report a bug, crash, or broken module in piDroid
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for helping improve **piDroid**. Please include device and build details so we can reproduce the issue quickly.
+  - type: input
+    id: version
+    attributes:
+      label: piDroid version & build type
+      placeholder: e.g. v2.1.0 stable or debug-latest (commit abc1234)
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone model, Android version & ABI
+      placeholder: e.g. Pixel 7, Android 14, arm64-v8a
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open piDroid and start the server
+        2. Install module X
+        3. See error Y
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs (redacted)
+      render: text

@@ -507,6 +507,7 @@ class ServerService : Service() {
 
     /** Once a minute: the daily automatic app update, then the automatic module update window. Failures are logged, never thrown. */
     private fun autoUpdateTick() {
+        runCatching { Updater.checkAndNotify(this) }
         runCatching { Updater.autoUpdateTick(this)?.let(Jobs::line) }
             .onFailure { Jobs.line("App auto-update: ${it.message ?: it.javaClass.simpleName}") }
         runCatching { autoUpdateModules() }

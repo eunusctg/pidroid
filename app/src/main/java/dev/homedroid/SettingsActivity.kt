@@ -153,6 +153,9 @@ class SettingsActivity : MobileActivity() {
         ai.item(mcpWrite.view)
         mcpToken = design.listRow(Icon.Key, getString(R.string.settings_mcp_token), getString(R.string.settings_mcp_token_body)) { tokenSheet() }
         ai.item(mcpToken.view)
+        ai.item(design.listRow(Icon.Cloud, getString(R.string.home_cloud_ai), getString(R.string.home_cloud_ai_body)) {
+            CloudAiActivity.open(this)
+        }.view)
 
         // App lock
         val security = design.group(page, getString(R.string.settings_app_lock), getString(R.string.settings_app_lock_body))
@@ -222,6 +225,14 @@ class SettingsActivity : MobileActivity() {
         // About
         val about = design.group(page, getString(R.string.settings_about))
         about.item(design.listRow(Icon.Download, getString(R.string.settings_updates), getString(R.string.settings_updates_body), Trailing.External) { DashboardActivity.open(this, "settings") }.view)
+        about.item(design.switchRow(Icon.Bell, getString(R.string.settings_update_notify), getString(R.string.settings_update_notify_body), cfg.updateNotifyEnabled) {
+            cfg.updateNotifyEnabled = it
+            if (it) Updater.checkAndNotify(this, force = true) { msg -> design.snackbar(msg, long = true) }
+        }.view)
+        about.item(design.listRow(Icon.Refresh, getString(R.string.settings_check_updates_now), getString(R.string.settings_check_updates_now_body)) {
+            design.snackbar(getString(R.string.update_checking_now))
+            Updater.checkAndNotify(this, force = true) { msg -> design.snackbar(msg, long = true) }
+        }.view)
         // Automatic updates are opt-in and off by default; the app ones exist from Android 12.
         appSilent = design.switchRow(Icon.Download, getString(R.string.settings_app_silent), getString(R.string.settings_app_silent_body), cfg.appSilentInstall) {
             cfg.appSilentInstall = it

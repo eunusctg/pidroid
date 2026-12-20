@@ -1192,6 +1192,56 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
 .cp-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; font-size: var(--text-sm); font-weight: 700; letter-spacing: .02em; }
 .cp-stack-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .wh-eng-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+/* Smooth 3D depth, specular sheen & tactile micro-interactions */
+.card.mod, .cp-tile, .stat {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform .24s cubic-bezier(.22,1,.36,1), box-shadow .24s cubic-bezier(.22,1,.36,1), border-color .2s ease, background .2s ease;
+  will-change: transform;
+}
+.card.mod::after, .cp-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--accent) 16%, transparent), transparent 68%);
+  transition: opacity .26s ease;
+}
+.card.mod:hover, .cp-tile:hover {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-3px) scale(1.01);
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  box-shadow: 0 14px 28px -12px rgba(0,0,0,.32), 0 4px 10px -4px color-mix(in srgb, var(--accent) 18%, transparent), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.card.mod:hover::after, .cp-tile:hover::after { opacity: 1; }
+.card.mod .avatar.module-avatar, .cp-tile .cp-ic {
+  box-shadow: 0 4px 10px -3px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.18);
+  transition: transform .26s cubic-bezier(.22,1,.36,1), box-shadow .26s ease;
+}
+.card.mod:hover .avatar.module-avatar, .cp-tile:hover .cp-ic {
+  transform: translateZ(12px) scale(1.06);
+  box-shadow: 0 8px 18px -4px color-mix(in srgb, var(--accent) 32%, rgba(0,0,0,.28)), inset 0 1px 0 rgba(255,255,255,.24);
+}
+.btn {
+  transition: transform .18s cubic-bezier(.22,1,.36,1), background .14s ease, border-color .14s ease, color .14s ease, box-shadow .18s ease;
+}
+.btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 12px -4px rgba(0,0,0,.2); }
+.btn:active:not(:disabled) { transform: translateY(1px) scale(.985); }
+.btn.primary:hover:not(:disabled) { box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--accent) 52%, transparent); }
+.nav a { transition: transform .18s cubic-bezier(.22,1,.36,1), background .16s ease, color .16s ease; }
+.nav a:hover { transform: translateX(2px); }
+main > section:not([hidden]), .grid > .card { animation: cardRise .32s cubic-bezier(.22,1,.36,1) both; }
+@keyframes cardRise {
+  from { opacity: 0; transform: perspective(900px) rotateX(5deg) translateY(10px) scale(.988); }
+  to { opacity: 1; transform: perspective(900px) rotateX(0deg) translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card.mod, .cp-tile, .stat, .card.mod .avatar.module-avatar, .cp-tile .cp-ic, .btn, .nav a, main > section:not([hidden]), .grid > .card {
+    animation: none !important; transition: none !important; transform: none !important;
+  }
+  .card.mod::after, .cp-tile::after { display: none !important; }
+}
 </style>
 </head>
 <body>
@@ -3948,10 +3998,13 @@ const MODULE_LOGOS = new Set([
   'tailscale', 'vaultwarden', 'ytptube',
 ]);
 const MODULE_GLYPHS = new Map([
-  ['adminer', 'db'], ['ai', 'sparkle'], ['aria2', 'download'], ['camera', 'camera'], ['gitea', 'git'], ['mariadb', 'db'],
-  ['memos', 'edit'], ['n8n', 'flow'], ['navidrome', 'audio'], ['network', 'net'], ['ir', 'ir'],
-  ['phpmyadmin', 'db'], ['postgresql', 'db'], ['repeater', 'wifi'], ['solver', 'shield'], ['ssh', 'terminal'], ['tunnel', 'cloud'],
-  ['uptime-kuma', 'pulse'], ['valkey', 'memory'], ['web', 'globe'], ['wol', 'power'],
+  ['adminer', 'db'], ['ai', 'sparkle'], ['aria2', 'download'], ['camera', 'camera'], ['directus', 'db'], ['discourse', 'globe'],
+  ['dokuwiki', 'book'], ['drupal', 'layers'], ['freshrss', 'docs'], ['ghost', 'edit'], ['gitea', 'git'], ['gotify', 'mail'],
+  ['grav', 'sparkle'], ['kanboard', 'sliders'], ['linkding', 'pin'], ['mariadb', 'db'], ['mediawiki', 'book'], ['memos', 'edit'],
+  ['mybb', 'chat'], ['n8n', 'flow'], ['navidrome', 'audio'], ['network', 'net'], ['ntfy', 'pulse'], ['ir', 'ir'],
+  ['phpmyadmin', 'db'], ['pocketbase', 'db'], ['postgresql', 'db'], ['repeater', 'wifi'], ['roundcube', 'mail'],
+  ['solver', 'shield'], ['ssh', 'terminal'], ['tunnel', 'cloud'], ['uptime-kuma', 'pulse'], ['valkey', 'memory'],
+  ['web', 'globe'], ['wol', 'power'],
 ]);
 const VIDEO_GUIDES = {tailscale: 'remote-access', tunnel: 'remote-access', adguard: 'adguard', mail: 'mail', stalwart: 'mail', prowlarr: 'media-automation', radarr: 'media-automation', sonarr: 'media-automation', seerr: 'media-automation', ai: 'ai', repeater: 'wifi-repeater', mcp: 'mcp', desktop: 'desktop'};
 const videoGuideLink = id => VIDEO_GUIDES[id] ? `<a class="btn ghost sm" href="https://homedroid.seltiv.com/guides/${VIDEO_GUIDES[id]}/" target="_blank" rel="noopener">Video guide</a>` : '';
@@ -8989,7 +9042,7 @@ const WH_SOFTWARE_FALLBACK = [
   {id: 'fastapi', name: 'FastAPI', category: 'python', siteType: 'python', framework: 'fastapi', rewritePreset: 'none', startCommand: './.venv/bin/uvicorn app:app --host 127.0.0.1 --port $PORT', stackBadge: 'Python 3 · Uvicorn', description: 'High-performance Python ASGI API in an isolated .venv managed by Caddy reverse proxy.'},
   {id: 'static', name: 'Static HTML Site', category: 'cms', siteType: 'static', framework: 'static', rewritePreset: 'clean_html', startCommand: '', stackBadge: 'Caddy · HTML/CSS/JS', description: 'Zero-runtime static website with clean extensionless URLs, Gzip/Zstd & optional HTTPS.'},
 ];
-const WH_FEATURED_SERVER_APPS = ['mariadb', 'postgresql', 'valkey', 'phpmyadmin', 'adminer', 'discourse', 'gitea', 'uptime-kuma', 'filex', 'n8n', 'node-red', 'vaultwarden', 'memos'];
+const WH_FEATURED_SERVER_APPS = ['mariadb', 'postgresql', 'valkey', 'phpmyadmin', 'adminer', 'discourse', 'ghost', 'directus', 'dokuwiki', 'pocketbase', 'mybb', 'drupal', 'grav', 'mediawiki', 'roundcube', 'kanboard', 'freshrss', 'linkding', 'ntfy', 'gotify', 'gitea', 'uptime-kuma', 'filex', 'n8n', 'node-red', 'vaultwarden', 'memos'];
 const WH_SSL_LABELS = {
   off: 'HTTP / Tunnel',
   internal: 'TLS (Local CA)',
@@ -9365,7 +9418,7 @@ async function renderWebHosting() {
         : `<span class="badge plain">${esc(m.size || 'Not installed')}</span>`;
       const host = typeof location !== 'undefined' && location.hostname ? location.hostname : '127.0.0.1';
       return `<div class="card mod">
-        <div class="mod-head"><div class="avatar module-avatar">${icon('modules')}</div>
+        <div class="mod-head">${moduleAvatar(m.id)}
           <div class="grow"><div class="title" translate="no">${esc(m.name)}</div>${badge}</div>
         </div>
         <div class="desc">${esc(m.description || '')}</div>
@@ -13928,6 +13981,31 @@ function addPasswordToggle(input) {
   return button;
 }
 ['#password', '#currentPassword', '#newPassword', '#confirmPassword'].forEach(id => addPasswordToggle($(id)));
+// Progressive 3D micro-tilt on cards for fine-pointer devices (respects reduced motion).
+if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  let tiltCard = null, tiltRaf = 0, tiltEv = null;
+  const resetCard = el => { if (!el) return; el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); };
+  document.addEventListener('pointermove', e => {
+    const card = e.target.closest?.('.card.mod, .cp-tile');
+    if (card !== tiltCard) { resetCard(tiltCard); tiltCard = card; }
+    if (!card) return;
+    tiltEv = {x: e.clientX, y: e.clientY, el: card};
+    if (tiltRaf) return;
+    tiltRaf = requestAnimationFrame(() => {
+      tiltRaf = 0;
+      const cur = tiltEv; if (!cur || cur.el !== tiltCard) return;
+      const r = cur.el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const px = Math.max(0, Math.min(1, (cur.x - r.left) / r.width));
+      const py = Math.max(0, Math.min(1, (cur.y - r.top) / r.height));
+      cur.el.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+      cur.el.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+      cur.el.style.setProperty('--rx', `${((0.5 - py) * 5).toFixed(2)}deg`);
+      cur.el.style.setProperty('--ry', `${((px - 0.5) * 6).toFixed(2)}deg`);
+    });
+  }, {passive: true});
+  document.addEventListener('pointerleave', () => { resetCard(tiltCard); tiltCard = null; }, {passive: true});
+}
 </script>
 </body>
 </html>

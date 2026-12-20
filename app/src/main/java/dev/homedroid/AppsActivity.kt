@@ -154,8 +154,37 @@ class AppsActivity : MobileActivity() {
         super.onPause()
     }
 
+    private fun appIconFor(id: String): Icon = when (id) {
+        "jellyfin", "fireshare" -> Icon.Video
+        "audiobookshelf" -> Icon.Headphones
+        "navidrome" -> Icon.Music
+        "qbittorrent", "aria2", "ytptube" -> Icon.Download
+        "prowlarr", "radarr", "sonarr", "seerr" -> Icon.Star
+        "homeassistant" -> Icon.Home
+        "mosquitto", "ntfy", "gotify" -> Icon.Bell
+        "immich" -> Icon.Image
+        "adguard" -> Icon.Shield
+        "stalwart", "roundcube" -> Icon.Mail
+        "syncthing", "opentubex-sync" -> Icon.Refresh
+        "vaultwarden" -> Icon.Lock
+        "minecraft", "romm" -> Icon.Gamepad
+        "filex" -> Icon.Folder
+        "n8n", "node-red" -> Icon.Nodes
+        "opencode", "gitea" -> Icon.Code
+        "brightbean", "ghost", "memos" -> Icon.Edit
+        "uptime-kuma" -> Icon.Bolt
+        "mariadb", "postgresql", "phpmyadmin", "adminer", "valkey", "directus", "pocketbase" -> Icon.Storage
+        "discourse", "mybb" -> Icon.Chat
+        "dokuwiki", "mediawiki", "grav", "drupal" -> Icon.Layers
+        "freshrss" -> Icon.Globe
+        "linkding" -> Icon.Bookmark
+        "kanboard" -> Icon.Calendar
+        else -> Icon.Apps
+    }
+
     private fun card(app: AppDef, index: Int): View {
-        val box = design.card(padding = Space.MD)
+        val box = design.card(kind = CardKind.Elevated, padding = Space.MD)
+        design.depthPress(box)
         val head = design.row().apply { gravity = Gravity.TOP }
         val (bg, fg) = when (index % 3) {
             0 -> p.primaryContainer to p.onPrimaryContainer
@@ -163,11 +192,18 @@ class AppsActivity : MobileActivity() {
             else -> p.tertiaryContainer to p.onTertiaryContainer
         }
         head.addView(FrameLayout(this).apply {
-            background = design.shape(bg, Shape.MD + 2)
-            addView(design.text(app.name.take(1).uppercase(), TypeStyle.TitleLarge, fg).apply { gravity = Gravity.CENTER },
-                FrameLayout.LayoutParams(-1, -1))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Palette.mix(bg, fg, if (p.dark) 0.14f else 0.06f), bg)
+            ).apply {
+                cornerRadius = design.dpf((Shape.MD + 2).toFloat())
+                setStroke(design.dpf(0.75f).toInt().coerceAtLeast(1), p.alpha(fg, 0.18f))
+            }
+            elevation = design.dpf(2f)
+            addView(IconView(this@AppsActivity, appIconFor(app.id), fg),
+                FrameLayout.LayoutParams(design.dp(22), design.dp(22), Gravity.CENTER))
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, design.lp(design.dp(40), design.dp(40), end = Space.SM))
+        }, design.lp(design.dp(42), design.dp(42), end = Space.SM))
         val words = design.column()
         words.addView(design.text(app.name, TypeStyle.TitleMedium).apply { if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true })
         words.addView(design.text("Port ${app.port} · ${app.size}", TypeStyle.BodySmall, p.onSurfaceVariant), design.lp(top = 2))

@@ -7,13 +7,17 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "GitHub Release tag (e.g. v2.0.1)"
+        description: "GitHub Release tag (e.g. v2.1.0)"
         required: false
-        default: "v2.0.1"
+        default: "v2.1.0"
         type: string
 
 permissions:
   contents: write
+
+concurrency:
+  group: build-release-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-release:
@@ -121,7 +125,9 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew :app:assembleRelease --no-daemon
+          BUILD_TIME_MS="$(date +%s)000"
+          echo "BUILD_TIME_MS=$BUILD_TIME_MS" >> "$GITHUB_ENV"
+          ./gradlew :app:assembleRelease -Ppidroid.buildTimeMs="$BUILD_TIME_MS" --no-daemon
 
       - name: Verify APK signature, package, and native libraries
         run: |
@@ -147,8 +153,9 @@ jobs:
         run: |
           set -euo pipefail
           cp app/build/outputs/apk/release/app-release.apk pidroid-release.apk
-          sha256sum pidroid-release.apk > SHA256SUMS.txt
-          ls -lh pidroid-release.apk SHA256SUMS.txt
+          sha256sum pidroid-release.apk > SHA256SUMS
+          cp SHA256SUMS SHA256SUMS.txt
+          ls -lh pidroid-release.apk SHA256SUMS SHA256SUMS.txt
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
@@ -156,24 +163,35 @@ jobs:
           name: pidroid-release-apk
           path: |
             pidroid-release.apk
+            SHA256SUMS
             SHA256SUMS.txt
 
       - name: Publish signed GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag || 'v2.0.1' }}
-          name: piDroid ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag || 'v2.0.1' }}
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag || 'v2.1.0' }}
+          name: piDroid ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag || 'v2.1.0' }}
           prerelease: false
           make_latest: "true"
           body: |
+            ## piDroid ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag || 'v2.1.0' }} — Signed Production Release
+
             Signed release build of **piDroid** (`dev.pidroid`, packaged as `pidroid-release.apk`).
 
+            ### Highlights
+            - **49+ self-hosted apps & CMS** including Drupal, MyBB, Grav, MediaWiki, Roundcube, Kanboard, Discourse, Ghost, Directus, DokuWiki, PocketBase, FreshRSS, Linkding, ntfy, Gotify, Jellyfin, and Home Assistant
+            - **Gemini AI Assistant & Cloud Sync** via Firebase AI Logic, App Check, Google Sign-In, and Firestore
+            - **Automatic Update Notifications** for both debug and stable builds
+            - **3D Tactile Depth & Smooth Motion** across native Android screens and the web dashboard
+
+            ### Release Details
             - Commit: `${{ github.sha }}`
-            - Requires **Android 8.0+** (arm64-v8a / x86_64)
-            - Includes bundled `libcaddy.so` binaries for both ABIs.
-            - Verify integrity with `SHA256SUMS.txt` before installing.
+            - Build timestamp: `${{ env.BUILD_TIME_MS }}`
+            - Requires **Android 8.0+** (`arm64-v8a` / `x86_64`) with bundled `libcaddy.so`
+            - Verify integrity with `SHA256SUMS` / `SHA256SUMS.txt` before installing.
           files: |
             pidroid-release.apk
+            SHA256SUMS
             SHA256SUMS.txt
 
       - name: Clean up decoded keystore

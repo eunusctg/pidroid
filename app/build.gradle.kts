@@ -1,17 +1,26 @@
 plugins {
   alias(libs.plugins.android.application)
+  alias(libs.plugins.google.services)
 }
 
 android {
   namespace = "dev.homedroid"
   compileSdk = 36
 
+  buildFeatures {
+    buildConfig = true
+  }
+
   defaultConfig {
     applicationId = "dev.pidroid"
     minSdk = 26
     targetSdk = 36
-    versionCode = 20010
-    versionName = "2.0.1"
+    versionCode = 20020
+    versionName = "2.1.0"
+
+    val buildTimeMs = (project.findProperty("pidroid.buildTimeMs") as String?)?.toLongOrNull()
+      ?: System.currentTimeMillis()
+    buildConfigField("long", "BUILD_TIME_MS", "${buildTimeMs}L")
 
     testInstrumentationRunner = "dev.homedroid.CameraHardwareTest"
   }
@@ -36,6 +45,7 @@ android {
 
   buildTypes {
     release {
+      buildConfigField("String", "BUILD_CHANNEL", "\"stable\"")
       isCrunchPngs = false
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -44,6 +54,7 @@ android {
       signingConfig = signingConfigs.getByName("release")
     }
     debug {
+      buildConfigField("String", "BUILD_CHANNEL", "\"debug\"")
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
       signingConfig = signingConfigs.getByName("debugConfig")
@@ -72,6 +83,18 @@ android {
 }
 
 dependencies {
+  implementation(platform(libs.firebase.bom))
+  implementation(libs.firebase.ai)
+  implementation(libs.firebase.appcheck.recaptcha)
+  implementation(libs.firebase.appcheck.debug)
+  implementation(libs.firebase.firestore)
+  implementation(libs.firebase.auth)
+  implementation(libs.androidx.credentials)
+  implementation(libs.androidx.credentials.play.services)
+  implementation(libs.googleid)
+  implementation(libs.kotlinx.coroutines.android)
+  implementation(libs.androidx.lifecycle.runtime.ktx)
+
   testImplementation(libs.junit)
   testImplementation("org.json:json:20240303")
 }
