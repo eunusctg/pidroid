@@ -115,6 +115,11 @@ class CloudAiActivity : MobileActivity() {
 
         if (savedInstanceState == null) design.enter(page)
 
+        if (com.google.firebase.FirebaseApp.getApps(this).isEmpty()) {
+            updateAuthState(null, null)
+            return
+        }
+
         val listener = FirebaseAuth.AuthStateListener { auth ->
             val uid = auth.currentUser?.uid?.takeIf { it.isNotBlank() }
             if (uid != observedUid) {
@@ -352,14 +357,17 @@ class CloudAiActivity : MobileActivity() {
 
     // --- Jetpack Credential Manager Google Sign-In ---------------------------------------------
 
+    private fun webClientId(): String? {
+        val id = resources.getIdentifier("default_web_client_id", "string", packageName)
+        if (id == 0) return null
+        return runCatching { getString(id) }.getOrNull()?.takeIf { it.isNotBlank() }
+    }
+
     private fun attemptAutoSignIn() {
+        if (com.google.firebase.FirebaseApp.getApps(this).isEmpty()) return
         if (Firebase.auth.currentUser != null) return
         val activity = this.findActivity() ?: return
-        val clientId = try {
-            getString(R.string.default_web_client_id)
-        } catch (_: Exception) {
-            return
-        }
+        val clientId = webClientId() ?: return
         val googleIdOption = GetGoogleIdOption.Builder()
             .setFilterByAuthorizedAccounts(true)
             .setServerClientId(clientId)
@@ -389,9 +397,11 @@ class CloudAiActivity : MobileActivity() {
             design.snackbar(getString(R.string.common_something_wrong))
             return
         }
-        val clientId = try {
-            getString(R.string.default_web_client_id)
-        } catch (_: Exception) {
+        val clientId = webClientId() ?: run {
+            design.snackbar(getString(R.string.cloud_ai_signin_config_missing), long = true)
+            return
+        }
+        if (com.google.firebase.FirebaseApp.getApps(this).isEmpty()) {
             design.snackbar(getString(R.string.cloud_ai_signin_config_missing), long = true)
             return
         }

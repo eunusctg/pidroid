@@ -1,6 +1,10 @@
 plugins {
   alias(libs.plugins.android.application)
-  alias(libs.plugins.google.services)
+}
+
+val hasGoogleServices = file("google-services.json").exists()
+if (hasGoogleServices) {
+  apply(plugin = libs.plugins.google.services.get().pluginId)
 }
 
 android {
