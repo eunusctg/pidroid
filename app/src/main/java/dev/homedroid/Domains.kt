@@ -182,6 +182,14 @@ object DomainsCore {
                 }
                 append("\t\t}\n")
             }
+            append("\t\theader {\n\t\t\tdefer\n")
+            if ("-Server" !in s.headers && "Server" !in s.headers) append("\t\t\t-Server\n")
+            if (s.headers.keys.none { it.equals("X-Content-Type-Options", ignoreCase = true) }) append("\t\t\t?X-Content-Type-Options \"nosniff\"\n")
+            if (s.headers.keys.none { it.equals("X-Frame-Options", ignoreCase = true) }) append("\t\t\t?X-Frame-Options \"SAMEORIGIN\"\n")
+            if (s.headers.keys.none { it.equals("Referrer-Policy", ignoreCase = true) }) append("\t\t\t?Referrer-Policy \"strict-origin-when-cross-origin\"\n")
+            if (s.headers.keys.none { it.equals("Permissions-Policy", ignoreCase = true) }) append("\t\t\t?Permissions-Policy \"camera=(), microphone=(), geolocation=(), payment=()\"\n")
+            if (s.headers.keys.none { it.equals("X-Permitted-Cross-Domain-Policies", ignoreCase = true) }) append("\t\t\t?X-Permitted-Cross-Domain-Policies \"none\"\n")
+            append("\t\t}\n")
             s.routes.sortedByDescending { it.first.length }.forEachIndexed { i, (path, strip, u) ->
                 append("\t\t@route").append(i).append(" path ").append(path).append(' ').append(path).append("/*\n")
                 append("\t\thandle @route").append(i).append(" {\n")

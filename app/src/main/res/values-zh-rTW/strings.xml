@@ -718,4 +718,22 @@
     <string name="settings_update_notify_body">有新的 debug 或穩定版時自動通知</string>
     <string name="settings_check_updates_now">立即檢查更新</string>
     <string name="settings_check_updates_now_body">在 GitHub 上檢查 debug 與穩定版</string>
+    <!-- Built-in PC Keyboard -->
+    <string name="home_pc_keyboard">電腦鍵盤</string>
+    <string name="home_pc_keyboard_body">完整 104 鍵電腦鍵盤，適用於終端機與控制台</string>
+    <string name="kb_toggle">切換電腦鍵盤</string>
+    <string name="kb_close">隱藏電腦鍵盤</string>
+    <string name="kb_tab_compact">精簡</string>
+    <string name="kb_tab_full">完整 104</string>
+    <string name="kb_tab_nav_fn">Fn 與導覽</string>
+    <string name="kb_tab_numpad">數字鍵</string>
+    <string name="kb_key_backspace">退格鍵</string>
+    <string name="kb_key_enter">Enter</string>
+    <string name="kb_key_space">空白鍵</string>
+    <string name="kb_key_up">方向鍵上</string>
+    <string name="kb_key_down">方向鍵下</string>
+    <string name="kb_key_left">方向鍵左</string>
+    <string name="kb_key_right">方向鍵右</string>
+    <string name="kb_key_shift">Shift</string>
+    <string name="kb_key_paste">貼上</string>
 </resources>

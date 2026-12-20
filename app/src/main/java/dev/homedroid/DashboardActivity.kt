@@ -2,6 +2,7 @@ package dev.homedroid
 
 import android.app.Activity
 import android.app.DownloadManager
+import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -11,6 +12,7 @@ import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
+import android.view.inputmethod.InputMethodManager
 import android.webkit.*
 import android.widget.LinearLayout
 import android.widget.Toast
@@ -21,8 +23,12 @@ class DashboardActivity : MobileActivity() {
     companion object {
         private const val TAG = "DashboardActivity"
         private val pages = setOf("overview", "modules", "web-hosting", "files", "ai", "deploys", "cluster", "camera", "ssh", "settings", "backups", "root", "port-forwarding")
-        fun open(activity: Activity, page: String) {
-            activity.startActivity(Intent(activity, DashboardActivity::class.java).putExtra("page", page))
+        fun open(activity: Activity, page: String, showKeyboard: Boolean = false) {
+            activity.startActivity(
+                Intent(activity, DashboardActivity::class.java)
+                    .putExtra("page", page)
+                    .putExtra("keyboard", showKeyboard)
+            )
         }
     }
     private lateinit var root: LinearLayout
@@ -37,6 +43,9 @@ class DashboardActivity : MobileActivity() {
     private lateinit var message: android.widget.TextView
     private lateinit var retry: android.widget.Button
     private lateinit var browser: android.widget.Button
+    private lateinit var pcKeyboard: PcKeyboardView
+    private lateinit var keyboardBtn: View
+    private var autoShowKeyboard = false
     private lateinit var base: String
     private var port = 8800
 
@@ -61,10 +70,13 @@ class DashboardActivity : MobileActivity() {
                 .onFailure { design.snackbar("Install a browser to open the dashboard") }
             Unit
         }
-        // A slim app bar: back to the native screens, the title and "open in browser".
+        autoShowKeyboard = intent.getBooleanExtra("keyboard", false)
+        // A slim app bar: back to the native screens, title, built-in PC keyboard toggle, and "open in browser".
         val bar = design.row().apply { minimumHeight = design.dp(56); setPadding(design.dp(4), 0, design.dp(4), 0) }
         bar.addView(design.iconButton(Icon.ChevronRight, "Back to piDroid") { finish() }.apply { rotation = design.backRotation })
         bar.addView(design.text("Control panel", TypeStyle.TitleLarge), design.lp(0, -2, 1f, start = Space.XS))
+        keyboardBtn = design.iconButton(Icon.Keyboard, getString(R.string.kb_toggle)) { togglePcKeyboard() }
+        bar.addView(keyboardBtn)
         bar.addView(design.iconButton(Icon.OpenExternal, "Open in browser") { openInBrowser() })
         root.addView(bar)
         message = design.text("Connecting to your phone…", TypeStyle.BodyLarge, design.muted).apply {
@@ -83,6 +95,22 @@ class DashboardActivity : MobileActivity() {
         root.addView(browser)
         web = createWebView()
         root.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
+        pcKeyboard = PcKeyboardView(
+            ctx = this,
+            design = design,
+            onDispatchEvent = { ev ->
+                if (::web.isInitialized && !rendererDead && web.visibility == View.VISIBLE) {
+                    if (!web.hasFocus()) web.requestFocus()
+                    web.dispatchKeyEvent(ev)
+                }
+            },
+            onPasteRequested = {
+                val clip = getSystemService(ClipboardManager::class.java)?.primaryClip
+                if (clip != null && clip.itemCount > 0) clip.getItemAt(0).coerceToText(this)?.toString() else null
+            },
+            onClose = { setPcKeyboardVisible(false) },
+        ).apply { visibility = View.GONE }
+        root.addView(pcKeyboard, LinearLayout.LayoutParams(-1, -2))
         setContentView(root); root.requestApplyInsets()
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { goBack() }
@@ -224,6 +252,10 @@ class DashboardActivity : MobileActivity() {
                                 web.visibility = View.VISIBLE
                                 val page = intent.getStringExtra("page").takeIf { it in pages } ?: "overview"
                                 web.loadUrl("$base/#$page")
+                                if (autoShowKeyboard) {
+                                    autoShowKeyboard = false
+                                    setPcKeyboardVisible(true)
+                                }
                             }
                         }
                     }
@@ -244,7 +276,33 @@ class DashboardActivity : MobileActivity() {
             upload?.onReceiveValue(uris); upload = null
         }
     }
+    private fun togglePcKeyboard() {
+        setPcKeyboardVisible(pcKeyboard.visibility != View.VISIBLE)
+    }
+
+    private fun setPcKeyboardVisible(show: Boolean) {
+        if (!::pcKeyboard.isInitialized) return
+        pcKeyboard.visibility = if (show) View.VISIBLE else View.GONE
+        if (::keyboardBtn.isInitialized) {
+            keyboardBtn.background = if (show) {
+                design.ripple(design.shape(design.p.primaryContainer, Shape.FULL), design.oval(android.graphics.Color.WHITE))
+            } else {
+                design.ripple(null, design.oval(android.graphics.Color.WHITE))
+            }
+        }
+        if (show) {
+            getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(web.windowToken, 0)
+            if (::web.isInitialized && !rendererDead && web.visibility == View.VISIBLE) {
+                web.requestFocus()
+            }
+        }
+    }
+
     private fun goBack() {
+        if (::pcKeyboard.isInitialized && pcKeyboard.visibility == View.VISIBLE) {
+            setPcKeyboardVisible(false)
+            return
+        }
         if (!::web.isInitialized || rendererDead || web.visibility != View.VISIBLE) {
             finish()
             return

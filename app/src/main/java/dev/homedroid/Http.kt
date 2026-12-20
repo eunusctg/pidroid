@@ -280,6 +280,8 @@ class Http(
         if (length != null && !r.chunked) head.append("Content-Length: ").append(length).append("\r\n")
         head.append("Connection: close\r\n")
             .append("X-Content-Type-Options: nosniff\r\n")
+        if ("X-Permitted-Cross-Domain-Policies" !in r.headers) head.append("X-Permitted-Cross-Domain-Policies: none\r\n")
+        if ("Referrer-Policy" !in r.headers) head.append("Referrer-Policy: no-referrer\r\n")
         if ("Cache-Control" !in r.headers) head.append("Cache-Control: no-store\r\n")
         for ((k, v) in r.headers) head.append(k).append(": ").append(v).append("\r\n")
         head.append("\r\n")

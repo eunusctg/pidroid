@@ -734,4 +734,22 @@
     <string name="settings_update_notify_body">إشعار تلقائي لإصدارات debug والمستقرة الجديدة</string>
     <string name="settings_check_updates_now">التحقق من التحديثات الآن</string>
     <string name="settings_check_updates_now_body">فحص إصدارات debug والمستقرة على GitHub</string>
+    <!-- Built-in PC Keyboard -->
+    <string name="home_pc_keyboard">لوحة مفاتيح الكمبيوتر</string>
+    <string name="home_pc_keyboard_body">لوحة كاملة من 104 مفاتيح للطرفية ولوحة التحكم</string>
+    <string name="kb_toggle">تبديل لوحة مفاتيح الكمبيوتر</string>
+    <string name="kb_close">إخفاء لوحة مفاتيح الكمبيوتر</string>
+    <string name="kb_tab_compact">مدمج</string>
+    <string name="kb_tab_full">كامل 104</string>
+    <string name="kb_tab_nav_fn">Fn والتنقل</string>
+    <string name="kb_tab_numpad">الأرقام</string>
+    <string name="kb_key_backspace">مسافة للخلف</string>
+    <string name="kb_key_enter">إدخال</string>
+    <string name="kb_key_space">مسافة</string>
+    <string name="kb_key_up">سهم لأعلى</string>
+    <string name="kb_key_down">سهم لأسفل</string>
+    <string name="kb_key_left">سهم لليسار</string>
+    <string name="kb_key_right">سهم لليمين</string>
+    <string name="kb_key_shift">Shift</string>
+    <string name="kb_key_paste">لصق</string>
 </resources>

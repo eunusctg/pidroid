@@ -589,6 +589,24 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       }, lines);
       return send(res, {ok: true, ids: targets.map(a => a.def.id)});
     }
+    // Discourse Email & Admin settings + live security status, matching Dashboard.kt.
+    if (s[0] === 'modules' && s[1] === 'discourse' && s[2] === 'mail' && s.length === 3 && (method === 'GET' || method === 'POST')) {
+      p.discourseMail ||= {adminEmail: '', notificationEmail: '', publicHostname: '', forceHttps: true, smtpAddress: '', smtpPort: 587, smtpDomain: '', smtpUsername: '', smtpAuth: 'login', smtpTlsMode: 'starttls', hasPassword: false};
+      if (method === 'GET') return send(res, {...p.discourseMail, installed: true, running: true, smtpConfigured: !!p.discourseMail.smtpAddress});
+      if (!b.adminEmail || !String(b.adminEmail).includes('@')) fail(400, 'Enter a valid admin email address (e.g. you@example.com)');
+      p.discourseMail = {...p.discourseMail, adminEmail: String(b.adminEmail).trim(), notificationEmail: String(b.notificationEmail || '').trim(), publicHostname: String(b.publicHostname || '').trim().toLowerCase(), forceHttps: b.forceHttps !== false, smtpAddress: String(b.smtpAddress || '').trim(), smtpPort: Number(b.smtpPort || 587), smtpDomain: String(b.smtpDomain || '').trim(), smtpUsername: String(b.smtpUsername || '').trim(), smtpAuth: String(b.smtpAuth || 'login'), smtpTlsMode: String(b.smtpTlsMode || 'starttls'), hasPassword: b.clearPassword ? false : (b.smtpPassword ? true : p.discourseMail.hasPassword)};
+      return send(res, {...p.discourseMail, ok: true, installed: true, restarted: !!b.restart, smtpConfigured: !!p.discourseMail.smtpAddress});
+    }
+    if (s[0] === 'modules' && s[1] === 'discourse' && s[2] === 'mail' && s[3] === 'test' && method === 'POST') {
+      if (!b.smtpAddress) fail(400, 'Enter an SMTP server and port first');
+      return send(res, {ok: true, message: `Test email sent to ${b.to || b.adminEmail || 'admin@example.com'}`});
+    }
+    if (s[0] === 'security' && s[1] === 'status' && method === 'GET') {
+      return send(res, {passed: 6, total: 6, checks: [
+        {id: 'admin_password', label: 'Dashboard admin password', ok: true, detail: 'Strong password configured.'},
+        {id: 'security_headers', label: 'HTTP & tunnel security headers', ok: true, detail: 'Security headers active.'},
+      ]});
+    }
     // The Paper server's settings and version picker, matching Dashboard.kt.
     if (s[0] === 'modules' && s[1] === 'minecraft' && s[2] === 'server' && (method === 'GET' || method === 'POST')) {
       need(p.apps.find(a => a.def.id === 'minecraft' && a.installed), 'Minecraft is not installed');

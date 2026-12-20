@@ -36,6 +36,7 @@ class Dashboard(private val ctx: Context) {
     private val ir = IrBlaster(ctx, cfg)
     private val batteryGuard = BatteryGuard(ctx, cfg)
     private val mail = Mail(cfg, apps, alpine)
+    private val discourseMail = DiscourseMail(ctx, apps) { name -> daemon(name)?.state }
     private val repeater = WifiRepeater.get(ctx)
     private val routines = Routines(ctx, ai)
     private val databases = Databases(paths, files, apps, deploys, alpine)
@@ -179,7 +180,10 @@ class Dashboard(private val ctx: Context) {
      */
     private fun page(r: Request): Response {
         val etag = "\"${ctx.packageManager.getPackageInfo(ctx.packageName, 0).lastUpdateTime}\""
-        val headers = SECURITY_HEADERS + mapOf("ETag" to etag, "Cache-Control" to "no-cache", "Vary" to "Accept-Encoding")
+        val hsts = if (AuthSecurity.secureCookie(r.headers) || r.headers["x-forwarded-proto"].equals("https", ignoreCase = true)) {
+            mapOf("Strict-Transport-Security" to "max-age=31536000; includeSubDomains")
+        } else emptyMap()
+        val headers = SECURITY_HEADERS + hsts + mapOf("ETag" to etag, "Cache-Control" to "no-cache", "Vary" to "Accept-Encoding")
         if (r.headers["if-none-match"] == etag) return Response(304, ByteArray(0), "text/html; charset=utf-8", headers)
         val gzip = r.headers["accept-encoding"].orEmpty().contains("gzip")
         return Response(
@@ -277,6 +281,10 @@ class Dashboard(private val ctx: Context) {
             r.method == "POST" && seg == listOf("modules", "minecraft", "plugin") -> minecraftPlugin(r)
             r.method == "POST" && seg == listOf("modules", "minecraft", "plugin", "upload") -> minecraftPluginUpload(r)
             r.method == "POST" && seg == listOf("modules", "minecraft", "plugin", "delete") -> minecraftPluginDelete(r)
+            r.method == "GET" && seg == listOf("modules", "discourse", "mail") -> Response.json(discourseMail.statusJson())
+            r.method == "POST" && seg == listOf("modules", "discourse", "mail") -> discourseMail.save(r)
+            r.method == "POST" && seg == listOf("modules", "discourse", "mail", "test") -> discourseMail.sendTest(r)
+            r.method == "GET" && seg == listOf("security", "status") -> Response.json(securityStatusJson())
             r.method == "POST" && seg.size == 3 && seg[0] in setOf("modules", "deploys") && seg[2] == "move" -> startMove(seg[0], seg[1], r)
             seg[0] == "deploys" && seg.size >= 3 && seg[2] in DeployApi.ACTIONS -> deployApi.handle(r, seg[1], seg[2], seg.drop(3), peer)
             r.method == "GET" && seg.size == 3 && seg[0] == "deploys" && seg[2] == "config" -> {
@@ -816,6 +824,20 @@ class Dashboard(private val ctx: Context) {
     }
 
     private fun minecraftApp() = apps.catalog.firstOrNull { it.id == "minecraft" && apps.isInstalled(it) }
+
+    private fun securityStatusJson(): JSONObject {
+        val discourse = apps.catalog.firstOrNull { it.id == "discourse" && apps.isInstalled(it) }
+        val mailSettings = if (discourse != null) discourseMail.load(discourse) else DiscourseMailCore.Settings()
+        return DiscourseMailCore.securityStatus(
+            passwordLen = cfg.dashboardPassword.length,
+            viewerPasswordSet = cfg.viewerPasswordHash.isNotEmpty(),
+            firewallRuleCount = firewall.rules.size,
+            discourseInstalled = discourse != null,
+            discourseSmtpReady = discourse != null && discourseMail.isSmtpReady(),
+            discourseForceHttps = mailSettings.forceHttps,
+            discoursePublicHost = mailSettings.publicHostname,
+        )
+    }
 
     private fun moduleConnection(id: String): Response {
         val app = apps.catalog.firstOrNull { it.id == id && it.connection != null && apps.isInstalled(it) }
@@ -1387,6 +1409,9 @@ class Dashboard(private val ctx: Context) {
             "Content-Security-Policy" to "default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; frame-src http: https:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
             "X-Frame-Options" to "DENY",
             "Referrer-Policy" to "no-referrer",
+            "Permissions-Policy" to "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+            "Cross-Origin-Opener-Policy" to "same-origin",
+            "X-Permitted-Cross-Domain-Policies" to "none",
         )
 
         private val CORE = listOf(

@@ -712,4 +712,22 @@
     <string name="settings_update_notify_body">Notificar automaticamente sobre novas builds debug e estáveis</string>
     <string name="settings_check_updates_now">Verificar atualizações agora</string>
     <string name="settings_check_updates_now_body">Buscar builds debug e estáveis no GitHub</string>
+    <!-- Built-in PC Keyboard -->
+    <string name="home_pc_keyboard">Teclado PC</string>
+    <string name="home_pc_keyboard_body">Teclado completo de 104 teclas para terminal e painel</string>
+    <string name="kb_toggle">Alternar teclado de computador</string>
+    <string name="kb_close">Ocultar teclado de computador</string>
+    <string name="kb_tab_compact">Compacto</string>
+    <string name="kb_tab_full">Completo</string>
+    <string name="kb_tab_nav_fn">Fn e Nav</string>
+    <string name="kb_tab_numpad">Numérico</string>
+    <string name="kb_key_backspace">Backspace</string>
+    <string name="kb_key_enter">Enter</string>
+    <string name="kb_key_space">Espaço</string>
+    <string name="kb_key_up">Seta para cima</string>
+    <string name="kb_key_down">Seta para baixo</string>
+    <string name="kb_key_left">Seta para esquerda</string>
+    <string name="kb_key_right">Seta para direita</string>
+    <string name="kb_key_shift">Shift</string>
+    <string name="kb_key_paste">Colar</string>
 </resources>

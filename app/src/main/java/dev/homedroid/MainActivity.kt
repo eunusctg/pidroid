@@ -142,6 +142,7 @@ class MainActivity : MobileActivity() {
         design.grid(page, listOf(
             design.actionTile(Icon.Dock, getString(R.string.home_dock), getString(R.string.home_dock_body), tone = Tone.Primary, action = { DockActivity.open(this) }),
             design.actionTile(Icon.Keypad, getString(R.string.home_macropads), getString(R.string.home_macropads_body), tone = Tone.Primary, action = { MacroPadActivity.open(this) }),
+            design.actionTile(Icon.Keyboard, getString(R.string.home_pc_keyboard), getString(R.string.home_pc_keyboard_body), tone = Tone.Primary, action = { DashboardActivity.open(this, "ssh", showKeyboard = true) }),
         ))
 
         if (savedInstanceState == null) design.enter(page)

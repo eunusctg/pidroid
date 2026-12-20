@@ -721,4 +721,22 @@
     <string name="settings_update_notify_body">Notify automatically for new debug and stable builds</string>
     <string name="settings_check_updates_now">Check for updates now</string>
     <string name="settings_check_updates_now_body">Check GitHub for both debug and stable releases</string>
+    <!-- Built-in PC Keyboard -->
+    <string name="home_pc_keyboard">PC Keyboard</string>
+    <string name="home_pc_keyboard_body">Full 104-key keyboard for terminal and panel</string>
+    <string name="kb_toggle">Toggle computer keyboard</string>
+    <string name="kb_close">Hide computer keyboard</string>
+    <string name="kb_tab_compact">Compact</string>
+    <string name="kb_tab_full">Full 104</string>
+    <string name="kb_tab_nav_fn">Fn &amp; Nav</string>
+    <string name="kb_tab_numpad">Numpad</string>
+    <string name="kb_key_backspace">Backspace</string>
+    <string name="kb_key_enter">Enter</string>
+    <string name="kb_key_space">Space</string>
+    <string name="kb_key_up">Arrow Up</string>
+    <string name="kb_key_down">Arrow Down</string>
+    <string name="kb_key_left">Arrow Left</string>
+    <string name="kb_key_right">Arrow Right</string>
+    <string name="kb_key_shift">Shift</string>
+    <string name="kb_key_paste">Paste</string>
 </resources>

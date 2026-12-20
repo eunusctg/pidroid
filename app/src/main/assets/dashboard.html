@@ -1830,6 +1830,8 @@ main > section:not([hidden]), .grid > .card { animation: cardRise .32s cubic-bez
           <button class="btn ghost" data-act="fwAdd" data-a="allow" data-cidr="192.168.0.0/16" data-note="Home network">+ Home network</button><button class="btn ghost" data-act="fwAddMe">+ My address</button>
           <div class="grow"></div><button class="btn" id="fwRevert" data-act="fwRevert" disabled>Revert</button><button class="btn primary" id="fwSave" data-act="fwSave" disabled>Save rules</button></div></div>
       <div class="hint" style="margin-top:8px"><b>Dashboard</b> rules guard this page (port 8800). <b>Web sites</b> rules guard the sites and domains Caddy serves (port 8080).</div>
+      <h2>Server hardening</h2>
+      <div id="secStatus"><div class="card pad"><div class="skeleton" style="height:18px;width:40%"></div><div class="skeleton" style="height:14px;width:75%;margin-top:10px"></div></div></div>
     </section>
 
     <section data-view="port-forwarding" class="hidden">
@@ -5215,6 +5217,7 @@ function modCard(x) {
       ${x.hasConnection ? `<button class="btn sm" lang="${locale}" data-act="modConnection" data-id="${esc(x.id)}">${esc(copy.connection)}</button>` : ''}
       ${x.id === 'minecraft' && x.installed && x.server && !x.server.eula ? `<button class="btn primary sm" lang="${locale}" data-act="mcEula">${icon('shield')}${esc(mcCopy.eula)}</button>` : ''}
       ${x.id === 'minecraft' && x.installed ? `<button class="btn sm" lang="${locale}" data-act="mcSettings" ${busy ? 'disabled' : ''}>${icon('settings')}${esc(mcCopy.settings)}</button>` : ''}
+      ${x.id === 'discourse' && x.installed ? `<button class="btn sm" data-act="discourseMail" ${busy ? 'disabled' : ''}>${icon('mail')}Email &amp; Admin</button>` : ''}
       ${x.id === 'tailscale' && x.enabled ? `<button class="btn sm" data-act="tsSettings">${icon('settings')}Settings</button>` : ''}
       ${x.id === 'tailscale' && x.tailscale?.status?.state === 'Running' ? `<button class="btn ghost sm" data-act="tsLogout">Log out</button>` : ''}
       ${GUIDES[x.id] ? `<button class="btn ghost sm" data-act="guide" data-id="${esc(x.id)}">${icon('book')}Setup guide</button>` : ''}
@@ -7024,6 +7027,7 @@ const ACT = {
   startOrder: b => startOrderEdit(b.dataset.id),
   mcEula: () => minecraftEula(),
   mcSettings: () => minecraftSettings(),
+  discourseMail: () => discourseMailSettings(),
   newDeploy: () => newDeploy(),
   redeploy: b => run(api(`deploys/${b.dataset.id}/redeploy`, {method: 'POST'}), 'Redeploying ' + b.dataset.name),
   wolEdit: b => wolForm(wolDevices.find(d => d.id === b.dataset.id)),
@@ -10498,7 +10502,118 @@ async function renderFirewall() {
   const d = await api('firewall');
   fw.rules = (d.rules || []).map(r => ({...r})); fw.you = d.you; fw.panel = !!d.panel; fw.saved = JSON.stringify(fwBody(fw.rules)); fw.loaded = true; fw.error = '';
   $('#fwYou').textContent = d.you || 'unknown';
-  drawFwRules(); fwSync();
+  drawFwRules(); fwSync(); renderSecurityStatus();
+}
+async function renderSecurityStatus() {
+  const el = $('#secStatus');
+  if (!el) return;
+  try {
+    const s = await api('security/status');
+    const checks = s.checks || [];
+    el.innerHTML = `<div class="card pad stack">
+      <div class="row" style="flex-wrap:wrap"><b class="grow">Security checklist</b><span class="badge ${s.passed === s.total ? 'ok' : 'warn'}">${esc(s.passed)} / ${esc(s.total)} active</span></div>
+      <div style="display:grid;gap:8px">${checks.map(c => `<div class="row" style="align-items:flex-start;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px">
+        <span class="badge ${c.ok ? 'ok' : 'warn'}" style="flex-shrink:0">${c.ok ? 'On' : 'Recommended'}</span>
+        <div class="grow" style="min-width:0"><div style="font-weight:600">${esc(c.label)}</div><div class="hint">${esc(c.detail)}</div></div>
+      </div>`).join('')}</div>
+    </div>`;
+  } catch (e) {
+    el.innerHTML = notice('warn', esc(e.message || 'Could not load security status.'));
+  }
+}
+async function discourseMailSettings() {
+  let d;
+  try { d = await api('modules/discourse/mail'); }
+  catch (e) { return toast(e.message || 'Could not load Discourse email settings', 'bad'); }
+  if (!d.installed) return toast('Discourse is not installed', 'warn');
+  const dlg = $('#modal'), form = $('#modalForm');
+  const pwHint = d.hasPassword ? 'Saved (leave blank to keep current password)' : 'Enter SMTP password or app password';
+  form.innerHTML = `
+    <div class="stack">
+      <div class="row"><h2 class="grow" style="margin:0">Discourse Email &amp; Admin</h2><button type="button" class="btn ghost sm" value="cancel">Close</button></div>
+      <div class="hint">Configure your Discourse admin email, Cloudflare Tunnel domain, and outgoing SMTP notifications directly here—no SSH required.</div>
+      <div class="two">
+        <label class="field">Admin email<input name="adminEmail" type="email" required value="${esc(d.adminEmail || '')}" placeholder="you@example.com" autocomplete="email"></label>
+        <label class="field">Notification “From” email<input name="notificationEmail" type="email" value="${esc(d.notificationEmail || '')}" placeholder="noreply@yourdomain.com" autocomplete="off"><span class="hint">Optional. Defaults to admin email.</span></label>
+      </div>
+      <div class="two">
+        <label class="field">Public Cloudflare Tunnel domain<input name="publicHostname" value="${esc(d.publicHostname || '')}" placeholder="forum.example.com" spellcheck="false" autocomplete="off"><span class="hint">Used for email links and password resets.</span></label>
+        <label class="check" style="align-self:end;padding-bottom:10px"><input name="forceHttps" type="checkbox" style="width:auto" ${d.forceHttps !== false ? 'checked' : ''}> Force HTTPS links</label>
+      </div>
+      <div class="two">
+        <label class="field">SMTP server<input name="smtpAddress" value="${esc(d.smtpAddress || '')}" placeholder="smtp.gmail.com" spellcheck="false" autocomplete="off"></label>
+        <label class="field">SMTP port<input name="smtpPort" type="number" min="1" max="65535" value="${esc(d.smtpPort || 587)}"></label>
+      </div>
+      <div class="two">
+        <label class="field">TLS mode<select name="smtpTlsMode">
+          <option value="starttls" ${d.smtpTlsMode === 'starttls' || !d.smtpTlsMode ? 'selected' : ''}>STARTTLS (recommended, port 587)</option>
+          <option value="tls" ${d.smtpTlsMode === 'tls' ? 'selected' : ''}>SSL/TLS (implicit, port 465)</option>
+          <option value="none" ${d.smtpTlsMode === 'none' ? 'selected' : ''}>None</option>
+        </select></label>
+        <label class="field">Authentication<select name="smtpAuth">
+          <option value="login" ${d.smtpAuth === 'login' || !d.smtpAuth ? 'selected' : ''}>LOGIN</option>
+          <option value="plain" ${d.smtpAuth === 'plain' ? 'selected' : ''}>PLAIN</option>
+          <option value="none" ${d.smtpAuth === 'none' ? 'selected' : ''}>None</option>
+        </select></label>
+      </div>
+      <div class="two">
+        <label class="field">SMTP username<input name="smtpUsername" value="${esc(d.smtpUsername || '')}" placeholder="you@gmail.com" spellcheck="false" autocomplete="off"></label>
+        <label class="field">SMTP password<input name="smtpPassword" type="password" value="" placeholder="${esc(pwHint)}" autocomplete="new-password">${d.hasPassword ? '<label class="check" style="margin-top:4px"><input name="clearPassword" type="checkbox" style="width:auto"> Remove saved password</label>' : ''}</label>
+      </div>
+      <label class="field">SMTP domain (optional)<input name="smtpDomain" value="${esc(d.smtpDomain || '')}" placeholder="example.com" spellcheck="false" autocomplete="off"></label>
+      <label class="check"><input name="restart" type="checkbox" style="width:auto" checked> Restart Discourse now to apply changes</label>
+      <div id="dmStatus" role="status"></div>
+      <div class="row" style="flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);padding-top:12px">
+        <input name="testTo" type="email" value="${esc(d.adminEmail || '')}" placeholder="Test recipient email" style="max-width:240px">
+        <button type="button" class="btn" id="dmTestBtn">Send test email</button>
+        <div class="grow"></div>
+        <button type="submit" class="btn primary" id="dmSaveBtn">Save settings</button>
+      </div>
+    </div>`;
+  const readBody = () => {
+    const fd = new FormData(form);
+    return {
+      adminEmail: String(fd.get('adminEmail') || '').trim(),
+      notificationEmail: String(fd.get('notificationEmail') || '').trim(),
+      publicHostname: String(fd.get('publicHostname') || '').trim(),
+      forceHttps: !!form.elements.forceHttps.checked,
+      smtpAddress: String(fd.get('smtpAddress') || '').trim(),
+      smtpPort: Number(fd.get('smtpPort') || 587),
+      smtpTlsMode: String(fd.get('smtpTlsMode') || 'starttls'),
+      smtpAuth: String(fd.get('smtpAuth') || 'login'),
+      smtpUsername: String(fd.get('smtpUsername') || '').trim(),
+      smtpPassword: String(fd.get('smtpPassword') || ''),
+      clearPassword: !!(form.elements.clearPassword && form.elements.clearPassword.checked),
+      smtpDomain: String(fd.get('smtpDomain') || '').trim(),
+      restart: !!form.elements.restart.checked,
+    };
+  };
+  const setStatus = (kind, msg) => { const s = $('#dmStatus'); if (s) s.innerHTML = notice(kind, esc(msg)); };
+  const closeBtn = form.querySelector('button[value="cancel"]');
+  if (closeBtn) closeBtn.onclick = () => dlg.close();
+  const testBtn = $('#dmTestBtn');
+  if (testBtn) testBtn.onclick = async () => {
+    testBtn.disabled = true; setStatus('info', 'Sending test email…');
+    try {
+      const body = readBody();
+      const res = await api('modules/discourse/mail/test', {method: 'POST', body: {...body, to: String(form.elements.testTo.value || body.adminEmail).trim()}});
+      setStatus('ok', res.message || 'Test email sent!');
+    } catch (e) { setStatus('bad', e.message || 'Failed to send test email.'); }
+    finally { testBtn.disabled = false; }
+  };
+  form.onsubmit = async ev => {
+    ev.preventDefault();
+    const saveBtn = $('#dmSaveBtn');
+    saveBtn.disabled = true; setStatus('info', 'Saving Discourse settings…');
+    try {
+      const res = await api('modules/discourse/mail', {method: 'POST', body: readBody()});
+      setStatus('ok', res.restarted ? 'Saved! Discourse is restarting to apply your email & security settings.' : 'Saved! Restart Discourse to apply changes.');
+      toast(res.restarted ? 'Discourse email saved — restarting' : 'Discourse email saved', 'ok');
+      renderSecurityStatus();
+    } catch (e) { setStatus('bad', e.message || 'Could not save settings.'); }
+    finally { saveBtn.disabled = false; }
+  };
+  dlg.showModal();
 }
 const FW_SCOPES = [['all', 'Everything'], ['dashboard', 'Dashboard'], ['web', 'Web sites']];
 function drawFwRules() {
