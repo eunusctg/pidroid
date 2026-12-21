@@ -2643,5 +2643,44 @@
       "file": "/opt/teldrive/.homedroid-build",
       "target": "2.0.19"
     }
+  },
+  {
+    "id": "qemu",
+    "name": "QEMU Virtual Machines",
+    "description": "Run lightweight operating systems (Alpine Linux, TinyCore, FreeDOS, ReactOS, Android-x86, Windows Lite) directly in your browser via QEMU 10 + noVNC. Create QCOW2 disks, upload or download ISOs into /srv/qemu, and control x86_64, i386, or aarch64 VMs on port 8106. Runs in software emulation (TCG) without root or KVM.",
+    "port": 8106,
+    "size": "≈ 260 MB",
+    "storage": {
+      "path": "/srv/qemu",
+      "label": "Virtual machines"
+    },
+    "install": "apk add --no-cache qemu-system-x86_64 qemu-img qemu-system-i386 qemu-system-aarch64 novnc websockify python3 aavmf\nmkdir -p /var/lib/qemu /srv/qemu/isos /srv/qemu/disks",
+    "uninstall": "apk del qemu-system-x86_64 qemu-img qemu-system-i386 qemu-system-aarch64 novnc websockify aavmf",
+    "data": [
+      "/var/lib/qemu"
+    ],
+    "run": [
+      "/bin/sh",
+      "-ec",
+      "mkdir -p /var/lib/qemu /srv/qemu/isos /srv/qemu/disks\nexec python3 /usr/local/lib/homedroid/qemu-manager.py"
+    ],
+    "env": {
+      "QEMU_WEB_PORT": "8106",
+      "QEMU_DATA_DIR": "/var/lib/qemu",
+      "QEMU_STORAGE_DIR": "/srv/qemu"
+    },
+    "update": {
+      "kind": "apk",
+      "packages": [
+        "qemu-system-x86_64",
+        "qemu-img",
+        "qemu-system-i386",
+        "qemu-system-aarch64",
+        "novnc",
+        "websockify",
+        "python3",
+        "aavmf"
+      ]
+    }
   }
 ]

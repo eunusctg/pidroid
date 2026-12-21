@@ -34,6 +34,7 @@ class PcKeyboardView(
     private val onDispatchEvent: (KeyEvent) -> Unit,
     private val onPasteRequested: () -> String?,
     private val onClose: () -> Unit,
+    private val onSwitchToMouse: (() -> Unit)? = null,
 ) : LinearLayout(ctx) {
 
     private val p = design.p
@@ -139,6 +140,24 @@ class PcKeyboardView(
             marginStart = design.dp(4)
             marginEnd = design.dp(2)
         })
+
+        if (onSwitchToMouse != null) {
+            val mouseSwitchBtn = FrameLayout(context).apply {
+                minimumWidth = design.dp(48)
+                minimumHeight = design.dp(48)
+                contentDescription = context.getString(R.string.kb_switch_mouse)
+                isClickable = true
+                isFocusable = true
+                background = design.ripple(null, design.oval(Color.WHITE))
+                addView(IconView(context, Icon.Mouse, p.onSurfaceVariant),
+                    FrameLayout.LayoutParams(design.dp(20), design.dp(20), Gravity.CENTER))
+                setOnClickListener {
+                    performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    onSwitchToMouse.invoke()
+                }
+            }
+            bar.addView(mouseSwitchBtn, LayoutParams(design.dp(48), design.dp(48)))
+        }
 
         val closeBtn = FrameLayout(context).apply {
             minimumWidth = design.dp(48)

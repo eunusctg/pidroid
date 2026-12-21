@@ -8,12 +8,15 @@ import java.io.InputStream
 import java.io.InterruptedIOException
 import java.net.ConnectException
 import java.net.HttpURLConnection
+import java.net.ProtocolException
+import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.UnknownHostException
 import java.security.DigestInputStream
 import java.security.MessageDigest
 import java.util.zip.GZIPInputStream
+import javax.net.ssl.SSLException
 
 /** What an image needs to run: its default command, environment and working directory. */
 class ImageConfig(
@@ -75,14 +78,15 @@ class Oci(
             val digest = layer.getString("digest")
             val type = layer.optString("mediaType")
             if (!supportsLayer(type)) throw IOException("unsupported layer type $type")
-            log("  layer ${i + 1}/${layers.length()}: ${layer.optLong("size") shr 20} MB")
-            open(image, "blobs/$digest", "*/*", log).use { raw ->
+            val expectedSize = layer.optLong("size", 0L).takeIf { it > 0L }
+            log("  layer ${i + 1}/${layers.length()}: ${(expectedSize ?: 0L) shr 20} MB")
+            openResumableStream(image, "blobs/$digest", expectedSize, log).use { raw ->
                 // Counts the compressed bytes read from the registry, which is what the manifest's sizes are.
                 val counted = if (onProgress == null) raw
                 else JobProgressCore.CountingInputStream(raw) { n -> onProgress(doneBefore + n, total) }
                 extractLayer(counted, type, digest, tar::extract, zstd)
             }
-            doneBefore += layer.optLong("size")
+            doneBefore += expectedSize ?: 0L
         }
         File(partial, CONFIG_FILE).writeText(config.getJSONObject("config").toString())
         writeMeta(partial, ref, resolvedDigest ?: configDigest)
@@ -131,8 +135,8 @@ class Oci(
         repeat(20) {
             val c = (url.openConnection() as HttpURLConnection).apply {
                 instanceFollowRedirects = false
-                connectTimeout = 20_000
-                readTimeout = 120_000
+                connectTimeout = 25_000
+                readTimeout = 180_000
                 setRequestProperty("Accept", accept)
                 if (withAuth) image.token?.let { setRequestProperty("Authorization", "Bearer $it") }
             }
@@ -167,6 +171,150 @@ class Oci(
                     Thread.sleep(wait * 1000)
                 }
                 else -> throw IOException("${image.repo} $path: HTTP $code")
+            }
+        }
+        throw IOException("too many redirects or retries for ${image.repo}")
+    }
+
+    /**
+     * Opens a layer blob stream that automatically resumes with HTTP `Range: bytes=<offset>-`
+     * when large layers (such as Discourse's 782 MB layer) drop mid-stream with
+     * `unexpected end of stream`, timeouts, or socket resets. Uses zero extra temp disk space
+     * while still validating the full SHA-256 digest across all bytes.
+     */
+    private fun openResumableStream(
+        image: ImageRef,
+        path: String,
+        expectedSize: Long?,
+        log: ((String) -> Unit)? = null,
+    ): InputStream {
+        var cachedRedirectUrl: URL? = null
+        val opener: (Long) -> Pair<InputStream, Boolean> = { offset ->
+            val (stream, isPartial, finalUrl) = openAtOffset(
+                image = image,
+                path = path,
+                accept = "*/*",
+                offset = offset,
+                directUrl = if (offset > 0L) cachedRedirectUrl else null,
+                log = log,
+            )
+            cachedRedirectUrl = finalUrl
+            stream to isPartial
+        }
+        return ResumableBlobInputStream(
+            expectedSize = expectedSize,
+            maxRetries = MAX_STREAM_RETRIES,
+            openAt = opener,
+            onRetry = { attempt, offset, err ->
+                val doneMb = offset shr 20
+                val totalLabel = expectedSize?.let { " / ${it shr 20} MB" }.orEmpty()
+                log?.invoke("  resuming at $doneMb MB$totalLabel ($attempt/$MAX_STREAM_RETRIES) after ${err.message ?: err.javaClass.simpleName}")
+                Thread.sleep(retryDelayMs(attempt))
+            },
+        )
+    }
+
+    private data class BlobOpenResult(val stream: InputStream, val partial: Boolean, val directUrl: URL?)
+
+    private fun openAtOffset(
+        image: ImageRef,
+        path: String,
+        accept: String,
+        offset: Long,
+        directUrl: URL?,
+        log: ((String) -> Unit)? = null,
+    ): BlobOpenResult {
+        val registryUrl = URL("https://${image.registry}/v2/${image.repo}/$path")
+        var url = directUrl ?: registryUrl
+        var withAuth = directUrl == null
+        var retries = 0
+        var refreshedRedirect = false
+        repeat(24) {
+            val c = (url.openConnection() as HttpURLConnection).apply {
+                instanceFollowRedirects = false
+                connectTimeout = 25_000
+                readTimeout = 180_000
+                setRequestProperty("Accept", accept)
+                setRequestProperty("Accept-Encoding", "identity")
+                if (offset > 0L) setRequestProperty("Range", "bytes=$offset-")
+                if (withAuth) image.token?.let { setRequestProperty("Authorization", "Bearer $it") }
+            }
+            val code = try {
+                c.responseCode
+            } catch (e: IOException) {
+                c.disconnect()
+                // If a cached pre-signed URL broke, fall back to the registry URL once to get a fresh URL.
+                if (directUrl != null && !refreshedRedirect && url == directUrl) {
+                    refreshedRedirect = true
+                    url = registryUrl
+                    withAuth = true
+                    return@repeat
+                }
+                if (!isTransientNetworkError(e) || ++retries > MAX_RETRIES) throw e
+                log?.invoke("  retrying ($retries/$MAX_RETRIES) after ${e.message ?: e.javaClass.simpleName}")
+                Thread.sleep(retryDelayMs(retries))
+                return@repeat
+            }
+            when (code) {
+                200 -> return BlobOpenResult(c.inputStream, partial = false, directUrl = if (withAuth) null else url)
+                206 -> {
+                    val contentRange = c.getHeaderField("Content-Range")
+                    val matchesOffset = contentRange == null || parseContentRangeStart(contentRange) == offset
+                    if (!matchesOffset) {
+                        c.disconnect()
+                        throw IOException("unexpected Content-Range '$contentRange' for offset $offset")
+                    }
+                    return BlobOpenResult(c.inputStream, partial = true, directUrl = if (withAuth) null else url)
+                }
+                301, 302, 303, 307, 308 -> {
+                    url = URL(url, c.getHeaderField("Location"))
+                    withAuth = false
+                    c.disconnect()
+                }
+                401, 403 -> {
+                    c.disconnect()
+                    if (!withAuth && !refreshedRedirect) {
+                        // Pre-signed CDN link expired mid-pull; restart redirect from the registry.
+                        refreshedRedirect = true
+                        url = registryUrl
+                        withAuth = true
+                        image.token = null
+                        return@repeat
+                    }
+                    if (code == 401 && withAuth && !refreshedRedirect) {
+                        refreshedRedirect = true
+                        image.token = null
+                        val retryConn = (registryUrl.openConnection() as HttpURLConnection).apply {
+                            instanceFollowRedirects = false
+                            connectTimeout = 25_000
+                            readTimeout = 60_000
+                            setRequestProperty("Accept", accept)
+                        }
+                        val challenge = try {
+                            retryConn.responseCode
+                            retryConn.getHeaderField("WWW-Authenticate")
+                        } finally {
+                            retryConn.disconnect()
+                        } ?: throw IOException("no auth challenge")
+                        image.token = token(challenge, image, log)
+                        return@repeat
+                    }
+                    throw IOException("${image.repo}: not authorized (HTTP $code)")
+                }
+                416 -> {
+                    c.disconnect()
+                    throw IOException("range not satisfiable at byte $offset for ${image.repo} $path")
+                }
+                429, 500, 502, 503, 504 -> {
+                    if (++retries > MAX_RETRIES) throw IOException("${image.repo} $path: HTTP $code, try again later")
+                    val wait = c.getHeaderField("Retry-After")?.toLongOrNull()?.coerceIn(1, 300) ?: (10L * retries)
+                    c.disconnect()
+                    Thread.sleep(wait * 1000)
+                }
+                else -> {
+                    c.disconnect()
+                    throw IOException("${image.repo} $path: HTTP $code")
+                }
             }
         }
         throw IOException("too many redirects or retries for ${image.repo}")
@@ -210,17 +358,112 @@ class Oci(
         const val CONFIG_FILE = ".homedroid-image.json"
         const val META_FILE = ".homedroid-image-meta.json"
         internal const val MAX_RETRIES = 5
+        internal const val MAX_STREAM_RETRIES = 12
 
-        /** True for temporary DNS, timeout, or connection errors worth retrying during large image pulls. */
-        internal fun isTransientNetworkError(t: Throwable): Boolean =
-            t is UnknownHostException ||
+        /** Parses the start byte of an HTTP `Content-Range: bytes START-END/TOTAL` header. */
+        internal fun parseContentRangeStart(header: String): Long? =
+            Regex("""^\s*bytes\s+(\d+)-""").find(header)?.groupValues?.get(1)?.toLongOrNull()
+
+        /** True for temporary DNS, timeout, TLS/socket reset, or truncated-stream errors worth retrying. */
+        internal fun isTransientNetworkError(t: Throwable): Boolean {
+            if (t is UnknownHostException ||
                 t is SocketTimeoutException ||
                 t is ConnectException ||
                 t is InterruptedIOException ||
-                t is EOFException
+                t is EOFException ||
+                t is ProtocolException ||
+                t is SocketException ||
+                t is SSLException
+            ) return true
+            val msg = t.message?.lowercase().orEmpty()
+            return "unexpected end of stream" in msg ||
+                "connection reset" in msg ||
+                "broken pipe" in msg ||
+                "software caused connection abort" in msg ||
+                "premature eof" in msg
+        }
 
         /** Linear backoff delay in milliseconds between transient pull retries (capped at 10 s). */
         internal fun retryDelayMs(attempt: Int): Long = (attempt.coerceAtLeast(1) * 2_000L).coerceAtMost(10_000L)
+
+        /**
+         * Reads a blob stream and transparently resumes via [openAt]`(bytesRead)` whenever a
+         * transient stream drop or premature EOF occurs before [expectedSize].
+         */
+        internal class ResumableBlobInputStream(
+            private val expectedSize: Long?,
+            private val maxRetries: Int,
+            private val openAt: (offset: Long) -> Pair<InputStream, Boolean>,
+            private val onRetry: (attempt: Int, offset: Long, error: IOException) -> Unit = { _, _, _ -> },
+        ) : InputStream() {
+            private var current: InputStream? = null
+            private var bytesRead = 0L
+            private var retries = 0
+            private var closed = false
+            private val singleByte = ByteArray(1)
+
+            private fun ensureStream(): InputStream {
+                current?.let { return it }
+                val (stream, isPartial) = openAt(bytesRead)
+                if (bytesRead > 0L && !isPartial) {
+                    skipFully(stream, bytesRead)
+                }
+                current = stream
+                return stream
+            }
+
+            private fun skipFully(stream: InputStream, count: Long) {
+                var remaining = count
+                val buf = ByteArray(1 shl 16)
+                while (remaining > 0L) {
+                    val toRead = minOf(remaining, buf.size.toLong()).toInt()
+                    val n = stream.read(buf, 0, toRead)
+                    if (n < 0) throw EOFException("unexpected end of stream while skipping to $count")
+                    remaining -= n
+                }
+            }
+
+            override fun read(): Int {
+                val n = read(singleByte, 0, 1)
+                return if (n < 0) -1 else singleByte[0].toInt() and 0xFF
+            }
+
+            override fun read(b: ByteArray, off: Int, len: Int): Int {
+                if (closed) throw IOException("stream closed")
+                if (len == 0) return 0
+                if (expectedSize != null && bytesRead >= expectedSize) return -1
+                while (true) {
+                    try {
+                        val s = ensureStream()
+                        val n = s.read(b, off, len)
+                        if (n > 0) {
+                            bytesRead += n
+                            return n
+                        }
+                        if (n == 0) continue
+                        // Premature EOF before expectedSize -> retry & resume from exact bytesRead.
+                        if (expectedSize != null && bytesRead < expectedSize) {
+                            throw EOFException("unexpected end of stream at $bytesRead/$expectedSize bytes")
+                        }
+                        return -1
+                    } catch (e: IOException) {
+                        closeCurrent()
+                        if (closed || !isTransientNetworkError(e) || ++retries > maxRetries) throw e
+                        onRetry(retries, bytesRead, e)
+                    }
+                }
+            }
+
+            private fun closeCurrent() {
+                current?.let { runCatching { it.close() } }
+                current = null
+            }
+
+            override fun close() {
+                closed = true
+                closeCurrent()
+            }
+        }
 
         /** Persists pulled image ref and resolved manifest/config digest alongside [CONFIG_FILE]. */
         fun writeMeta(dir: File, ref: String, digest: String) {
@@ -284,7 +527,9 @@ class Oci(
             }
             // Finish reading so the digest covers the whole blob.
             val buf = ByteArray(1 shl 16)
-            while (counted.read(buf) >= 0) Unit
+            while (counted.read(buf) >= 0) {
+                // Drain remaining bytes so SHA-256 covers the entire blob.
+            }
             val actual = "sha256:" + md.digest().joinToString("") { "%02x".format(it) }
             if (actual != expectedDigest) throw IOException("layer $expectedDigest is corrupt")
         }

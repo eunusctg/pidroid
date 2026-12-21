@@ -154,17 +154,74 @@ class OciTest {
         assertTrue("running totals only grow", seen.zipWithNext().all { (a, b) -> b >= a })
     }
 
-    @Test fun transientNetworkErrorAndRetryDelayCoverDnsAndTimeouts() {
+    @Test fun transientNetworkErrorAndRetryDelayCoverDnsTimeoutsAndDrops() {
         assertTrue(Oci.isTransientNetworkError(java.net.UnknownHostException("registry-1.docker.io")))
         assertTrue(Oci.isTransientNetworkError(java.net.SocketTimeoutException("timeout")))
         assertTrue(Oci.isTransientNetworkError(java.net.ConnectException("refused")))
         assertTrue(Oci.isTransientNetworkError(java.io.EOFException("eof")))
+        assertTrue(Oci.isTransientNetworkError(java.net.ProtocolException("unexpected end of stream")))
+        assertTrue(Oci.isTransientNetworkError(java.net.SocketException("Connection reset")))
+        assertTrue(Oci.isTransientNetworkError(javax.net.ssl.SSLException("Read error")))
+        assertTrue(Oci.isTransientNetworkError(IOException("unexpected end of stream")))
         assertFalse(Oci.isTransientNetworkError(IOException("HTTP 404")))
         assertFalse(Oci.isTransientNetworkError(IllegalArgumentException("bad url")))
+
+        assertEquals(0L, Oci.parseContentRangeStart("bytes 0-99/100"))
+        assertEquals(540_000_000L, Oci.parseContentRangeStart("bytes 540000000-820000000/820000001"))
+        assertNull(Oci.parseContentRangeStart("invalid"))
 
         assertEquals(2_000L, Oci.retryDelayMs(0))
         assertEquals(2_000L, Oci.retryDelayMs(1))
         assertEquals(6_000L, Oci.retryDelayMs(3))
         assertEquals(10_000L, Oci.retryDelayMs(8))
+    }
+
+    @Test fun resumableBlobInputStreamRecoversFromMidStreamDropsAndPrematureEof() {
+        val full = ByteArray(1000) { ((it * 31) % 251).toByte() }
+        val offsets = mutableListOf<Long>()
+        var call = 0
+        val stream = Oci.Companion.ResumableBlobInputStream(
+            expectedSize = full.size.toLong(),
+            maxRetries = 4,
+            openAt = { offset ->
+                offsets += offset
+                when (call++) {
+                    // First attempt delivers 300 bytes then throws ProtocolException("unexpected end of stream").
+                    0 -> object : InputStream() {
+                        private var pos = offset.toInt()
+                        override fun read(): Int = if (pos >= 300) throw java.net.ProtocolException("unexpected end of stream") else full[pos++].toInt() and 0xFF
+                        override fun read(b: ByteArray, off: Int, len: Int): Int {
+                            if (pos >= 300) throw java.net.ProtocolException("unexpected end of stream")
+                            val n = minOf(len, 300 - pos)
+                            System.arraycopy(full, pos, b, off, n)
+                            pos += n
+                            return n
+                        }
+                    } to true
+                    // Second attempt simulates server returning 200 OK (non-partial) and truncating at 650 bytes (premature EOF).
+                    1 -> ByteArrayInputStream(full, 0, 650) to false
+                    // Third attempt returns 206 Partial Content for the remainder.
+                    else -> ByteArrayInputStream(full, offset.toInt(), full.size - offset.toInt()) to true
+                }
+            },
+        )
+        val out = stream.use { it.readBytes() }
+        assertArrayEquals(full, out)
+        assertEquals(listOf(0L, 300L, 650L), offsets)
+    }
+
+    @Test fun resumableBlobInputStreamStopsAfterMaxRetries() {
+        val stream = Oci.Companion.ResumableBlobInputStream(
+            expectedSize = 100L,
+            maxRetries = 2,
+            openAt = {
+                object : InputStream() {
+                    override fun read(): Int = throw java.net.ProtocolException("unexpected end of stream")
+                } to true
+            },
+        )
+        assertThrows(java.net.ProtocolException::class.java) {
+            stream.use { it.readBytes() }
+        }
     }
 }

@@ -188,7 +188,7 @@ class SettingsActivity : MobileActivity() {
         access.item(design.listRow(Icon.Trash, getString(R.string.settings_viewer_password_remove), getString(R.string.settings_viewer_password_remove_body)) { removeViewerPassword() }.view)
         access.item(design.listRow(Icon.Shield, getString(R.string.settings_ssh_keys), getString(R.string.settings_ssh_keys_body)) { editKeys() }.view)
         access.item(design.listRow(Icon.Terminal, getString(R.string.settings_terminal), getString(R.string.settings_terminal_body), Trailing.External) {
-            DashboardActivity.open(this, "ssh")
+            DashboardActivity.open(this, "ssh", showKeyboard = true)
         }.view)
 
         // Phone & permissions

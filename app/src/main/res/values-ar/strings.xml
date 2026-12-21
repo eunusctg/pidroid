@@ -756,4 +756,22 @@
     <string name="notif_server_running_body">محمي في الخلفية · اضغط للفتح</string>
     <string name="settings_trim_others">تحرير الذاكرة عند البدء (إبقاء Chrome)</string>
     <string name="settings_trim_others_body">يطلب من Android تحرير التطبيقات الخاملة في الخلفية عند بدء الخادم. يحمي Android التطبيقات النشطة في المقدمة؛ يتم دائماً إبقاء piDroid وChrome.</string>
+    <!-- Built-in Virtual Mouse -->
+    <string name="home_virtual_mouse">ماوس افتراضي</string>
+    <string name="home_virtual_mouse_body">لوحة لمس ومؤشر وعجلة تمرير وأزرار نقر</string>
+    <string name="kb_switch_mouse">التبديل إلى الماوس الافتراضي</string>
+    <string name="mouse_toggle">تبديل الماوس الافتراضي</string>
+    <string name="mouse_close">إخفاء الماوس الافتراضي</string>
+    <string name="mouse_panel_title">الماوس الافتراضي</string>
+    <string name="mouse_drag_active">سحب●</string>
+    <string name="mouse_switch_keyboard">التبديل إلى لوحة مفاتيح الكمبيوتر</string>
+    <string name="mouse_speed_cd">سرعة المؤشر %1$s. اضغط للتغيير.</string>
+    <string name="mouse_btn_left">يسار</string>
+    <string name="mouse_btn_middle">وسط</string>
+    <string name="mouse_btn_right">يمين</string>
+    <string name="mouse_btn_drag">سحب</string>
+    <string name="mouse_btn_double">2×</string>
+    <string name="mouse_trackpad_hint">نقر: يسار · إصبعان: تمرير / نقر يمين</string>
+    <string name="mouse_trackpad_cd">لوحة لمس الماوس الافتراضي</string>
+    <string name="mouse_scroll_strip_cd">شريط التمرير العمودي</string>
 </resources>

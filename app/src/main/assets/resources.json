@@ -329,5 +329,10 @@
     "ram": "70–160 MB",
     "cpu": "low",
     "note": "Static Go server with PostgreSQL 17 sidecar; CPU rises briefly while uploading, streaming, or resizing cached image thumbnails."
+  },
+  "qemu": {
+    "ram": "25 MB idle + guest VM RAM",
+    "cpu": "high",
+    "note": "Uses TCG software emulation without root/KVM. Lightweight Linux ISOs run smoothly at 512 MB; Android-x86 and Windows are slower and use more CPU."
   }
 }

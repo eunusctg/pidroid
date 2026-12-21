@@ -734,4 +734,22 @@
     <string name="notif_server_running_body">Protegido em segundo plano · Toque para abrir</string>
     <string name="settings_trim_others">Liberar memória ao iniciar (manter Chrome)</string>
     <string name="settings_trim_others_body">Pede ao Android para liberar apps inativos em segundo plano ao iniciar o servidor. O Android protege apps em primeiro plano; piDroid e Chrome são sempre mantidos.</string>
+    <!-- Built-in Virtual Mouse -->
+    <string name="home_virtual_mouse">Mouse Virtual</string>
+    <string name="home_virtual_mouse_body">Trackpad, cursor, rolagem e botões de clique</string>
+    <string name="kb_switch_mouse">Alternar para mouse virtual</string>
+    <string name="mouse_toggle">Alternar mouse virtual</string>
+    <string name="mouse_close">Ocultar mouse virtual</string>
+    <string name="mouse_panel_title">Mouse Virtual</string>
+    <string name="mouse_drag_active">ARRAST●</string>
+    <string name="mouse_switch_keyboard">Alternar para teclado de computador</string>
+    <string name="mouse_speed_cd">Velocidade do ponteiro %1$s. Toque para alterar.</string>
+    <string name="mouse_btn_left">Esq</string>
+    <string name="mouse_btn_middle">Meio</string>
+    <string name="mouse_btn_right">Dir</string>
+    <string name="mouse_btn_drag">Arrast</string>
+    <string name="mouse_btn_double">2×</string>
+    <string name="mouse_trackpad_hint">Toque: clique · 2 dedos: rolar / botão direito</string>
+    <string name="mouse_trackpad_cd">Trackpad do mouse virtual</string>
+    <string name="mouse_scroll_strip_cd">Barra de rolagem vertical</string>
 </resources>

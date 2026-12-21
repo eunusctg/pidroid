@@ -740,4 +740,22 @@
     <string name="notif_server_running_body">已在背景保護 · 點擊開啟</string>
     <string name="settings_trim_others">啟動時釋放記憶體（保留 Chrome）</string>
     <string name="settings_trim_others_body">啟動伺服器時要求 Android 釋放閒置的背景應用程式。Android 會保護前景應用程式；piDroid 與 Chrome 會始終保留。</string>
+    <!-- Built-in Virtual Mouse -->
+    <string name="home_virtual_mouse">虛擬滑鼠</string>
+    <string name="home_virtual_mouse_body">觸控板、游標、滾輪與點擊按鍵</string>
+    <string name="kb_switch_mouse">切換至虛擬滑鼠</string>
+    <string name="mouse_toggle">切換虛擬滑鼠</string>
+    <string name="mouse_close">隱藏虛擬滑鼠</string>
+    <string name="mouse_panel_title">虛擬滑鼠</string>
+    <string name="mouse_drag_active">拖曳●</string>
+    <string name="mouse_switch_keyboard">切換至電腦鍵盤</string>
+    <string name="mouse_speed_cd">游標速度 %1$s，點擊切換。</string>
+    <string name="mouse_btn_left">左鍵</string>
+    <string name="mouse_btn_middle">中鍵</string>
+    <string name="mouse_btn_right">右鍵</string>
+    <string name="mouse_btn_drag">拖曳</string>
+    <string name="mouse_btn_double">2×</string>
+    <string name="mouse_trackpad_hint">點按：左鍵 · 雙指：捲動／右鍵</string>
+    <string name="mouse_trackpad_cd">虛擬滑鼠觸控板</string>
+    <string name="mouse_scroll_strip_cd">垂直捲動條</string>
 </resources>

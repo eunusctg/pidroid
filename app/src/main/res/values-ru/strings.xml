@@ -749,4 +749,22 @@
     <string name="notif_server_running_body">Защищён в фоне · Нажмите, чтобы открыть</string>
     <string name="settings_trim_others">Освободить память при запуске (сохранить Chrome)</string>
     <string name="settings_trim_others_body">Просит Android выгрузить неактивные фоновые приложения при запуске сервера. Android защищает активные приложения; piDroid и Chrome всегда сохраняются.</string>
+    <!-- Built-in Virtual Mouse -->
+    <string name="home_virtual_mouse">Вирт. мышь</string>
+    <string name="home_virtual_mouse_body">Тачпад, курсор, прокрутка и кнопки мыши</string>
+    <string name="kb_switch_mouse">Перейти к виртуальной мыши</string>
+    <string name="mouse_toggle">Переключить виртуальную мышь</string>
+    <string name="mouse_close">Скрыть виртуальную мышь</string>
+    <string name="mouse_panel_title">Виртуальная мышь</string>
+    <string name="mouse_drag_active">ПЕРЕТ●</string>
+    <string name="mouse_switch_keyboard">Перейти к клавиатуре ПК</string>
+    <string name="mouse_speed_cd">Скорость курсора %1$s. Нажмите, чтобы изменить.</string>
+    <string name="mouse_btn_left">Лев</string>
+    <string name="mouse_btn_middle">Сред</string>
+    <string name="mouse_btn_right">Прав</string>
+    <string name="mouse_btn_drag">Захв</string>
+    <string name="mouse_btn_double">2×</string>
+    <string name="mouse_trackpad_hint">Тап: клик · 2 пальца: скролл / ПКМ</string>
+    <string name="mouse_trackpad_cd">Сенсорная панель виртуальной мыши</string>
+    <string name="mouse_scroll_strip_cd">Полоса вертикальной прокрутки</string>
 </resources>

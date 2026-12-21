@@ -330,6 +330,7 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         File(meta, "proc/meminfo").writeText(meminfo())
         writeFfmpegShim()
         writeMediaStack()
+        writeQemuManager()
         writeHelpers()
     }
 
@@ -338,6 +339,14 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         val f = File(root, MEDIA_STACK.removePrefix("/"))
         f.parentFile!!.mkdirs()
         ctx.assets.open("media-stack.sh").use { input -> f.outputStream().use { input.copyTo(it) } }
+        f.setExecutable(true, false)
+    }
+
+    /** The web VM manager (noVNC + ISO/disk management) used by the QEMU module. */
+    private fun writeQemuManager() {
+        val f = File(root, QEMU_MANAGER.removePrefix("/"))
+        f.parentFile!!.mkdirs()
+        ctx.assets.open("qemu-manager.py").use { input -> f.outputStream().use { input.copyTo(it) } }
         f.setExecutable(true, false)
     }
 
@@ -504,6 +513,7 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         /** Path of the FFmpeg shim inside Alpine; see [writeFfmpegShim]. */
         const val FFMPEG_SHIM = "/usr/local/lib/homedroid/ffmpeg"
         const val MEDIA_STACK = "/usr/local/lib/homedroid/media-stack"
+        const val QEMU_MANAGER = "/usr/local/lib/homedroid/qemu-manager.py"
         const val AUDIOBOOKSHELF_BOOTSTRAP = "audiobookshelf-bootstrap.cjs"
 
         val BASE_ENV = mapOf(

@@ -23,11 +23,12 @@ class DashboardActivity : MobileActivity() {
     companion object {
         private const val TAG = "DashboardActivity"
         private val pages = setOf("overview", "modules", "web-hosting", "files", "ai", "deploys", "cluster", "camera", "ssh", "settings", "backups", "root", "port-forwarding")
-        fun open(activity: Activity, page: String, showKeyboard: Boolean = false) {
+        fun open(activity: Activity, page: String, showKeyboard: Boolean = false, showMouse: Boolean = false) {
             activity.startActivity(
                 Intent(activity, DashboardActivity::class.java)
                     .putExtra("page", page)
                     .putExtra("keyboard", showKeyboard)
+                    .putExtra("mouse", showMouse)
             )
         }
     }
@@ -43,9 +44,14 @@ class DashboardActivity : MobileActivity() {
     private lateinit var message: android.widget.TextView
     private lateinit var retry: android.widget.Button
     private lateinit var browser: android.widget.Button
+    private lateinit var webFrame: android.widget.FrameLayout
+    private lateinit var cursorOverlay: VirtualCursorOverlay
     private lateinit var pcKeyboard: PcKeyboardView
+    private lateinit var virtualMouse: VirtualMouseView
     private lateinit var keyboardBtn: View
+    private lateinit var mouseBtn: View
     private var autoShowKeyboard = false
+    private var autoShowMouse = false
     private lateinit var base: String
     private var port = 8800
 
@@ -70,11 +76,17 @@ class DashboardActivity : MobileActivity() {
                 .onFailure { design.snackbar("Install a browser to open the dashboard") }
             Unit
         }
-        autoShowKeyboard = intent.getBooleanExtra("keyboard", false)
-        // A slim app bar: back to the native screens, title, built-in PC keyboard toggle, and "open in browser".
+        autoShowKeyboard = savedInstanceState?.getBoolean("kb_open") ?: intent.getBooleanExtra("keyboard", false)
+        autoShowMouse = savedInstanceState?.getBoolean("mouse_open") ?: intent.getBooleanExtra("mouse", false)
+        // A slim app bar: back to the native screens, title, built-in PC keyboard & virtual mouse toggles, and "open in browser".
         val bar = design.row().apply { minimumHeight = design.dp(56); setPadding(design.dp(4), 0, design.dp(4), 0) }
         bar.addView(design.iconButton(Icon.ChevronRight, "Back to piDroid") { finish() }.apply { rotation = design.backRotation })
-        bar.addView(design.text("Control panel", TypeStyle.TitleLarge), design.lp(0, -2, 1f, start = Space.XS))
+        bar.addView(design.text("Control panel", TypeStyle.TitleLarge).apply {
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        }, design.lp(0, -2, 1f, start = Space.XS))
+        mouseBtn = design.iconButton(Icon.Mouse, getString(R.string.mouse_toggle)) { toggleVirtualMouse() }
+        bar.addView(mouseBtn)
         keyboardBtn = design.iconButton(Icon.Keyboard, getString(R.string.kb_toggle)) { togglePcKeyboard() }
         bar.addView(keyboardBtn)
         bar.addView(design.iconButton(Icon.OpenExternal, "Open in browser") { openInBrowser() })
@@ -93,8 +105,12 @@ class DashboardActivity : MobileActivity() {
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { setMargins(design.dp(24), 0, design.dp(24), design.dp(12)) }
         }
         root.addView(browser)
+        webFrame = android.widget.FrameLayout(this)
         web = createWebView()
-        root.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
+        cursorOverlay = VirtualCursorOverlay(this, design)
+        webFrame.addView(web, android.widget.FrameLayout.LayoutParams(-1, -1))
+        webFrame.addView(cursorOverlay, android.widget.FrameLayout.LayoutParams(-1, -1))
+        root.addView(webFrame, LinearLayout.LayoutParams(-1, 0, 1f))
         pcKeyboard = PcKeyboardView(
             ctx = this,
             design = design,
@@ -109,9 +125,38 @@ class DashboardActivity : MobileActivity() {
                 if (clip != null && clip.itemCount > 0) clip.getItemAt(0).coerceToText(this)?.toString() else null
             },
             onClose = { setPcKeyboardVisible(false) },
+            onSwitchToMouse = { setVirtualMouseVisible(true) },
         ).apply { visibility = View.GONE }
         root.addView(pcKeyboard, LinearLayout.LayoutParams(-1, -2))
+        virtualMouse = VirtualMouseView(
+            ctx = this,
+            design = design,
+            viewportSize = { web.width to web.height },
+            onCursorChanged = { x, y, dragging -> cursorOverlay.updateCursor(x, y, dragging) },
+            onClickFlash = { cursorOverlay.flashClick() },
+            onDispatchMotion = { ev ->
+                if (::web.isInitialized && !rendererDead && web.visibility == View.VISIBLE) {
+                    when (ev.actionMasked) {
+                        android.view.MotionEvent.ACTION_HOVER_MOVE,
+                        android.view.MotionEvent.ACTION_SCROLL,
+                        android.view.MotionEvent.ACTION_BUTTON_PRESS,
+                        android.view.MotionEvent.ACTION_BUTTON_RELEASE -> web.dispatchGenericMotionEvent(ev)
+                        else -> web.dispatchTouchEvent(ev)
+                    }
+                }
+            },
+            onSwitchToKeyboard = { setPcKeyboardVisible(true) },
+            onClose = { setVirtualMouseVisible(false) },
+        ).apply { visibility = View.GONE }
+        root.addView(virtualMouse, LinearLayout.LayoutParams(-1, -2))
         setContentView(root); root.requestApplyInsets()
+        if (autoShowMouse) {
+            autoShowMouse = false
+            root.post { setVirtualMouseVisible(true) }
+        } else if (autoShowKeyboard) {
+            autoShowKeyboard = false
+            setPcKeyboardVisible(true)
+        }
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { goBack() }
         }
@@ -208,11 +253,9 @@ class DashboardActivity : MobileActivity() {
 
     private fun replaceWebView() {
         val old = web
-        val index = root.indexOfChild(old)
         disposeWebView(old)
         web = createWebView().apply { visibility = View.GONE }
-        if (index >= 0) root.addView(web, index, LinearLayout.LayoutParams(-1, 0, 1f))
-        else root.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
+        webFrame.addView(web, 0, android.widget.FrameLayout.LayoutParams(-1, -1))
         rendererDead = false
     }
 
@@ -252,9 +295,10 @@ class DashboardActivity : MobileActivity() {
                                 web.visibility = View.VISIBLE
                                 val page = intent.getStringExtra("page").takeIf { it in pages } ?: "overview"
                                 web.loadUrl("$base/#$page")
-                                if (autoShowKeyboard) {
-                                    autoShowKeyboard = false
-                                    setPcKeyboardVisible(true)
+                                if (::virtualMouse.isInitialized && virtualMouse.visibility == View.VISIBLE) {
+                                    web.post { virtualMouse.ensureCursorReady() }
+                                } else if (::pcKeyboard.isInitialized && pcKeyboard.visibility == View.VISIBLE) {
+                                    web.requestFocus()
                                 }
                             }
                         }
@@ -280,16 +324,20 @@ class DashboardActivity : MobileActivity() {
         setPcKeyboardVisible(pcKeyboard.visibility != View.VISIBLE)
     }
 
+    private fun toggleVirtualMouse() {
+        setVirtualMouseVisible(virtualMouse.visibility != View.VISIBLE)
+    }
+
     private fun setPcKeyboardVisible(show: Boolean) {
         if (!::pcKeyboard.isInitialized) return
-        pcKeyboard.visibility = if (show) View.VISIBLE else View.GONE
-        if (::keyboardBtn.isInitialized) {
-            keyboardBtn.background = if (show) {
-                design.ripple(design.shape(design.p.primaryContainer, Shape.FULL), design.oval(android.graphics.Color.WHITE))
-            } else {
-                design.ripple(null, design.oval(android.graphics.Color.WHITE))
-            }
+        if (show && ::virtualMouse.isInitialized && virtualMouse.visibility == View.VISIBLE) {
+            virtualMouse.releaseActiveDrag()
+            virtualMouse.visibility = View.GONE
+            if (::cursorOverlay.isInitialized) cursorOverlay.visibility = View.GONE
+            updateToolbarToggle(mouseBtn, false)
         }
+        pcKeyboard.visibility = if (show) View.VISIBLE else View.GONE
+        if (::keyboardBtn.isInitialized) updateToolbarToggle(keyboardBtn, show)
         if (show) {
             getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(web.windowToken, 0)
             if (::web.isInitialized && !rendererDead && web.visibility == View.VISIBLE) {
@@ -298,7 +346,46 @@ class DashboardActivity : MobileActivity() {
         }
     }
 
+    private fun setVirtualMouseVisible(show: Boolean) {
+        if (!::virtualMouse.isInitialized) return
+        if (show && ::pcKeyboard.isInitialized && pcKeyboard.visibility == View.VISIBLE) {
+            pcKeyboard.visibility = View.GONE
+            if (::keyboardBtn.isInitialized) updateToolbarToggle(keyboardBtn, false)
+        }
+        if (!show) virtualMouse.releaseActiveDrag()
+        virtualMouse.visibility = if (show) View.VISIBLE else View.GONE
+        if (::cursorOverlay.isInitialized) cursorOverlay.visibility = if (show) View.VISIBLE else View.GONE
+        if (::mouseBtn.isInitialized) updateToolbarToggle(mouseBtn, show)
+        if (show) {
+            getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(web.windowToken, 0)
+            if (::web.isInitialized && !rendererDead && web.visibility == View.VISIBLE) {
+                web.requestFocus()
+                web.post { virtualMouse.ensureCursorReady() }
+            }
+        }
+    }
+
+    private fun updateToolbarToggle(btn: View, active: Boolean) {
+        val inset = design.dp(4)
+        val circle = android.graphics.drawable.InsetDrawable(
+            design.shape(if (active) design.p.primaryContainer else android.graphics.Color.TRANSPARENT, Shape.FULL),
+            inset,
+        )
+        val mask = android.graphics.drawable.InsetDrawable(design.oval(android.graphics.Color.WHITE), inset)
+        btn.background = design.ripple(circle, mask)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (::pcKeyboard.isInitialized) outState.putBoolean("kb_open", pcKeyboard.visibility == View.VISIBLE)
+        if (::virtualMouse.isInitialized) outState.putBoolean("mouse_open", virtualMouse.visibility == View.VISIBLE)
+    }
+
     private fun goBack() {
+        if (::virtualMouse.isInitialized && virtualMouse.visibility == View.VISIBLE) {
+            setVirtualMouseVisible(false)
+            return
+        }
         if (::pcKeyboard.isInitialized && pcKeyboard.visibility == View.VISIBLE) {
             setPcKeyboardVisible(false)
             return

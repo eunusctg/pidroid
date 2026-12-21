@@ -197,8 +197,8 @@ jobs:
             Signed release build of **piDroid** (`dev.pidroid`, packaged as `pidroid-release.apk`).
 
             ### Highlights
-            - **54+ self-hosted apps & CMS** including Teldrive (Telegram cloud storage), WooCommerce, OpenCart, Flarum, Simple Machines Forum (SMF), MyBB, Drupal, Discourse, Grav, MediaWiki, Roundcube, Kanboard, Ghost, Directus, DokuWiki, PocketBase, FreshRSS, Linkding, ntfy, Gotify, Jellyfin, and Home Assistant
-            - **Discourse SMTP Confirmation Fix** with bundled Sidekiq background mailer worker and automatic config sync
+            - **55+ self-hosted apps & CMS** including QEMU Virtual Machines (noVNC), Teldrive (Telegram cloud storage), WooCommerce, OpenCart, Flarum, Simple Machines Forum (SMF), MyBB, Drupal, Discourse, Grav, MediaWiki, Roundcube, Kanboard, Ghost, Directus, DokuWiki, PocketBase, FreshRSS, Linkding, ntfy, Gotify, Jellyfin, and Home Assistant
+            - **Resumable OCI Layer Downloads** (HTTP Range resume fixes large image drops like Discourse 782 MB `unexpected end of stream`) and **Discourse SMTP Confirmation Fix** with bundled Sidekiq mailer worker
             - **Smooth Start/Stop Animations & Background Protection** (ripple glow, breathing status beacon, task-removal restart alarm, and Chrome-preserving idle memory trim)
             - **Built-in 104-Key PC Keyboard**, Gemini AI & Cloud Sync, and automatic update notifications for both debug and stable builds
 

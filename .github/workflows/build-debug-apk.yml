@@ -171,8 +171,8 @@ jobs:
             Automated debug APK built from `${{ github.ref_name }}` (`${{ github.sha }}`).
 
             ### Highlights
-            - **54+ self-hosted apps & CMS** (Teldrive Telegram cloud storage, WordPress, WooCommerce, OpenCart, Drupal, MyBB, Simple Machines Forum, Flarum, Discourse, MediaWiki, Grav, Ghost, Directus, Roundcube, Kanboard, Jellyfin, Home Assistant, and more)
-            - **Discourse SMTP Confirmation Fix** with bundled Sidekiq background mailer worker and config sync
+            - **55+ self-hosted apps & CMS** (QEMU Virtual Machines with noVNC, Teldrive Telegram cloud storage, WordPress, WooCommerce, OpenCart, Drupal, MyBB, Simple Machines Forum, Flarum, Discourse, MediaWiki, Grav, Ghost, Directus, Roundcube, Kanboard, Jellyfin, Home Assistant, and more)
+            - **Resumable OCI Layer Downloads** (HTTP Range resume fixes large image drops like Discourse 782 MB `unexpected end of stream`) and **Discourse SMTP Confirmation Fix** with bundled Sidekiq mailer worker
             - **Smooth Start/Stop Animations & Background Protection** (ripple glow, breathing status beacon, restart-on-task-remove, Chrome-preserving idle memory trim)
             - **Built-in 104-Key PC Keyboard**, Gemini AI & Cloud Sync, and automatic debug/stable update notifications
 

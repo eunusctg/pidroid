@@ -743,4 +743,22 @@
     <string name="notif_server_running_body">Protected in background · Tap to open</string>
     <string name="settings_trim_others">Free memory on start (keep Chrome)</string>
     <string name="settings_trim_others_body">Asks Android to release idle background apps when starting the server. Android protects foreground apps; piDroid and Chrome are always kept.</string>
+    <!-- Built-in Virtual Mouse -->
+    <string name="home_virtual_mouse">Virtual Mouse</string>
+    <string name="home_virtual_mouse_body">Trackpad, cursor, scroll wheel and click buttons</string>
+    <string name="kb_switch_mouse">Switch to virtual mouse</string>
+    <string name="mouse_toggle">Toggle virtual mouse</string>
+    <string name="mouse_close">Hide virtual mouse</string>
+    <string name="mouse_panel_title">Virtual Mouse</string>
+    <string name="mouse_drag_active">DRAG●</string>
+    <string name="mouse_switch_keyboard">Switch to computer keyboard</string>
+    <string name="mouse_speed_cd">Pointer speed %1$s. Tap to change.</string>
+    <string name="mouse_btn_left">Left</string>
+    <string name="mouse_btn_middle">Mid</string>
+    <string name="mouse_btn_right">Right</string>
+    <string name="mouse_btn_drag">Drag</string>
+    <string name="mouse_btn_double">2×</string>
+    <string name="mouse_trackpad_hint">Tap: click · 2-finger: scroll / right-click</string>
+    <string name="mouse_trackpad_cd">Virtual mouse trackpad</string>
+    <string name="mouse_scroll_strip_cd">Vertical scroll strip</string>
 </resources>
