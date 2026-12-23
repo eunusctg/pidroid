@@ -1,18 +1,18 @@
-# Homedroid：讓舊 Android 手機變成家用伺服器
+# PiDroid：讓舊 Android 手機變成家用伺服器
 
 **[English](README.md) | [العربية](README.ar.md) | 繁體中文（台灣）**
 
-[![版本](https://img.shields.io/github/v/release/sudiptacmd/homedroid?include_prereleases&label=release&color=2ea043)](https://github.com/sudiptacmd/homedroid/releases)
-[![建置](https://img.shields.io/github/actions/workflow/status/sudiptacmd/homedroid/build.yml?branch=main)](https://github.com/sudiptacmd/homedroid/actions/workflows/build.yml)
+[![版本](https://img.shields.io/github/v/release/sudiptacmd/homedroid?include_prereleases&label=release&color=2ea043)](https://github.com/eunusctg/pidroid/releases)
+[![建置](https://img.shields.io/github/actions/workflow/status/sudiptacmd/homedroid/build.yml?branch=main)](https://github.com/eunusctg/pidroid/actions/workflows/build.yml)
 [![GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-3ddc84)](LICENSE)
 ![Android 8+](https://img.shields.io/badge/Android-8%2B-3ddc84)
 ![免 root](https://img.shields.io/badge/root-not%20needed-00e5ff)
 
-**[官方網站](https://homedroid.seltiv.com/) · [影片指南](https://homedroid.seltiv.com/guides/) · [下載 1.0.0](https://github.com/sudiptacmd/homedroid/releases/tag/v1.0.0) · [桌面伴侶程式](#homedroid-desktop) · [回報問題](https://github.com/sudiptacmd/homedroid/issues/new/choose)**
+**[官方網站](https://homedroid.seltiv.com/) · [影片指南](https://homedroid.seltiv.com/guides/) · [下載 1.0.0](https://github.com/eunusctg/pidroid/releases/tag/v1.0.0) · [桌面伴侶程式](#homedroid-desktop) · [回報問題](https://github.com/eunusctg/pidroid/issues/new/choose)**
 
-抽屜裡那支舊手機仍有處理器、相機、Wi-Fi 和儲存空間，不必只用來充電。**Homedroid 能把舊 Android 手機變成自架家用伺服器**：可執行 Jellyfin、USB 隨身碟與 microSD 卡的 NAS、相片備份、網站、區域 AI 和智慧家庭服務。安裝一個 APK、啟動伺服器，再從瀏覽器開啟控制台。**不需要 root 或 Termux。**
+抽屜裡那支舊手機仍有處理器、相機、Wi-Fi 和儲存空間，不必只用來充電。**PiDroid 能把舊 Android 手機變成自架家用伺服器**：可執行 Jellyfin、USB 隨身碟與 microSD 卡的 NAS、相片備份、網站、區域 AI 和智慧家庭服務。安裝一個 APK、啟動伺服器，再從瀏覽器開啟控制台。**不需要 root 或 Termux。**
 
-從 **0.9.6** 起，手機也能當作桌面伴侶：待機時鐘、MacroPads 按鈕面板，以及無線網路攝影機。Homedroid Desktop 可搭配使用。Homedroid 是由 Sudipta Goswami 製作的自由軟體。
+從 **0.9.6** 起，手機也能當作桌面伴侶：待機時鐘、MacroPads 按鈕面板，以及無線網路攝影機。PiDroid Desktop 可搭配使用。PiDroid 是由 Sudipta Goswami 製作的自由軟體。
 
 ## 適合哪些用途
 
@@ -34,10 +34,10 @@
 
 | 手機 | APK |
 |---|---|
-| 大多數 64 位元 ARM 手機 | [homedroid-1.0.0-arm64-v8a.apk](https://github.com/sudiptacmd/homedroid/releases/download/v1.0.0/homedroid-1.0.0-arm64-v8a.apk) |
-| 舊款 32 位元 ARM 手機 | [homedroid-1.0.0-armeabi-v7a.apk](https://github.com/sudiptacmd/homedroid/releases/download/v1.0.0/homedroid-1.0.0-armeabi-v7a.apk) |
-| x86_64 模擬器／相容 Chromebook | [homedroid-1.0.0-x86_64.apk](https://github.com/sudiptacmd/homedroid/releases/download/v1.0.0/homedroid-1.0.0-x86_64.apk) |
-| 不確定要選哪個；檔案較大 | [homedroid-1.0.0-universal.apk](https://github.com/sudiptacmd/homedroid/releases/download/v1.0.0/homedroid-1.0.0-universal.apk) |
+| 大多數 64 位元 ARM 手機 | [homedroid-1.0.0-arm64-v8a.apk](https://github.com/eunusctg/pidroid/releases/download/v1.0.0/homedroid-1.0.0-arm64-v8a.apk) |
+| 舊款 32 位元 ARM 手機 | [homedroid-1.0.0-armeabi-v7a.apk](https://github.com/eunusctg/pidroid/releases/download/v1.0.0/homedroid-1.0.0-armeabi-v7a.apk) |
+| x86_64 模擬器／相容 Chromebook | [homedroid-1.0.0-x86_64.apk](https://github.com/eunusctg/pidroid/releases/download/v1.0.0/homedroid-1.0.0-x86_64.apk) |
+| 不確定要選哪個；檔案較大 | [homedroid-1.0.0-universal.apk](https://github.com/eunusctg/pidroid/releases/download/v1.0.0/homedroid-1.0.0-universal.apk) |
 
 在手機上開啟 APK，允許瀏覽器或檔案管理員安裝應用程式；也可使用：
 
@@ -45,28 +45,28 @@
 adb install homedroid-1.0.0-arm64-v8a.apk
 ```
 
-請依 [SHA256SUMS](https://github.com/sudiptacmd/homedroid/releases/download/v1.0.0/SHA256SUMS) 驗證下載檔案。相同簽章的正式版本可直接覆蓋舊版，並保留已安裝的應用程式與資料。
+請依 [SHA256SUMS](https://github.com/eunusctg/pidroid/releases/download/v1.0.0/SHA256SUMS) 驗證下載檔案。相同簽章的正式版本可直接覆蓋舊版，並保留已安裝的應用程式與資料。
 
-**更新 Homedroid：** 控制台 → 設定 → 應用程式更新。Android 可能會要求你在手機上確認。**更新已安裝的伺服器應用程式：** 在「應用程式」或「模組」中使用該應用程式的「更新」按鈕。
+**更新 PiDroid：** 控制台 → 設定 → 應用程式更新。Android 可能會要求你在手機上確認。**更新已安裝的伺服器應用程式：** 在「應用程式」或「模組」中使用該應用程式的「更新」按鈕。
 
-### Homedroid Desktop 下載
+### PiDroid Desktop 下載
 
 桌面伴侶程式是約 1 MB 的 Rust 執行檔（Linux），不需要額外語言執行環境。解壓縮後執行 `homedroid-desktop`（Windows 使用 `homedroid-desktop.exe`）。不帶參數執行時，會在 `http://127.0.0.1:8891` 開啟本機控制頁面。
 
 | 電腦 | 1.0.0 下載 |
 |---|---|
-| Linux x86_64 | [homedroid-desktop-v1.0.0-linux-x86_64.tar.gz](https://github.com/sudiptacmd/homedroid/releases/download/v1.0.0/homedroid-desktop-v1.0.0-linux-x86_64.tar.gz) |
-| Linux ARM64 | [homedroid-desktop-v1.0.0-linux-aarch64.tar.gz](https://github.com/sudiptacmd/homedroid/releases/download/v1.0.0/homedroid-desktop-v1.0.0-linux-aarch64.tar.gz) |
-| Windows x86_64 | [homedroid-desktop-v1.0.0-windows-x86_64.zip](https://github.com/sudiptacmd/homedroid/releases/download/v1.0.0/homedroid-desktop-v1.0.0-windows-x86_64.zip) |
-| macOS Intel 與 Apple Silicon | [homedroid-desktop-v1.0.0-macos-universal.tar.gz](https://github.com/sudiptacmd/homedroid/releases/download/v1.0.0/homedroid-desktop-v1.0.0-macos-universal.tar.gz) |
+| Linux x86_64 | [homedroid-desktop-v1.0.0-linux-x86_64.tar.gz](https://github.com/eunusctg/pidroid/releases/download/v1.0.0/homedroid-desktop-v1.0.0-linux-x86_64.tar.gz) |
+| Linux ARM64 | [homedroid-desktop-v1.0.0-linux-aarch64.tar.gz](https://github.com/eunusctg/pidroid/releases/download/v1.0.0/homedroid-desktop-v1.0.0-linux-aarch64.tar.gz) |
+| Windows x86_64 | [homedroid-desktop-v1.0.0-windows-x86_64.zip](https://github.com/eunusctg/pidroid/releases/download/v1.0.0/homedroid-desktop-v1.0.0-windows-x86_64.zip) |
+| macOS Intel 與 Apple Silicon | [homedroid-desktop-v1.0.0-macos-universal.tar.gz](https://github.com/eunusctg/pidroid/releases/download/v1.0.0/homedroid-desktop-v1.0.0-macos-universal.tar.gz) |
 
-[所有版本](https://github.com/sudiptacmd/homedroid/releases) · [桌面版設定與權限](desktop/README.md) · [桌面版通訊協定](docs/desktop-protocol.md)
+[所有版本](https://github.com/eunusctg/pidroid/releases) · [桌面版設定與權限](desktop/README.md) · [桌面版通訊協定](docs/desktop-protocol.md)
 
 ## 開始使用
 
-1. 安裝 APK 並開啟 Homedroid。
+1. 安裝 APK 並開啟 PiDroid。
 2. 點選 **啟動伺服器**。複製控制台網址，例如 `http://192.168.1.20:8800`。控制台登入密碼可在「控制台登入」中查看。
-3. 允許 Homedroid 在背景執行：**設定 → 電池設定 → 允許**。Samsung 手機可將 Homedroid 加入「永不休眠的應用程式」。請依應用程式中的 Android 12 以上程序數量限制指引操作。
+3. 允許 PiDroid 在背景執行：**設定 → 電池設定 → 允許**。Samsung 手機可將 PiDroid 加入「永不休眠的應用程式」。請依應用程式中的 Android 12 以上程序數量限制指引操作。
 4. 在同一個可信任網路的瀏覽器開啟該網址，或在手機上點選 **開啟控制台**，再安裝需要的模組。
 5. 若要使用 SSH，請在 **設定 → SSH 公開金鑰** 加入公開金鑰（例如 `~/.ssh/id_ed25519.pub`）。
 6. 保持手機通風。若製造商提供充電上限設定，建議啟用。請勿讓損壞或膨脹的電池繼續供電。
@@ -134,14 +134,14 @@ ssh -p 8022 <phone-ip> torrent list        # 查看進度
 | Home Assistant | 300–500 MB | 依整合項目而異 |
 | Minecraft（Paper） | 最多 1 GB Java Heap，另加 Java 用量 | 產生世界時 CPU 用量較高 |
 
-Homedroid 本身約使用 75 MB。一般來說，3 GB RAM 的手機可舒適執行檔案伺服器、Jellyfin、qBittorrent 和幾項小型服務；整套媒體自動化建議 4 GB；Immich 或本機 AI 建議 6 GB 以上。Android 記憶體不足時會關閉背景應用程式，請預留空間。
+PiDroid 本身約使用 75 MB。一般來說，3 GB RAM 的手機可舒適執行檔案伺服器、Jellyfin、qBittorrent 和幾項小型服務；整套媒體自動化建議 4 GB；Immich 或本機 AI 建議 6 GB 以上。Android 記憶體不足時會關閉背景應用程式，請預留空間。
 
 ## 手機應用程式與網頁控制台
 
 <p>
-  <img src="docs/screenshots/phone-main.png" width="210" alt="Homedroid 手機總覽畫面，顯示伺服器狀態">
-  <img src="docs/screenshots/phone-apps.png" width="210" alt="Homedroid 應用程式庫及安裝、更新控制項">
-  <img src="docs/screenshots/phone-settings.png" width="210" alt="OLED 黑色主題下的 Homedroid 設定畫面">
+  <img src="docs/screenshots/phone-main.png" width="210" alt="PiDroid 手機總覽畫面，顯示伺服器狀態">
+  <img src="docs/screenshots/phone-apps.png" width="210" alt="PiDroid 應用程式庫及安裝、更新控制項">
+  <img src="docs/screenshots/phone-settings.png" width="210" alt="OLED 黑色主題下的 PiDroid 設定畫面">
 </p>
 
 Android 12 以上版本可讓手機應用程式配合桌布色彩，也可使用淺色、深色和 OLED 黑色主題。閒置的總覽畫面可切換為緩慢移動的暗色時鐘。應用程式鎖定支援 PIN 碼或生物辨識。
@@ -158,7 +158,7 @@ Android 12 以上版本可讓手機應用程式配合桌布色彩，也可使用
 
 ### Dock 模式
 
-<img src="docs/screenshots/phone-dock.png" width="900" alt="Homedroid Dock 模式：Android 待機時鐘與伺服器、電池、CPU、記憶體資訊">
+<img src="docs/screenshots/phone-dock.png" width="900" alt="PiDroid Dock 模式：Android 待機時鐘與伺服器、電池、CPU、記憶體資訊">
 
 充電中的伺服器手機可當作時鐘。五種時鐘樣式可搭配伺服器狀態、電池、CPU、記憶體、儲存空間、網路、運作時間、Tailscale 或下一個鬧鐘 Widget。可使用床邊紅色夜間模式、設定充電時自動開啟，或設為 Android 螢幕保護程式。
 
@@ -166,17 +166,17 @@ OLED 保護功能包括像素位移、時鐘／Widget 輪替、調暗和螢幕�
 
 ### MacroPads：自訂電腦快捷按鈕
 
-<img src="docs/screenshots/phone-macropads.png" width="240" alt="Homedroid MacroPads，以自訂媒體鍵與捷徑控制電腦">
+<img src="docs/screenshots/phone-macropads.png" width="240" alt="PiDroid MacroPads，以自訂媒體鍵與捷徑控制電腦">
 
 開啟 **工具 → MacroPads**。長按按鈕可設定快速鍵、媒體鍵、文字、應用程式、網址、滑鼠動作或指令。可建立設定檔與頁面、變更圖示與色彩，或將多個桌面操作串成序列。版面格數從 2×2 到 6×8。匯入／匯出 JSON 可備份按鈕配置。還可自訂背景色、漸層或相片、字型、按鈕圓角和發光效果；圖示可選 88 種內建圖示或自備圖片。
 
-點選電腦圖示，以六位數代碼將 Homedroid Desktop 配對。代碼有效五分鐘，最多可配對八台電腦。伴侶程式會保持連線並確認每個操作。**必須先在電腦啟用「允許指令」，程式才會執行指令。** 手機端 HTTP 按鈕可呼叫 Home Assistant Webhook；範例設定預設關閉，需自行設定後才能使用。
+點選電腦圖示，以六位數代碼將 PiDroid Desktop 配對。代碼有效五分鐘，最多可配對八台電腦。伴侶程式會保持連線並確認每個操作。**必須先在電腦啟用「允許指令」，程式才會執行指令。** 手機端 HTTP 按鈕可呼叫 Home Assistant Webhook；範例設定預設關閉，需自行設定後才能使用。
 
 切換按鈕的顏色只代表本機操作回饋，不是電腦實際的靜音或播放狀態。起始捷徑可能需要依作業系統和應用程式調整。詳見 [MacroPads 編輯、配對與操作指南](docs/guides/macropads.md)。
 
-## Homedroid Desktop
+## PiDroid Desktop
 
-Homedroid Desktop 可將舊 Android 手機當作無線網路攝影機，也能從電腦執行 MacroPads 操作。電腦會連線至手機的 8800 連接埠。請在可信任的區域網路或 Tailscale 上配對；純 HTTP 不會加密權杖或影片。
+PiDroid Desktop 可將舊 Android 手機當作無線網路攝影機，也能從電腦執行 MacroPads 操作。電腦會連線至手機的 8800 連接埠。請在可信任的區域網路或 Tailscale 上配對；純 HTTP 不會加密權杖或影片。
 
 ```sh
 homedroid-desktop pair 192.168.1.20 123456
@@ -186,7 +186,7 @@ homedroid-desktop status
 ```
 
 - **Linux：** v4l2loopback 會將網路攝影機提供給桌面應用程式。未安裝此模組時，預覽畫面和網路串流仍可使用。MacroPads 在 X11 使用 XTEST，在 Wayland 使用 uinput；uinput 需要裝置權限。
-- **Windows 11：** 虛擬相機仍為 beta。請將 DLL 放在執行檔旁，並以系統管理員身分執行一次 `homedroid-desktop.exe install-camera`。之後 Windows 應用程式會看到「Homedroid Camera」，支援 1280×720、30 fps 的 NV12、YUY2 和 RGB32。已透過 WinRT、Media Foundation 和 DirectShow 在 Windows 11 測試，尚未直接於 Teams 或 Zoom 測試。
+- **Windows 11：** 虛擬相機仍為 beta。請將 DLL 放在執行檔旁，並以系統管理員身分執行一次 `homedroid-desktop.exe install-camera`。之後 Windows 應用程式會看到「PiDroid Camera」，支援 1280×720、30 fps 的 NV12、YUY2 和 RGB32。已透過 WinRT、Media Foundation 和 DirectShow 在 Windows 11 測試，尚未直接於 Teams 或 Zoom 測試。
 - **macOS 與 Windows 10：** 將 `http://127.0.0.1:8891/stream` 加入 OBS，再啟動 OBS Virtual Camera。macOS 版沒有附上已簽署的相機擴充功能。macOS 輸入需要「輔助使用」權限，目前仍屬實驗性功能，且尚未在實體裝置測試。
 
 請先在手機啟用 Desktop 網路攝影機存取權。每支手機一次只能提供一個影像串流；IPCam 會獨占相機，啟動網路攝影機前請先停止 IPCam。相機會選擇接近且受支援的解析度和影格率。「相機」面板可設定縮放、手電筒、對焦（點選預覽畫面）、曝光、白平衡、旋轉和鏡像，也會只顯示手機支援的選項並儲存預設值。
@@ -197,7 +197,7 @@ homedroid-desktop status
 
 連接 USB OTG 隨身碟或插入 microSD 卡。「檔案」頁面會在手機儲存空間旁顯示外接裝置，可上傳資料夾、串流媒體、預覽圖片／PDF，並將資料夾下載為 ZIP。SFTP 會在 `/storage/<volume-id>` 提供可存取的磁碟區，適用於 sshfs、rclone、WinSCP 或 Cyberduck。
 
-每個應用程式可分別選擇儲存位置。媒體檔案可放在卸除式儲存裝置；設定和資料庫仍留在內部儲存空間，因為外接磁碟常使用 FAT32 或 exFAT。Android 11 以上版本授予「所有檔案存取權」後，可看到 `Homedroid/<name>` 資料夾。Android 10 上，解除安裝 Homedroid 時，卸除式儲存空間中的應用程式專屬資料夾也會被刪除；檔案選擇器會說明此限制。FAT32 不支援超過 4 GB 的檔案。磁碟中斷時，應用程式會等待磁碟重新連線，不會擅自改寫至其他位置。
+每個應用程式可分別選擇儲存位置。媒體檔案可放在卸除式儲存裝置；設定和資料庫仍留在內部儲存空間，因為外接磁碟常使用 FAT32 或 exFAT。Android 11 以上版本授予「所有檔案存取權」後，可看到 `PiDroid/<name>` 資料夾。Android 10 上，解除安裝 PiDroid 時，卸除式儲存空間中的應用程式專屬資料夾也會被刪除；檔案選擇器會說明此限制。FAT32 不支援超過 4 GB 的檔案。磁碟中斷時，應用程式會等待磁碟重新連線，不會擅自改寫至其他位置。
 
 可從「模組」安裝 **Syncthing**，透過加密點對點連線直接與電腦或其他手機同步資料夾，不需雲端帳戶。使用 Syncthing 卡片顯示的登入資料開啟 8384 連接埠網頁介面，並透過 **Actions → Show ID** 配對裝置。新資料夾預設位於 **Synced folders**；可移至 SD 卡或 USB 隨身碟（FAT32／exFAT 會忽略權限）。同步使用 22000 連接埠，本機探索使用 UDP 21027。
 
@@ -205,11 +205,11 @@ homedroid-desktop status
 
 ## Minecraft Java Edition
 
-在 64 位元手機安裝 **Minecraft（Paper）**，即可架設 Java Edition 伺服器。可選擇 Paper 版本（1.17.1 或更新版本；Homedroid 會自動安裝 Java 17、21 或 25），在模組卡片接受 [Minecraft EULA](https://aka.ms/MinecraftEULA)（或在「檔案」中的 **Minecraft** 資料夾將 `eula=true`），再以相符的 Java Edition 用戶端連線至手機位址的 TCP 25565 連接埠。切換版本時會保留世界和 `server.properties`。模組卡片可設定記憶體、玩家人數上限、線上驗證和伺服器名稱；Java Heap 預設為 1 GB。
+在 64 位元手機安裝 **Minecraft（Paper）**，即可架設 Java Edition 伺服器。可選擇 Paper 版本（1.17.1 或更新版本；PiDroid 會自動安裝 Java 17、21 或 25），在模組卡片接受 [Minecraft EULA](https://aka.ms/MinecraftEULA)（或在「檔案」中的 **Minecraft** 資料夾將 `eula=true`），再以相符的 Java Edition 用戶端連線至手機位址的 TCP 25565 連接埠。切換版本時會保留世界和 `server.properties`。模組卡片可設定記憶體、玩家人數上限、線上驗證和伺服器名稱；Java Heap 預設為 1 GB。
 
 ## Jellyfin、Immich 與智慧家庭
 
-Jellyfin 與 qBittorrent 共用 Media 資料夾；完成的下載會顯示於 Jellyfin 的 Downloads 媒體庫。安裝 **Prowlarr、Radarr、Sonarr 和 Jellyseerr** 後，即可使用完整的 *arr 媒體自動化：提出電影或節目請求後，系統會搜尋、下載、重新命名並分類到 Jellyfin 的 Movies 或 Shows 媒體庫。Homedroid 會代為串接這些應用程式、qBittorrent 和 Jellyfin。詳見[媒體自動化指南](docs/guides/media-automation.md)。需要通過 Cloudflare 檢查的索引器請參閱[下方說明](#cloudflare-檢查後方的索引器)。
+Jellyfin 與 qBittorrent 共用 Media 資料夾；完成的下載會顯示於 Jellyfin 的 Downloads 媒體庫。安裝 **Prowlarr、Radarr、Sonarr 和 Jellyseerr** 後，即可使用完整的 *arr 媒體自動化：提出電影或節目請求後，系統會搜尋、下載、重新命名並分類到 Jellyfin 的 Movies 或 Shows 媒體庫。PiDroid 會代為串接這些應用程式、qBittorrent 和 Jellyfin。詳見[媒體自動化指南](docs/guides/media-automation.md)。需要通過 Cloudflare 檢查的索引器請參閱[下方說明](#cloudflare-檢查後方的索引器)。
 
 **硬體轉碼只用於編碼端：** 支援的手機會使用 MediaCodec 編碼 H.264 和 HEVC。解碼、縮放、字幕燒錄及 HDR 色調映射仍使用軟體。請先用實際影片測試手機，再評估播放效果。
 
@@ -219,13 +219,13 @@ Immich 可備份相片和影片，機器學習功能（人臉與智慧搜尋）�
 
 ### Cloudflare 檢查後方的索引器
 
-部分索引器會顯示 Cloudflare「正在檢查您的瀏覽器」頁面。請在「模組」啟用 **Cloudflare solver**；它會使用手機內建 WebView 通過檢查，並由 Homedroid 自動連接到 Prowlarr，作為 FlareSolverr Proxy。
+部分索引器會顯示 Cloudflare「正在檢查您的瀏覽器」頁面。請在「模組」啟用 **Cloudflare solver**；它會使用手機內建 WebView 通過檢查，並由 PiDroid 自動連接到 Prowlarr，作為 FlareSolverr Proxy。
 
-- Homedroid 會為每個 Prowlarr 索引器加上 `flaresolverr` 標籤（只新增一次）。Prowlarr 只會將 Proxy 用於已標記的索引器，而且只在網站確實出現檢查頁時使用。
+- PiDroid 會為每個 Prowlarr 索引器加上 `flaresolverr` 標籤（只新增一次）。Prowlarr 只會將 Proxy 用於已標記的索引器，而且只在網站確實出現檢查頁時使用。
 - 新增的索引器約 15 秒後會自動加上標籤。若移除某個索引器的標籤，系統會保留你的設定。
 
 > [!IMPORTANT]
-> **新增一個位於 Cloudflare 檢查後方的索引器？** Prowlarr 會先測試索引器，Homedroid 尚未來得及加上標籤，因此第一次按 **Save** 可能會顯示「blocked by CloudFlare Protection」並拒絕儲存。你可以：
+> **新增一個位於 Cloudflare 檢查後方的索引器？** Prowlarr 會先測試索引器，PiDroid 尚未來得及加上標籤，因此第一次按 **Save** 可能會顯示「blocked by CloudFlare Protection」並拒絕儲存。你可以：
 > 1. 不變更任何內容，再按一次 **Save**（此時會儲存）；等待約 15 秒後按 **Test**；或
 > 2. 第一次按 Save 前，先在表單的 **Tags** 欄輸入 `flaresolverr`，即可通過首次測試。
 
@@ -233,7 +233,7 @@ Immich 可備份相片和影片，機器學習功能（人臉與智慧搜尋）�
 
 ## 從 GitHub 代管與部署
 
-<img src="docs/screenshots/dashboard-deploys-dark.png" width="900" alt="Homedroid 部署控制台，顯示建置流程與近期執行紀錄">
+<img src="docs/screenshots/dashboard-deploys-dark.png" width="900" alt="PiDroid 部署控制台，顯示建置流程與近期執行紀錄">
 
 提供 Git 儲存庫網址、分支和連接埠。可視需要設定建置／啟動指令及環境變數；應用程式會收到 `$PORT`。建置失敗時會保留前一個版本。自動部署每五分鐘檢查一次分支。執行環境支援 Node.js、Python、Go、PHP、Bun、Deno 和靜態網站。
 
@@ -251,7 +251,7 @@ Immich 可備份相片和影片，機器學習功能（人臉與智慧搜尋）�
 
 ## 自架郵件伺服器
 
-<img src="docs/screenshots/dashboard-mail-dark.png" width="900" alt="Homedroid 郵件頁面，顯示舊 Android 手機上的 Stalwart 郵件伺服器與可複製 DNS 記錄">
+<img src="docs/screenshots/dashboard-mail-dark.png" width="900" alt="PiDroid 郵件頁面，顯示舊 Android 手機上的 Stalwart 郵件伺服器與可複製 DNS 記錄">
 
 從「模組」安裝 **Mail server（Stalwart）**，再於控制台開啟 **Mail**。設定精靈會詢問網域、主機名稱和郵件如何到達手機；完成後會提供 MX、SPF、DKIM、DMARC DNS 記錄的複製按鈕、健康檢查、信箱，以及手機與電腦郵件應用程式使用的 IMAP／SMTP 設定。RAM 不超過 2 GB 的手機可能難以負荷；Stalwart 比大多數模組需要更多記憶體。
 
@@ -265,7 +265,7 @@ Immich 可備份相片和影片，機器學習功能（人臉與智慧搜尋）�
 
 ## 網路服務與手機叢集
 
-**AdGuard Home** 使用 **1053** 連接埠，因為未 root 的 Android 應用程式無法監聽連接埠 53。Homedroid 的 Tailscale 會將 Tailnet DNS 的 53 連接埠轉送至此服務。可將手機設為自訂名稱伺服器並在 Tailscale 啟用 Override DNS servers，或使用支援上游 DNS 連接埠的路由器。AdGuard 網頁介面使用 3000 連接埠。
+**AdGuard Home** 使用 **1053** 連接埠，因為未 root 的 Android 應用程式無法監聽連接埠 53。PiDroid 的 Tailscale 會將 Tailnet DNS 的 53 連接埠轉送至此服務。可將手機設為自訂名稱伺服器並在 Tailscale 啟用 Override DNS servers，或使用支援上游 DNS 連接埠的路由器。AdGuard 網頁介面使用 3000 連接埠。
 
 **IR blaster** 讓具備紅外線發射器的手機可傳送紅外線碼給電視、冷氣等設備，例如由 Home Assistant 自動化觸發。預設關閉，只有手機回報有發射器時才可使用，否則模組卡片會說明此手機沒有紅外線發射器。它只使用 Android 的 `ConsumerIrManager`（一般的 `TRANSMIT_IR` 權限），不需要 root，也不會自行連線網路。可用 `POST /api/ir/transmit` 搭配 `Authorization: Bearer <控制台密碼>`，內容為 `{"frequency": 38000, "pattern": [9000, 4500, 560, 560]}` 或 `{"pronto": "0000 006D …"}`。目前只經過單元測試與控制台模擬測試，尚未在真正的紅外線硬體上測試。
 
@@ -277,26 +277,26 @@ Immich 可備份相片和影片，機器學習功能（人臉與智慧搜尋）�
 
 - Android 8.0 以上；建議使用 64 位元手機。Android 7.1 以下無法安裝 APK，並會顯示「There was a problem parsing the package」。除了媒體以外，請預留應用程式空間：Jellyfin 約 420 MB（建議至少剩餘 2 GB）、Immich 約 1.6 GB、Home Assistant 約 900 MB。大小會隨上游套件更新而異。
 - Linux 應用程式使用 proot。安裝套件和資料庫等系統呼叫密集工作會有額外負擔，無法取代完整的 Linux 硬體存取。
-- 控制台 CPU 數值是 Homedroid 程序的負載。溫度數值包含電池溫度和溫控狀態，部分手機也會提供 CPU 溫度。
-- 省電模式可能停止伺服器。請依設定指引操作、在高負載時留意溫度並使用健康電池。Homedroid 不使用 root，無法增加充電上限控制。
+- 控制台 CPU 數值是 PiDroid 程序的負載。溫度數值包含電池溫度和溫控狀態，部分手機也會提供 CPU 溫度。
+- 省電模式可能停止伺服器。請依設定指引操作、在高負載時留意溫度並使用健康電池。PiDroid 不使用 root，無法增加充電上限控制。
 - 本機 HTTP 未加密。遠端存取請使用 Tailscale 或 Cloudflare Tunnel。
-- 遠端存取在 userspace 執行：Tailscale 使用 `--tun=userspace-networking`，因此不需要 root、VPN 名額或 TUN 裝置。ZeroTier 無法如此運作，它需要把網路呈現為 TUN/TAP 介面，而 Android 只會把 TUN 裝置交給透過 `VpnService` 佔用 VPN 名額的應用程式，Homedroid 不佔用該名額。Alpine 3.18 起也不再收錄 `zerotier-one`，Homedroid 執行的是 Alpine 3.25。請改用 Tailscale 或 Cloudflare Tunnel。
+- 遠端存取在 userspace 執行：Tailscale 使用 `--tun=userspace-networking`，因此不需要 root、VPN 名額或 TUN 裝置。ZeroTier 無法如此運作，它需要把網路呈現為 TUN/TAP 介面，而 Android 只會把 TUN 裝置交給透過 `VpnService` 佔用 VPN 名額的應用程式，PiDroid 不佔用該名額。Alpine 3.18 起也不再收錄 `zerotier-one`，PiDroid 執行的是 Alpine 3.25。請改用 Tailscale 或 Cloudflare Tunnel。
 
 手機適合用於檔案、媒體和小型服務。若需要 GPIO、USB 無線電或不受限制的 Linux 系統，Raspberry Pi 會更合適。比較請見[舊手機與 Raspberry Pi](https://homedroid.seltiv.com/compare/)。
 
 ## 運作方式
 
-Android 不允許從應用程式儲存空間直接執行下載的執行檔。Homedroid 將原生伺服器包裝為 `lib*.so` 檔案，讓 Android 解壓縮到可執行的原生程式庫路徑。Linux 應用程式在 Alpine 和 proot 中執行。容器映像會先解開，再由 proot 執行其程序；不包含 Docker Daemon。
+Android 不允許從應用程式儲存空間直接執行下載的執行檔。PiDroid 將原生伺服器包裝為 `lib*.so` 檔案，讓 Android 解壓縮到可執行的原生程式庫路徑。Linux 應用程式在 Alpine 和 proot 中執行。容器映像會先解開，再由 proot 執行其程序；不包含 Docker Daemon。
 
 Jellyfin 使用 FFmpeg Shim 將硬體編碼轉給 Android 建置的 FFmpeg 和 MediaCodec，其餘工作仍交由 Jellyfin 自帶的 FFmpeg。修補程式和建置腳本位於 [`native/`](native/)。監控服務會管理程序群組，避免停止 proot 後留下子伺服器程序。
 
 ## 安全性
 
-**不含遙測。** Homedroid 沒有分析、追蹤、當機回報或帳戶，也不會傳送任何關於你、手機或檔案的資訊。只有在你使用功能時才會連線至網際網路，例如下載應用程式和 AI 模型、使用自己的 Tunnel、Tailscale、動態 DNS、你設定的通知，以及以不含識別碼的純要求檢查 GitHub 公開版本清單。Homedroid 會關閉 Radarr、Sonarr、Prowlarr 和 Syncthing 的使用狀況回報。
+**不含遙測。** PiDroid 沒有分析、追蹤、當機回報或帳戶，也不會傳送任何關於你、手機或檔案的資訊。只有在你使用功能時才會連線至網際網路，例如下載應用程式和 AI 模型、使用自己的 Tunnel、Tailscale、動態 DNS、你設定的通知，以及以不含識別碼的純要求檢查 GitHub 公開版本清單。PiDroid 會關閉 Radarr、Sonarr、Prowlarr 和 Syncthing 的使用狀況回報。
 
 SSH 僅接受公開金鑰。控制台使用系統產生的密碼和會過期的 HttpOnly／SameSite 工作階段。該密碼也能開啟網頁終端機，請像 SSH 金鑰一樣妥善保管。登入嘗試有速率限制；變更密碼會撤銷工作階段。
 
-PIN／生物辨識應用程式鎖定可保護手機介面，Android Keystore 會加密已儲存的秘密。MCP 使用獨立權杖與呼叫稽核記錄。桌面指令執行需在本機明確啟用。只配對信任的電腦和叢集手機。其他 Android 應用程式仍能連到 localhost；qBittorrent 的 localhost 驗證例外供 `torrent` 輔助程式及 Radarr、Sonarr、Prowlarr 使用。若這三個應用程式啟用 Forms 驗證且尚未建立帳戶，Homedroid 會建立初始登入資料。登入後請在應用程式設定中變更初始密碼。現有登入資料不會被覆寫。
+PIN／生物辨識應用程式鎖定可保護手機介面，Android Keystore 會加密已儲存的秘密。MCP 使用獨立權杖與呼叫稽核記錄。桌面指令執行需在本機明確啟用。只配對信任的電腦和叢集手機。其他 Android 應用程式仍能連到 localhost；qBittorrent 的 localhost 驗證例外供 `torrent` 輔助程式及 Radarr、Sonarr、Prowlarr 使用。若這三個應用程式啟用 Forms 驗證且尚未建立帳戶，PiDroid 會建立初始登入資料。登入後請在應用程式設定中變更初始密碼。現有登入資料不會被覆寫。
 
 另見 [0.8.5 安全性檢視](docs/SECURITY-REVIEW-0.8.5.md)、[0.9.0 安全性檢視](docs/SECURITY-REVIEW-0.9.0.md)及[桌面版安全性說明](desktop/README.md#security-notes)。
 
@@ -334,14 +334,14 @@ cargo test
 
 最有幫助的貢獻是在手機上實際測試並回報結果。請附上手機型號、Android 版本和服務記錄。 [`tools/bench.py`](tools/bench.py) 可測量裝置效能；模擬器速度不能代表實際 Wi-Fi 效能。
 
-- 💬 [提問](https://github.com/sudiptacmd/homedroid/discussions/categories/q-a)或在 [GitHub Discussions](https://github.com/sudiptacmd/homedroid/discussions) 交流
-- 🐛 [回報錯誤](https://github.com/sudiptacmd/homedroid/issues/new?template=bug_report.yml)
-- 📱 [分享手機資訊](https://github.com/sudiptacmd/homedroid/discussions/categories/phones-benchmarks)
-- 📦 [請求新增模組](https://github.com/sudiptacmd/homedroid/discussions/categories/module-requests)，或為現有請求投票
-- 💡 [建議功能](https://github.com/sudiptacmd/homedroid/issues/new?template=feature_request.yml)
-- 🌍 [協助翻譯](https://github.com/sudiptacmd/homedroid/discussions/categories/translations)
+- 💬 [提問](https://github.com/eunusctg/pidroid/discussions/categories/q-a)或在 [GitHub Discussions](https://github.com/eunusctg/pidroid/discussions) 交流
+- 🐛 [回報錯誤](https://github.com/eunusctg/pidroid/issues/new?template=bug_report.yml)
+- 📱 [分享手機資訊](https://github.com/eunusctg/pidroid/discussions/categories/phones-benchmarks)
+- 📦 [請求新增模組](https://github.com/eunusctg/pidroid/discussions/categories/module-requests)，或為現有請求投票
+- 💡 [建議功能](https://github.com/eunusctg/pidroid/issues/new?template=feature_request.yml)
+- 🌍 [協助翻譯](https://github.com/eunusctg/pidroid/discussions/categories/translations)
 - 🛠️ 將應用程式加入 [`apps.json`](app/src/main/assets/apps.json)、修正錯誤或改善文件。請先閱讀 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 致謝與授權
 
-由 **Sudipta Goswami** 與貢獻者共同製作。Homedroid 和 Homedroid Desktop 是採用 [GNU General Public License v3.0](LICENSE) 授權的自由軟體。內含元件保留各自授權，詳見 [THIRD_PARTY.md](THIRD_PARTY.md)。先前的媒體示範影片使用 Blender Foundation 開放電影（*Sintel*、*Big Buck Bunny*、*Elephants Dream*、*Tears of Steel*），© Blender Foundation，[CC BY](https://creativecommons.org/licenses/by/3.0/)。
+由 **Sudipta Goswami** 與貢獻者共同製作。PiDroid 和 PiDroid Desktop 是採用 [GNU General Public License v3.0](LICENSE) 授權的自由軟體。內含元件保留各自授權，詳見 [THIRD_PARTY.md](THIRD_PARTY.md)。先前的媒體示範影片使用 Blender Foundation 開放電影（*Sintel*、*Big Buck Bunny*、*Elephants Dream*、*Tears of Steel*），© Blender Foundation，[CC BY](https://creativecommons.org/licenses/by/3.0/)。

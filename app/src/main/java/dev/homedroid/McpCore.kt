@@ -83,7 +83,7 @@ object McpCore {
     private const val NAME = "^[A-Za-z0-9._-]{1,64}$"
 
     val TOOLS = listOf(
-        Tool("get_status", "Phone status", "Battery, temperature, memory, storage, CPU load, uptime and addresses of the piDroid phone.", schema()),
+        Tool("get_status", "Phone status", "Battery, temperature, memory, storage, CPU load, uptime and addresses of the PiDroid phone.", schema()),
         Tool("list_services", "List services", "Every service the supervisor runs, with its state and restart count.", schema()),
         Tool("get_service_logs", "Service logs", "The last lines a service wrote.", schema(
             "name" to string("Service name, from list_services", NAME, 64),
@@ -272,8 +272,8 @@ object McpCore {
                     "initialize" -> result(id, JSONObject()
                         .put("protocolVersion", negotiate(params.opt("protocolVersion") as? String))
                         .put("capabilities", JSONObject().put("tools", JSONObject().put("listChanged", false)))
-                        .put("serverInfo", JSONObject().put("name", "homedroid").put("title", "piDroid").put("version", serverVersion))
-                        .put("instructions", "Tools to check on and manage a piDroid home server running on an Android phone."))
+                        .put("serverInfo", JSONObject().put("name", "homedroid").put("title", "PiDroid").put("version", serverVersion))
+                        .put("instructions", "Tools to check on and manage a PiDroid home server running on an Android phone."))
                     "ping" -> result(id, JSONObject())
                     "tools/list" -> result(id, JSONObject().put("tools", JSONArray().apply { tools().forEach { put(it.json()) } }))
                     "tools/call" -> call(id, params)

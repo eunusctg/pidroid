@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">piDroid</string>
+    <string name="app_name">PiDroid</string>
     <!-- Kept for older layouts; the live screens use the keys below. -->
     <string name="start">Iniciar servidor</string>
     <string name="stop">Detener servidor</string>
@@ -51,7 +51,7 @@
     <string name="label_apps">Apps</string>
     <string name="label_settings">Ajustes</string>
     <string name="label_dashboard">Panel de control</string>
-    <string name="label_lock">piDroid</string>
+    <string name="label_lock">PiDroid</string>
     <string name="label_dock">Dock</string>
 
     <!-- Overview (landing screen). -->
@@ -105,7 +105,7 @@
     <string name="home_connect_wifi_share">Conéctate a una red Wi-Fi para compartir una dirección</string>
     <string name="home_dashboard_address">Dirección del panel</string>
     <string name="home_share">Compartir</string>
-    <string name="home_share_text">Panel de piDroid: %1$s</string>
+    <string name="home_share_text">Panel de PiDroid: %1$s</string>
     <string name="home_share_title">Compartir panel</string>
     <string name="home_dashboard_login">Acceso al panel</string>
     <string name="home_dashboard_login_body">Inicia sesión con esta contraseña cuando abras el panel desde otro dispositivo.</string>
@@ -120,7 +120,7 @@
     <string name="home_restarting">Reiniciando %1$s…</string>
     <string name="home_camera_permission">Permite el acceso a la cámara y al micrófono para usar la cámara desde el panel de control</string>
     <string name="home_camera_error">No se pudo iniciar la cámara: %1$s</string>
-    <string name="home_standby_description">Pantalla de reposo. Toca para volver a piDroid.</string>
+    <string name="home_standby_description">Pantalla de reposo. Toca para volver a PiDroid.</string>
     <string name="home_server_online">Servidor en línea · %1$d en ejecución</string>
     <string name="home_server_starting">Iniciando servidor</string>
     <string name="home_server_off">Servidor apagado</string>
@@ -164,14 +164,14 @@
     <string name="service_ai">IA (llama.cpp)</string>
 
     <!-- App lock screen. -->
-    <string name="lock_title">piDroid está bloqueado</string>
+    <string name="lock_title">PiDroid está bloqueado</string>
     <string name="lock_subtitle">Introduce tu PIN para continuar.</string>
     <string name="lock_pin">PIN</string>
     <string name="lock_wrong_pin">PIN incorrecto</string>
     <string name="lock_wait">Demasiados PIN incorrectos. Vuelve a intentarlo en %1$d s.</string>
     <string name="lock_unlock">Desbloquear</string>
     <string name="lock_biometric">Usar huella o rostro</string>
-    <string name="lock_biometric_title">Desbloquear piDroid</string>
+    <string name="lock_biometric_title">Desbloquear PiDroid</string>
     <string name="lock_use_pin">Usar PIN</string>
 
     <string name="settings_language">Idioma</string>
@@ -233,7 +233,7 @@
     <string name="settings_memory_logs">Guardar registros solo en memoria</string>
     <string name="settings_memory_logs_body">Reduce el desgaste del almacenamiento. Los registros de servicios, instalaciones, SSH y accesos web se pierden al reiniciar el servidor</string>
     <string name="settings_root">Root</string>
-    <string name="settings_root_body">Para teléfonos con root mediante Magisk, KernelSU o APatch. Desactivado de forma predeterminada; piDroid nunca rootea el teléfono por sí mismo</string>
+    <string name="settings_root_body">Para teléfonos con root mediante Magisk, KernelSU o APatch. Desactivado de forma predeterminada; PiDroid nunca rootea el teléfono por sí mismo</string>
     <string name="settings_root_switch">Funciones root</string>
     <string name="settings_root_manage">Administrar funciones root</string>
     <string name="settings_root_manage_body">Mantener módulos activos, puertos estándar, discos USB y más</string>
@@ -241,7 +241,7 @@
     <string name="settings_root_off">Desactivado. Al activarlo, tu gestor de root pide permiso</string>
     <string name="settings_root_pending">Esperando acceso root: responde a la solicitud en el teléfono</string>
     <string name="settings_root_granted">Acceso root concedido</string>
-    <string name="settings_root_denied">Acceso root denegado. Permite piDroid en tu gestor de root y vuelve a intentarlo</string>
+    <string name="settings_root_denied">Acceso root denegado. Permite PiDroid en tu gestor de root y vuelve a intentarlo</string>
     <!-- root feature: keep-alive -->
 
     <!-- end root feature: keep-alive -->
@@ -294,7 +294,7 @@
     <string name="settings_mcp_token_body">Cópialo en tu cliente MCP</string>
     <string name="settings_mcp_token">Token de acceso</string>
     <string name="settings_app_lock">Bloqueo de la app</string>
-    <string name="settings_app_lock_body">Pide un PIN antes de que nadie pueda abrir piDroid en este teléfono.</string>
+    <string name="settings_app_lock_body">Pide un PIN antes de que nadie pueda abrir PiDroid en este teléfono.</string>
     <string name="settings_pin_lock">Bloqueo con PIN</string>
     <string name="settings_pin_lock_body">De 4 a 8 dígitos</string>
     <string name="settings_change_pin">Cambiar PIN</string>
@@ -331,7 +331,7 @@
     <string name="settings_app_silent">Instalar las actualizaciones de la app sin preguntar</string>
     <string name="settings_app_silent_body">Requiere Android 12 o posterior. Android aún puede pedirte que confirmes en el teléfono.</string>
     <string name="settings_app_auto">Buscar actualizaciones de la app cada día</string>
-    <string name="settings_app_auto_body">Instala por sí sola una nueva versión de piDroid. Requiere la opción anterior.</string>
+    <string name="settings_app_auto_body">Instala por sí sola una nueva versión de PiDroid. Requiere la opción anterior.</string>
     <string name="settings_modules_auto">Actualizar módulos automáticamente</string>
     <string name="settings_modules_auto_body">Una vez al día, dentro de la ventana de abajo, si hay actualizaciones</string>
     <string name="settings_modules_window">Ventana de actualización</string>
@@ -347,7 +347,7 @@
     <string name="settings_days_weekdays">Días laborables</string>
     <string name="settings_days_weekends">Fines de semana</string>
     <string name="settings_hours_short">%1$d h</string>
-    <string name="settings_version">piDroid %1$s\nTu antiguo teléfono, ahora un servidor doméstico.</string>
+    <string name="settings_version">PiDroid %1$s\nTu antiguo teléfono, ahora un servidor doméstico.</string>
     <string name="settings_burn_in_on_body">Si no tocas Resumen, se convierte en un reloj tenue que se mueve cada minuto</string>
     <string name="settings_burn_in_off_body">Desactivado: Resumen no cambia mientras la pantalla esté encendida</string>
     <string name="settings_minutes_short">%1$d min</string>
@@ -363,7 +363,7 @@
     <string name="settings_mcp_no_ip">Activado · conéctate a una red Wi-Fi para usarlo</string>
     <string name="settings_mcp_write_body">Los asistentes pueden reiniciar servicios, volver a desplegar y despertar dispositivos</string>
     <string name="settings_mcp_readonly_body">Solo lectura: los asistentes pueden consultar, pero no cambiar nada</string>
-    <string name="settings_battery_ok">La optimización de batería está desactivada para piDroid</string>
+    <string name="settings_battery_ok">La optimización de batería está desactivada para PiDroid</string>
     <string name="settings_battery_action">Permítelo para que tu servidor siga funcionando con la pantalla apagada</string>
     <string name="settings_allowed">Permitido</string>
     <string name="settings_action_needed">Acción necesaria</string>
@@ -374,8 +374,8 @@
     <string name="settings_repeater_details">Red: %1$s\nContraseña: %2$s\nProxy: %3$s\nSOCKS5: %4$s\nConfiguración automática: %5$s\n\nEl panel web (Modules, Wi-Fi repeater) tiene un código QR y ayuda paso a paso para cada dispositivo.</string>
     <string name="settings_ssh_port_sheet_body">Otro servidor SSH del teléfono (el de Termux, por ejemplo) podría estar usando ya el %1$d.</string>
     <string name="settings_port">Puerto</string>
-    <string name="settings_port_support">1024–65535. piDroid usa 8080, 8800 y 8801.</string>
-    <string name="settings_port_error">Elige un puerto entre 1024 y 65535 que piDroid no use</string>
+    <string name="settings_port_support">1024–65535. PiDroid usa 8080, 8800 y 8801.</string>
+    <string name="settings_port_error">Elige un puerto entre 1024 y 65535 que PiDroid no use</string>
     <string name="settings_port_taken">Otra app del teléfono ya está usando el puerto %1$d</string>
     <string name="settings_ssh_port_changed">SSH usa ahora el puerto %1$d</string>
     <string name="settings_restarting_suffix">. Reiniciando servicios.</string>
@@ -407,7 +407,7 @@
     <string name="settings_new_token_body">Los asistentes que usen el token actual dejarán de funcionar hasta que les des el nuevo.</string>
     <string name="settings_new_token_made">Nuevo token creado</string>
     <string name="settings_set_pin">Configurar un PIN</string>
-    <string name="settings_pin_sheet_body">Usa de 4 a 8 dígitos. Lo necesitarás para abrir piDroid en este teléfono.</string>
+    <string name="settings_pin_sheet_body">Usa de 4 a 8 dígitos. Lo necesitarás para abrir PiDroid en este teléfono.</string>
     <string name="settings_current_pin">PIN actual</string>
     <string name="settings_new_pin">Nuevo PIN</string>
     <string name="settings_confirm_pin">Confirmar nuevo PIN</string>
@@ -419,7 +419,7 @@
     <string name="settings_pin_changed">PIN cambiado</string>
     <string name="settings_app_lock_on">El bloqueo de la app está activado</string>
     <string name="settings_lock_off_title">¿Desactivar el bloqueo de la app?</string>
-    <string name="settings_lock_off_body">Introduce tu PIN para confirmar. Después, cualquiera con este teléfono podrá abrir piDroid.</string>
+    <string name="settings_lock_off_body">Introduce tu PIN para confirmar. Después, cualquiera con este teléfono podrá abrir PiDroid.</string>
     <string name="settings_pin">PIN</string>
     <string name="settings_turn_off">Desactivar</string>
     <string name="settings_app_lock_off">El bloqueo de la app está desactivado</string>
@@ -490,7 +490,7 @@
     <string name="minecraft_version_fetch_failed">No se pudieron cargar las versiones de Paper (%1$s)</string>
     <string name="minecraft_version_switching">Cambiando el servidor a Paper %1$s…</string>
     <string name="minecraft_version_confirm_title">¿Cambiar el servidor a Paper %1$s?</string>
-    <string name="minecraft_version_confirm_message">piDroid descargará Paper %1$s y el entorno de ejecución de Java que necesita, y mantendrá tu mundo y tus ajustes actuales.</string>
+    <string name="minecraft_version_confirm_message">PiDroid descargará Paper %1$s y el entorno de ejecución de Java que necesita, y mantendrá tu mundo y tus ajustes actuales.</string>
     <string name="minecraft_version_downgrade_title">¿Bajar a Paper %1$s?</string>
     <string name="minecraft_version_downgrade_message">Se ha encontrado un mundo en tu carpeta de Minecraft. Es posible que los mundos guardados con %1$s no se carguen bien después de bajar a %2$s.</string>
     <string name="minecraft_version_confirm_action">Cambiar versión</string>
@@ -595,7 +595,7 @@
     <string name="module_audiobookshelf_description">Escucha audiolibros y podcasts y sincroniza tu progreso de escucha entre dispositivos.</string>
     <string name="module_audiobookshelf_library">Biblioteca de audiolibros</string>
     <string name="module_audiobookshelf_resources">La reproducción directa usa poca CPU. Los escaneos y la conversión de audio pueden usar más.</string>
-    <string name="module_audiobookshelf_notice_local_setup">Hace falta una configuración inicial: el puerto 13378 seguirá cerrado hasta que configures el acceso de administrador en piDroid.</string>
+    <string name="module_audiobookshelf_notice_local_setup">Hace falta una configuración inicial: el puerto 13378 seguirá cerrado hasta que configures el acceso de administrador en PiDroid.</string>
     <string name="module_audiobookshelf_notice_lan_ready">Cuenta de administrador creada; Audiobookshelf ya es accesible en tu red.</string>
     <string name="apps_setup_login">Configurar acceso</string>
     <string name="apps_setup_notice">Termina la configuración ahora: la primera persona que abra %1$s se convierte en su administrador. Ábrelo y crea tu cuenta antes de que lo haga cualquier otra persona de tu red.</string>
@@ -642,20 +642,20 @@
     <string name="disclosure_continue">Continuar</string>
     <string name="disclosure_not_now">Ahora no</string>
     <string name="disclosure_camera_mic_title">Cámara y micrófono</string>
-    <string name="disclosure_camera_mic_body">piDroid usa la cámara y el micrófono solo para la cámara IP que actives: transmite vídeo y audio a tu propia red y guarda clips en este teléfono. No se envía nada a piDroid ni a terceros. Android preguntará a continuación. Puedes apagar la cámara en cualquier momento o revocar el permiso en los ajustes de Android.</string>
+    <string name="disclosure_camera_mic_body">PiDroid usa la cámara y el micrófono solo para la cámara IP que actives: transmite vídeo y audio a tu propia red y guarda clips en este teléfono. No se envía nada a PiDroid ni a terceros. Android preguntará a continuación. Puedes apagar la cámara en cualquier momento o revocar el permiso en los ajustes de Android.</string>
     <string name="disclosure_camera_title">Cámara para la webcam de Desktop</string>
-    <string name="disclosure_camera_body">piDroid usa la cámara solo para compartir este teléfono como webcam con tu propio ordenador que ejecuta piDroid Desktop. El vídeo va directamente a ese ordenador por tu red y no se envía a ningún otro sitio. Android preguntará a continuación. Puedes apagar la webcam en cualquier momento o revocar el permiso en los ajustes de Android.</string>
+    <string name="disclosure_camera_body">PiDroid usa la cámara solo para compartir este teléfono como webcam con tu propio ordenador que ejecuta PiDroid Desktop. El vídeo va directamente a ese ordenador por tu red y no se envía a ningún otro sitio. Android preguntará a continuación. Puedes apagar la webcam en cualquier momento o revocar el permiso en los ajustes de Android.</string>
     <string name="disclosure_battery_title">Ejecutar en segundo plano</string>
-    <string name="disclosure_battery_body">Tus servidores se detienen cuando Android pone piDroid en suspensión. Permitir que piDroid ignore la optimización de batería los mantiene en marcha con la pantalla apagada. No lee ni comparte nada y solo consume energía mientras tus módulos están en ejecución. Android preguntará a continuación. Puedes desactivarlo en cualquier momento en los ajustes de Android.</string>
+    <string name="disclosure_battery_body">Tus servidores se detienen cuando Android pone PiDroid en suspensión. Permitir que PiDroid ignore la optimización de batería los mantiene en marcha con la pantalla apagada. No lee ni comparte nada y solo consume energía mientras tus módulos están en ejecución. Android preguntará a continuación. Puedes desactivarlo en cualquier momento en los ajustes de Android.</string>
     <string name="disclosure_storage_title">Acceso a archivos</string>
-    <string name="disclosure_storage_body">piDroid usa el acceso a archivos solo para guardar los datos de los módulos, las bibliotecas multimedia y las copias de seguridad en unidades USB, tarjetas SD o carpetas compartidas que elijas. Los archivos permanecen en este teléfono y en el almacenamiento que elijas, y no se sube nada. Android preguntará a continuación. Puedes revocarlo en cualquier momento en los ajustes de Android.</string>
+    <string name="disclosure_storage_body">PiDroid usa el acceso a archivos solo para guardar los datos de los módulos, las bibliotecas multimedia y las copias de seguridad en unidades USB, tarjetas SD o carpetas compartidas que elijas. Los archivos permanecen en este teléfono y en el almacenamiento que elijas, y no se sube nada. Android preguntará a continuación. Puedes revocarlo en cualquier momento en los ajustes de Android.</string>
     <string name="disclosure_full_screen_title">Mostrar sobre la pantalla de bloqueo</string>
     <string name="disclosure_full_screen_body">El modo Dock puede abrirse solo cuando el teléfono empieza a cargarse, incluso sobre la pantalla de bloqueo. Se usa únicamente para mostrar el reloj y tu pantalla Dock. No se recopila ni se comparte nada. Android abrirá sus ajustes a continuación. Puedes desactivarlo en cualquier momento allí.</string>
     <string name="disclosure_nearby_wifi_title">Dispositivos Wi-Fi cercanos</string>
     <string name="disclosure_nearby_wifi_body">El repetidor Wi-Fi necesita este permiso para crear y gestionar un punto de acceso en este teléfono. No se usa para averiguar tu ubicación ni para rastrearte. No se envía nada a ninguna parte. Android preguntará a continuación. Puedes apagar el repetidor en cualquier momento o revocar el permiso en los ajustes de Android.</string>
-    <string name="disclosure_install_updates_title">Instalar actualizaciones de piDroid</string>
-    <string name="disclosure_install_updates_body">Para actualizar piDroid desde su panel, Android necesita que “Instalar apps desconocidas” esté activado para piDroid. piDroid lo usa solo para instalar sus propias actualizaciones, que se comprueban con el SHA256SUMS de la versión y deben estar firmadas con la misma clave que esta app. No instala nada más, y Android sigue pidiéndote que confirmes cada actualización. Android abrirá sus ajustes a continuación. Puedes desactivarlo en cualquier momento allí.</string>
-    <string name="update_allow_notification_title">Permitir actualizaciones de piDroid</string>
+    <string name="disclosure_install_updates_title">Instalar actualizaciones de PiDroid</string>
+    <string name="disclosure_install_updates_body">Para actualizar PiDroid desde su panel, Android necesita que “Instalar apps desconocidas” esté activado para PiDroid. PiDroid lo usa solo para instalar sus propias actualizaciones, que se comprueban con el SHA256SUMS de la versión y deben estar firmadas con la misma clave que esta app. No instala nada más, y Android sigue pidiéndote que confirmes cada actualización. Android abrirá sus ajustes a continuación. Puedes desactivarlo en cualquier momento allí.</string>
+    <string name="update_allow_notification_title">Permitir actualizaciones de PiDroid</string>
     <string name="update_allow_notification_text">Toca para ver el motivo y abrir el ajuste de Android</string>
     <!-- Gemini AI Logic & Cloud Sync -->
     <string name="label_cloud_ai">Gemini y Nube</string>
@@ -710,9 +710,9 @@
     <string name="cloud_ai_no_history_body">Pregunta a Gemini arriba y pulsa Guardar en la nube para conservar respuestas útiles.</string>
     <!-- Automatic debug & stable update notifications -->
     <string name="update_channel_name">Actualizaciones de la app</string>
-    <string name="update_notify_title_stable">piDroid v%1$s está disponible</string>
+    <string name="update_notify_title_stable">PiDroid v%1$s está disponible</string>
     <string name="update_notify_body_stable">Hay una nueva versión estable en GitHub. Toca para ver e instalar.</string>
-    <string name="update_notify_title_debug">Nueva compilación debug de piDroid disponible</string>
+    <string name="update_notify_title_debug">Nueva compilación debug de PiDroid disponible</string>
     <string name="update_notify_body_debug">%1$s está lista en GitHub. Toca para ver e instalar.</string>
     <string name="update_checking_now">Buscando actualizaciones en GitHub…</string>
     <string name="update_check_up_to_date">Tienes la versión más reciente</string>
@@ -739,10 +739,10 @@
     <string name="kb_key_right">Flecha derecha</string>
     <string name="kb_key_shift">Mayús</string>
     <string name="kb_key_paste">Pegar</string>
-    <string name="notif_server_running_title">Servidor piDroid en ejecución</string>
+    <string name="notif_server_running_title">Servidor PiDroid en ejecución</string>
     <string name="notif_server_running_body">Protegido en segundo plano · Toca para abrir</string>
     <string name="settings_trim_others">Liberar memoria al iniciar (mantener Chrome)</string>
-    <string name="settings_trim_others_body">Pide a Android que libere aplicaciones inactivas en segundo plano al iniciar el servidor. Android protege las apps en primer plano; piDroid y Chrome siempre se mantienen.</string>
+    <string name="settings_trim_others_body">Pide a Android que libere aplicaciones inactivas en segundo plano al iniciar el servidor. Android protege las apps en primer plano; PiDroid y Chrome siempre se mantienen.</string>
     <!-- Built-in Virtual Mouse -->
     <string name="home_virtual_mouse">Ratón Virtual</string>
     <string name="home_virtual_mouse_body">Trackpad, cursor, rueda y botones de clic</string>
@@ -761,4 +761,44 @@
     <string name="mouse_trackpad_hint">Toque: clic · 2 dedos: desplazar / clic derecho</string>
     <string name="mouse_trackpad_cd">Trackpad del ratón virtual</string>
     <string name="mouse_scroll_strip_cd">Franja de desplazamiento vertical</string>
+
+    <!-- Animated preloader & first-run onboarding -->
+    <string name="preload_tagline">Your Android phone, now a 24/7 server</string>
+    <string name="preload_status">Initializing PiDroid…</string>
+    <string name="onboarding_title">Welcome to PiDroid</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_continue_permissions">Set up permissions</string>
+    <string name="onboarding_start_app">Start using PiDroid</string>
+    <string name="onboarding_allow">Allow</string>
+    <string name="onboarding_granted">Allowed</string>
+    <string name="onboarding_recommended">Recommended</string>
+    <string name="onboarding_s1_badge">24/7 Self-Hosted Server</string>
+    <string name="onboarding_s1_title">Welcome to PiDroid</string>
+    <string name="onboarding_s1_body">Turn any Android phone into a fast, private home server, web hosting panel, and real-time messaging hub — no root or Termux needed.</string>
+    <string name="onboarding_s2_badge">One-Tap App Catalog</string>
+    <string name="onboarding_s2_title">62+ Self-Hosted Apps</string>
+    <string name="onboarding_s2_body">Run WordPress, aaPanel, LiveKit, Matrix (Conduit), Prosody XMPP, RustFS S3, Jellyfin, PostgreSQL, Home Assistant, and more right on your phone.</string>
+    <string name="onboarding_s3_badge">Private &amp; Encrypted</string>
+    <string name="onboarding_s3_title">Access From Anywhere</string>
+    <string name="onboarding_s3_body">Manage everything from your browser over LAN, Tailscale, Cloudflare Tunnel, or SSH with hardware-backed secrets and zero telemetry.</string>
+    <string name="onboarding_s4_badge">Temperature &amp; Battery Care</string>
+    <string name="onboarding_s4_title">Built for 24/7 Use</string>
+    <string name="onboarding_s4_body">Continuous server workloads, video calls, and transcoding can make your phone warm. Keep it ventilated, out of direct sun, and monitor live temperature inside PiDroid.</string>
+    <string name="onboarding_perms_badge">Quick Setup</string>
+    <string name="onboarding_perms_title">Permissions &amp; Safety</string>
+    <string name="onboarding_perms_body">Grant the permissions you need below. Optional ones can be changed anytime in Android Settings.</string>
+    <string name="onboarding_warm_title">Warning: Phone may become warm</string>
+    <string name="onboarding_warm_body">Running PiDroid 24/7 — especially with LiveKit calls, QEMU, Discourse, or video transcoding — uses steady CPU and battery power. Place your phone on a cool, ventilated surface, remove thick cases while charging, keep it out of direct sunlight, and pause heavy apps if it feels hot.</string>
+    <string name="onboarding_perm_bg_title">Background activity</string>
+    <string name="onboarding_perm_bg_body">Disables battery optimization so your servers, SSH, web hosting, and LiveKit calls stay online 24/7 with the screen off.</string>
+    <string name="onboarding_perm_camera_title">Camera &amp; microphone</string>
+    <string name="onboarding_perm_camera_body">Used only when you enable IPCam, PiDroid Desktop webcam, or audio/video streaming from this phone.</string>
+    <string name="onboarding_perm_files_title">Files &amp; storage</string>
+    <string name="onboarding_perm_files_body">Needed to store website files, media libraries, S3 buckets, and backups on shared folders, SD cards, or USB drives.</string>
+    <string name="onboarding_perm_notif_title">Notifications</string>
+    <string name="onboarding_perm_notif_body">Shows persistent server status, temperature alerts, and new PiDroid update notifications.</string>
+    <string name="settings_replay_onboarding">Welcome guide &amp; permissions</string>
+    <string name="settings_replay_onboarding_body">Replay the PiDroid tutorial, thermal warning, and permission checklist</string>
 </resources>

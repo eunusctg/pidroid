@@ -133,7 +133,7 @@ class Paths(ctx: Context) {
             ("tailscale" to "tailscaled")
 
         private const val DEFAULT_INDEX =
-            "<!doctype html><title>piDroid</title><h1>It works!</h1>" +
-                "<p>Served by Caddy from piDroid. Manage sites from the Web hosting panel or edit ~/www over SFTP.</p>\n"
+            "<!doctype html><title>PiDroid</title><h1>It works!</h1>" +
+                "<p>Served by Caddy from PiDroid. Manage sites from the Web hosting panel or edit ~/www over SFTP.</p>\n"
     }
 }

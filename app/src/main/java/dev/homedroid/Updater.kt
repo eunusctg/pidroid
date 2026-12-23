@@ -313,7 +313,7 @@ object Updater {
             l.optString("sums").takeIf { it.startsWith("https://") }, l.optString("apk").takeIf { it.startsWith("https://") },
         )?.let { return "App auto-update: $it" }
         return installLatest(ctx, auto = true)?.let { "App auto-update: $it" }
-            ?: "App auto-update: installing piDroid ${l.optString("version")}"
+            ?: "App auto-update: installing PiDroid ${l.optString("version")}"
     }
 
     /** Installs an APK uploaded from the browser. */
@@ -356,7 +356,7 @@ object Updater {
         // Android 10 leaves signingInfo empty for archives unless GET_SIGNATURES is asked for too.
         val info = pm.getPackageArchiveInfo(apk.path, PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES)
             ?: throw IOException("That file isn't an Android app")
-        if (info.packageName != ctx.packageName) throw IOException("That APK is ${info.packageName}, not piDroid")
+        if (info.packageName != ctx.packageName) throw IOException("That APK is ${info.packageName}, not PiDroid")
         val mine = installed(ctx)
         if (UpdaterCore.isDowngrade(versionCode(info), versionCode(mine))) {
             throw IOException("That APK is an older version (${info.versionName}); Android won't downgrade")
@@ -409,7 +409,7 @@ object Updater {
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 15_000
         conn.readTimeout = 30_000
-        conn.setRequestProperty("User-Agent", "piDroid/${installed(ctx).versionName}")
+        conn.setRequestProperty("User-Agent", "PiDroid/${installed(ctx).versionName}")
         conn.setRequestProperty("Accept", if ("api.github.com" in url) "application/vnd.github+json" else "application/octet-stream")
         if (conn.responseCode != 200) throw IOException("${conn.responseCode} from ${URL(url).host}")
         return conn
@@ -465,7 +465,7 @@ object Updater {
                 NOTIFICATION_ID,
                 Notification.Builder(ctx, CHANNEL)
                     .setSmallIcon(R.drawable.ic_stat)
-                    .setContentTitle("piDroid update ready")
+                    .setContentTitle("PiDroid update ready")
                     .setContentText("Tap to install it")
                     .setContentIntent(tap)
                     .setAutoCancel(true)

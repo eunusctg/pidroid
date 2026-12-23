@@ -65,16 +65,28 @@ object BackgroundHelper {
     /** Schedules a short delayed foreground-service restart after task removal if not stopping. */
     fun scheduleRestartAlarm(ctx: Context, delayMs: Long = 1500L) {
         runCatching {
-            val intent = Intent(ctx.applicationContext, ServerService::class.java)
-            val flags = PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE
-            val pending = if (Build.VERSION.SDK_INT >= 26) {
-                PendingIntent.getForegroundService(ctx.applicationContext, RESTART_REQUEST_CODE, intent, flags)
-            } else {
-                PendingIntent.getService(ctx.applicationContext, RESTART_REQUEST_CODE, intent, flags)
-            }
+            val pending = restartPendingIntent(ctx, PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) ?: return
             val am = ctx.getSystemService(AlarmManager::class.java) ?: return
             val triggerAt = SystemClock.elapsedRealtime() + delayMs
             am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pending)
+        }
+    }
+
+    /** Cancels any pending restart alarm (for example, when the user explicitly stops the server). */
+    fun cancelRestartAlarm(ctx: Context) {
+        runCatching {
+            val pending = restartPendingIntent(ctx, PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE) ?: return
+            ctx.getSystemService(AlarmManager::class.java)?.cancel(pending)
+            pending.cancel()
+        }
+    }
+
+    private fun restartPendingIntent(ctx: Context, flags: Int): PendingIntent? {
+        val intent = Intent(ctx.applicationContext, ServerService::class.java)
+        return if (Build.VERSION.SDK_INT >= 26) {
+            PendingIntent.getForegroundService(ctx.applicationContext, RESTART_REQUEST_CODE, intent, flags)
+        } else {
+            PendingIntent.getService(ctx.applicationContext, RESTART_REQUEST_CODE, intent, flags)
         }
     }
 

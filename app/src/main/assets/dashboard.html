@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>piDroid</title>
+<title>PiDroid</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <script data-theme-init>/* Paint the saved theme before first render; the Appearance script applies everything else. */
 try {
@@ -1326,8 +1326,8 @@ main > section:not([hidden]), .grid > .card { animation: cardRise .32s cubic-bez
 
 <div id="loginView" class="login hidden">
   <form class="card" id="loginForm">
-    <div class="brand"><img src="/favicon.svg" alt="">piDroid</div>
-    <div class="muted">Enter the dashboard password shown in the piDroid app on your phone.</div>
+    <div class="brand"><img src="/favicon.svg" alt="">PiDroid</div>
+    <div class="muted">Enter the dashboard password shown in the PiDroid app on your phone.</div>
     <label class="field">Password<input id="password" type="password" autocomplete="current-password" required></label>
     <div id="loginError" class="hint" style="color:var(--bad)"></div>
     <button class="btn primary" type="submit" style="height:38px">Log in</button>
@@ -1337,7 +1337,7 @@ main > section:not([hidden]), .grid > .card { animation: cardRise .32s cubic-bez
 <div id="appView" class="shell hidden">
   <button id="navBackdrop" class="nav-backdrop" aria-label="Close navigation" tabindex="-1" hidden></button>
   <aside class="side" id="sidebar" aria-label="Main navigation" tabindex="-1">
-    <div class="brand"><img src="/favicon.svg" alt=""><span class="brand-name">piDroid</span><button class="btn ghost icon side-close" id="navClose" aria-label="Close navigation"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="brand"><img src="/favicon.svg" alt=""><span class="brand-name">PiDroid</span><button class="btn ghost icon side-close" id="navClose" aria-label="Close navigation"><svg class="i"><use href="#i-x"/></svg></button></div>
     <label class="nodesel hidden" data-nodewrap><span class="sr">Phone</span><select data-nodesel aria-label="Phone to manage"></select></label>
     <nav class="nav" aria-label="Sections">
       <!-- How to add a page, step 2: put one <a data-tab> inside the .ng-items of the right group (or add a new .ng group).
@@ -1399,7 +1399,7 @@ main > section:not([hidden]), .grid > .card { animation: cardRise .32s cubic-bez
   </aside>
   <header class="top">
     <button class="btn ghost icon" id="navToggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button>
-    <div class="brand"><img src="/favicon.svg" alt="">piDroid</div>
+    <div class="brand"><img src="/favicon.svg" alt="">PiDroid</div>
     <a href="/" class="btn ghost icon solo-only" data-dl="openDashboard" title="Open dashboard" aria-label="Open dashboard"><svg class="i"><use href="#i-overview"/></svg></a>
     <button class="btn ghost icon" id="sidebarCollapse" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="sidebar"><svg class="i"><use href="#i-menu"/></svg></button>
     <span class="context-label">Workspace <b>/</b></span>
@@ -1817,7 +1817,7 @@ main > section:not([hidden]), .grid > .card { animation: cardRise .32s cubic-bez
       <div class="two">
         <div class="card pad stack"><div class="row"><b class="grow">Your address</b><span class="mono badge plain" id="fwYou" style="font-size:var(--text-sm)">…</span></div>
           <div class="hint">How rules are checked, in plain words:</div>
-          <ol class="hint" style="margin:0;padding-left:20px;display:grid;gap:6px"><li>The piDroid control panel on this phone is <b>always let in</b>, so you can’t lock yourself out of the phone. Tunnels, Tailscale and other programs on the phone appear as <span class="mono">127.0.0.1</span> and follow the rules below, so Allow that address to let them in.</li>
+          <ol class="hint" style="margin:0;padding-left:20px;display:grid;gap:6px"><li>The PiDroid control panel on this phone is <b>always let in</b>, so you can’t lock yourself out of the phone. Tunnels, Tailscale and other programs on the phone appear as <span class="mono">127.0.0.1</span> and follow the rules below, so Allow that address to let them in.</li>
             <li>If a <b>Deny</b> rule matches a visitor’s address, they are blocked. Deny always wins, so the order of the rules doesn’t matter.</li>
             <li>If there are <b>Allow</b> rules for a part (dashboard or web sites), only addresses matching one of them get in. With no Allow rules, everyone who isn’t denied gets in.</li></ol></div>
         <div class="card pad stack"><b>Try an address</b><input id="fwTestIp" data-input="fwTest" class="mono" placeholder="203.0.113.7" aria-label="Address to test" spellcheck="false" autocomplete="off"><div id="fwTestOut" class="row" style="flex-wrap:wrap"></div>
@@ -1843,7 +1843,7 @@ main > section:not([hidden]), .grid > .card { animation: cardRise .32s cubic-bez
     </section>
 
     <section data-view="mcp" class="hidden">
-      <div class="page-head"><div class="grow"><h1>MCP</h1><div class="sub">Let AI assistants such as Claude, Cursor and VS Code look after this phone through the Model Context Protocol, or ask the built-in agent yourself.</div></div><a class="btn ghost sm" href="https://homedroid.seltiv.com/guides/mcp/" target="_blank" rel="noopener">Video guide</a></div>
+      <div class="page-head"><div class="grow"><h1>MCP</h1><div class="sub">Let AI assistants such as Claude, Cursor and VS Code look after this phone through the Model Context Protocol, or ask the built-in agent yourself.</div></div><a class="btn ghost sm" href="https://github.com/eunusctg/pidroid/tree/main/docs/guides/mcp/" target="_blank" rel="noopener">Video guide</a></div>
       <div id="mcpSettings"><div class="grid"><div class="card pad"><div class="skeleton" style="height:18px;width:50%"></div><div class="skeleton" style="height:14px;width:80%;margin-top:12px"></div></div><div class="card pad"><div class="skeleton" style="height:18px;width:50%"></div><div class="skeleton" style="height:14px;width:80%;margin-top:12px"></div></div></div></div>
       <div id="mcpSetup">
         <h2>Server addresses</h2><div id="mcpEndpoints"></div>
@@ -1864,26 +1864,26 @@ main > section:not([hidden]), .grid > .card { animation: cardRise .32s cubic-bez
     </section>
 
     <section data-view="desktop" class="hidden">
-      <div class="page-head"><div class="grow"><h1>Desktop &amp; MacroPads</h1><div class="sub">Pair your computers with the phone: run MacroPads keys on them, and use the phone’s camera as a webcam.</div></div><a class="btn ghost sm" href="https://homedroid.seltiv.com/guides/desktop/" target="_blank" rel="noopener">Video guide</a>
+      <div class="page-head"><div class="grow"><h1>Desktop &amp; MacroPads</h1><div class="sub">Pair your computers with the phone: run MacroPads keys on them, and use the phone’s camera as a webcam.</div></div><a class="btn ghost sm" href="https://github.com/eunusctg/pidroid/tree/main/docs/guides/desktop/" target="_blank" rel="noopener">Video guide</a>
         <button class="btn primary" data-act="dkPair"><svg class="i"><use href="#i-plus"/></svg>Pair a computer</button></div>
       <div id="dkPair" style="margin-bottom:16px"></div>
       <h2 style="margin-top:0">Your computers</h2>
       <div id="dkComputers"><div class="card pad"><div class="skeleton" style="width:50%"></div></div></div>
       <div class="card pad" style="margin-top:16px"><div class="row" style="align-items:flex-start;gap:12px"><svg class="i" style="margin-top:3px;color:var(--accent)"><use href="#i-camera"/></svg><div><b>Use the phone as a webcam</b>
-        <div class="hint" style="margin-top:4px">Pair a computer, then on the phone open <b>MacroPads</b> → <b>Your computers</b> and choose <b>Enable Desktop webcam</b> (it asks for camera permission and keeps a notification while it is ready). Then pick the phone as the camera in piDroid Desktop. Stop IPCam capture first: only one of them can use the camera at a time. The webcam can’t be turned on from this dashboard because the phone has to grant camera access itself.</div></div></div></div>
+        <div class="hint" style="margin-top:4px">Pair a computer, then on the phone open <b>MacroPads</b> → <b>Your computers</b> and choose <b>Enable Desktop webcam</b> (it asks for camera permission and keeps a notification while it is ready). Then pick the phone as the camera in PiDroid Desktop. Stop IPCam capture first: only one of them can use the camera at a time. The webcam can’t be turned on from this dashboard because the phone has to grant camera access itself.</div></div></div></div>
       <h2>MacroPads deck</h2>
       <div id="mpEditor"><div class="card pad"><div class="skeleton" style="height:240px"></div></div></div>
     </section>
 
     <section data-view="mail" class="hidden">
-      <div class="page-head"><div class="grow"><h1>Mail</h1><div class="sub">Your own email on this phone: a mail server for your domain, with the DNS records, accounts and mail app settings to go with it.</div></div><a class="btn ghost sm" href="https://homedroid.seltiv.com/guides/mail/" target="_blank" rel="noopener">Video guide</a>
-        <a class="btn" href="https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/mail.md" target="_blank" rel="noopener"><svg class="i"><use href="#i-book"/></svg>Guide</a></div>
+      <div class="page-head"><div class="grow"><h1>Mail</h1><div class="sub">Your own email on this phone: a mail server for your domain, with the DNS records, accounts and mail app settings to go with it.</div></div><a class="btn ghost sm" href="https://github.com/eunusctg/pidroid/tree/main/docs/guides/mail/" target="_blank" rel="noopener">Video guide</a>
+        <a class="btn" href="https://github.com/eunusctg/pidroid/blob/main/docs/guides/mail.md" target="_blank" rel="noopener"><svg class="i"><use href="#i-book"/></svg>Guide</a></div>
       <div id="mailBody"><div class="grid"><div class="card pad"><div class="skeleton" style="height:18px;width:50%"></div><div class="skeleton" style="height:14px;width:80%;margin-top:12px"></div></div></div></div>
     </section>
 
     <section data-view="repeater" class="hidden">
-      <div class="page-head"><div class="grow"><h1>Wi-Fi repeater</h1><div class="sub">Share this phone’s internet with other devices through its own Wi-Fi network and a built-in proxy. No root needed.</div></div><a class="btn ghost sm" href="https://homedroid.seltiv.com/guides/wifi-repeater/" target="_blank" rel="noopener">Video guide</a>
-        <a class="btn" href="https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/wifi-repeater.md" target="_blank" rel="noopener"><svg class="i"><use href="#i-book"/></svg>Guide</a></div>
+      <div class="page-head"><div class="grow"><h1>Wi-Fi repeater</h1><div class="sub">Share this phone’s internet with other devices through its own Wi-Fi network and a built-in proxy. No root needed.</div></div><a class="btn ghost sm" href="https://github.com/eunusctg/pidroid/tree/main/docs/guides/wifi-repeater/" target="_blank" rel="noopener">Video guide</a>
+        <a class="btn" href="https://github.com/eunusctg/pidroid/blob/main/docs/guides/wifi-repeater.md" target="_blank" rel="noopener"><svg class="i"><use href="#i-book"/></svg>Guide</a></div>
       <div class="stack"><div id="rpHead"><div class="card pad"><div class="skeleton" style="height:18px;width:50%"></div></div></div>
         <div class="rpgrid"><div class="stack"><div id="rpNet"></div><div id="rpProxy"></div></div><div class="stack"><div id="rpQr"></div><div id="rpClients"></div></div></div>
         <div id="rpHow"></div><div id="rpLimits"></div></div>
@@ -1902,7 +1902,7 @@ main > section:not([hidden]), .grid > .card { animation: cardRise .32s cubic-bez
     </section>
 
     <section data-view="root" class="hidden">
-      <div class="page-head"><div class="grow"><h1 id="rtTitle">Root features</h1><div class="sub" id="rtSub">Extra features for phones rooted with Magisk, KernelSU or APatch. Everything is off until you turn it on, and piDroid never roots a phone itself.</div></div></div>
+      <div class="page-head"><div class="grow"><h1 id="rtTitle">Root features</h1><div class="sub" id="rtSub">Extra features for phones rooted with Magisk, KernelSU or APatch. Everything is off until you turn it on, and PiDroid never roots a phone itself.</div></div></div>
       <div class="stack"><div id="rtHead"><div class="card pad"><div class="skeleton" style="height:18px;width:50%"></div></div></div>
         <div id="rtFeatures" class="stack"></div></div>
     </section>
@@ -2000,7 +2000,7 @@ const DASH_ROWS = [
 // ---- rows begin
 // 01-static
   ['Skip to content', 'Ir para o conteúdo', 'تخطَّ إلى المحتوى', 'Перейти к содержимому'],
-  ['Enter the dashboard password shown in the piDroid app on your phone.', 'Digite a senha do painel exibida no app piDroid do seu celular.', 'أدخل كلمة مرور لوحة التحكم الظاهرة في تطبيق piDroid على هاتفك.', 'Введите пароль панели, показанный в приложении piDroid на телефоне.'],
+  ['Enter the dashboard password shown in the PiDroid app on your phone.', 'Digite a senha do painel exibida no app PiDroid do seu celular.', 'أدخل كلمة مرور لوحة التحكم الظاهرة في تطبيق PiDroid على هاتفك.', 'Введите пароль панели, показанный в приложении PiDroid на телефоне.'],
   ['Password', 'Senha', 'كلمة المرور', 'Пароль'],
   ['Show password', 'Mostrar senha', 'إظهار كلمة المرور', 'Показать пароль'],
   ['Log in', 'Entrar', 'تسجيل الدخول', 'Войти'],
@@ -2301,7 +2301,7 @@ const DASH_ROWS = [
   ['Choose which addresses may open the dashboard and your web sites.', 'Escolha quais endereços podem abrir o painel e seus sites.', 'اختر العناوين المسموح لها بفتح لوحة التحكم ومواقعك.', 'Выберите, каким адресам разрешено открывать панель и ваши сайты.'],
   ['Your address', 'Seu endereço', 'عنوانك', 'Ваш адрес'],
   ['How rules are checked, in plain words:', 'Como as regras são verificadas, em palavras simples:', 'كيف تُفحص القواعد، بعبارات بسيطة:', 'Как проверяются правила, простыми словами:'],
-  ['The piDroid control panel on this phone is <b>always let in</b>, so you can’t lock yourself out of the phone. Tunnels, Tailscale and other programs on the phone appear as <span>127.0.0.1</span> and follow the rules below, so Allow that address to let them in.', 'O painel de controle do piDroid neste celular <b>sempre é admitido</b>, para que você não se bloqueie fora do celular. Túneis, o Tailscale e outros programas no celular aparecem como <span>127.0.0.1</span> e seguem as regras abaixo; então permita esse endereço para deixá-los entrar.', 'لوحة تحكم piDroid على هذا الهاتف <b>مسموح لها دائمًا</b>، فلا تحجب نفسك عن الهاتف. تظهر الأنفاق وTailscale والبرامج الأخرى على الهاتف باسم <span>127.0.0.1</span> وتتبع القواعد أدناه، لذا اسمح بهذا العنوان لإدخالها.', 'Панель управления piDroid на этом телефоне <b>пускается всегда</b>, чтобы вы не заблокировали себе доступ к телефону. Туннели, Tailscale и другие программы на телефоне видны как <span>127.0.0.1</span> и подчиняются правилам ниже, поэтому разрешите этот адрес, чтобы их пускать.'],
+  ['The PiDroid control panel on this phone is <b>always let in</b>, so you can’t lock yourself out of the phone. Tunnels, Tailscale and other programs on the phone appear as <span>127.0.0.1</span> and follow the rules below, so Allow that address to let them in.', 'O painel de controle do PiDroid neste celular <b>sempre é admitido</b>, para que você não se bloqueie fora do celular. Túneis, o Tailscale e outros programas no celular aparecem como <span>127.0.0.1</span> e seguem as regras abaixo; então permita esse endereço para deixá-los entrar.', 'لوحة تحكم PiDroid على هذا الهاتف <b>مسموح لها دائمًا</b>، فلا تحجب نفسك عن الهاتف. تظهر الأنفاق وTailscale والبرامج الأخرى على الهاتف باسم <span>127.0.0.1</span> وتتبع القواعد أدناه، لذا اسمح بهذا العنوان لإدخالها.', 'Панель управления PiDroid на этом телефоне <b>пускается всегда</b>, чтобы вы не заблокировали себе доступ к телефону. Туннели, Tailscale и другие программы на телефоне видны как <span>127.0.0.1</span> и подчиняются правилам ниже, поэтому разрешите этот адрес, чтобы их пускать.'],
   ['If a <b>Deny</b> rule matches a visitor’s address, they are blocked. Deny always wins, so the order of the rules doesn’t matter.', 'Se uma regra de <b>Bloqueio</b> corresponder ao endereço de um visitante, ele é bloqueado. O bloqueio sempre vence, então a ordem das regras não importa.', 'إذا طابقت قاعدة <b>حظر</b> عنوان زائر فإنه يُحظر. الحظر يتغلب دائمًا، فلا يهم ترتيب القواعد.', 'Если правило <b>«Запретить»</b> подходит под адрес посетителя, он блокируется. Запрет всегда главнее, поэтому порядок правил не важен.'],
   ['If there are <b>Allow</b> rules for a part (dashboard or web sites), only addresses matching one of them get in. With no Allow rules, everyone who isn’t denied gets in.', 'Se houver regras de <b>Permissão</b> para uma parte (painel ou sites), só entram os endereços que correspondem a uma delas. Sem regras de Permissão, entram todos os que não foram bloqueados.', 'إذا وُجدت قواعد <b>سماح</b> لجزء ما (لوحة التحكم أو المواقع) فلا يدخل إلا من يطابق إحداها. وبدون قواعد سماح يدخل كل من لم يُحظر.', 'Если для части (панели или сайтов) есть правила <b>«Разрешить»</b>, пускаются только адреса, подходящие под одно из них. Без правил «Разрешить» пускают всех, кто не запрещён.'],
   ['Try an address', 'Teste um endereço', 'جرّب عنوانًا', 'Проверить адрес'],
@@ -2331,7 +2331,7 @@ const DASH_ROWS = [
   ['Pair a computer', 'Parear um computador', 'اقتران بكمبيوتر', 'Подключить компьютер'],
   ['Your computers', 'Seus computadores', 'حواسيبك', 'Ваши компьютеры'],
   ['Use the phone as a webcam', 'Use o celular como webcam', 'استخدم الهاتف ككاميرا ويب', 'Телефон как веб-камера'],
-  ['Pair a computer, then on the phone open <b>MacroPads</b> → <b>Your computers</b> and choose <b>Enable Desktop webcam</b> (it asks for camera permission and keeps a notification while it is ready). Then pick the phone as the camera in piDroid Desktop. Stop IPCam capture first: only one of them can use the camera at a time. The webcam can’t be turned on from this dashboard because the phone has to grant camera access itself.', 'Pareie um computador e, no celular, abra <b>MacroPads</b> → <b>Seus computadores</b> e escolha <b>Ativar webcam do Desktop</b> (ele pede permissão de câmera e mantém uma notificação enquanto estiver pronto). Depois escolha o celular como câmera no piDroid Desktop. Pare antes a captura da IPCam: só uma delas pode usar a câmera por vez. A webcam não pode ser ligada por este painel porque o próprio celular precisa conceder o acesso à câmera.', 'اقرن حاسوبًا، ثم افتح على الهاتف <b>MacroPads</b> ← <b>حواسيبك</b> واختر <b>تفعيل كاميرا ويب سطح المكتب</b> (يطلب إذن الكاميرا ويُبقي إشعارًا ما دام جاهزًا). ثم اختر الهاتف ككاميرا في piDroid Desktop. أوقف التقاط IPCam أولًا: لا يستطيع استخدام الكاميرا إلا أحدهما في كل مرة. لا يمكن تشغيل كاميرا الويب من لوحة التحكم هذه لأن الهاتف نفسه يجب أن يمنح إذن الكاميرا.', 'Подключите компьютер, затем на телефоне откройте <b>MacroPads</b> → <b>Ваши компьютеры</b> и выберите <b>Включить веб-камеру для компьютера</b> (потребуется разрешение на камеру, а пока она готова, висит уведомление). Затем выберите телефон как камеру в piDroid Desktop. Сначала остановите съёмку IPCam: камеру может использовать только что-то одно. Включить веб-камеру из этой панели нельзя, так как доступ к камере должен выдать сам телефон.'],
+  ['Pair a computer, then on the phone open <b>MacroPads</b> → <b>Your computers</b> and choose <b>Enable Desktop webcam</b> (it asks for camera permission and keeps a notification while it is ready). Then pick the phone as the camera in PiDroid Desktop. Stop IPCam capture first: only one of them can use the camera at a time. The webcam can’t be turned on from this dashboard because the phone has to grant camera access itself.', 'Pareie um computador e, no celular, abra <b>MacroPads</b> → <b>Seus computadores</b> e escolha <b>Ativar webcam do Desktop</b> (ele pede permissão de câmera e mantém uma notificação enquanto estiver pronto). Depois escolha o celular como câmera no PiDroid Desktop. Pare antes a captura da IPCam: só uma delas pode usar a câmera por vez. A webcam não pode ser ligada por este painel porque o próprio celular precisa conceder o acesso à câmera.', 'اقرن حاسوبًا، ثم افتح على الهاتف <b>MacroPads</b> ← <b>حواسيبك</b> واختر <b>تفعيل كاميرا ويب سطح المكتب</b> (يطلب إذن الكاميرا ويُبقي إشعارًا ما دام جاهزًا). ثم اختر الهاتف ككاميرا في PiDroid Desktop. أوقف التقاط IPCam أولًا: لا يستطيع استخدام الكاميرا إلا أحدهما في كل مرة. لا يمكن تشغيل كاميرا الويب من لوحة التحكم هذه لأن الهاتف نفسه يجب أن يمنح إذن الكاميرا.', 'Подключите компьютер, затем на телефоне откройте <b>MacroPads</b> → <b>Ваши компьютеры</b> и выберите <b>Включить веб-камеру для компьютера</b> (потребуется разрешение на камеру, а пока она готова, висит уведомление). Затем выберите телефон как камеру в PiDroid Desktop. Сначала остановите съёмку IPCam: камеру может использовать только что-то одно. Включить веб-камеру из этой панели нельзя, так как доступ к камере должен выдать сам телефон.'],
   ['MacroPads deck', 'Painel do MacroPads', 'لوحة MacroPads', 'Панель MacroPads'],
   ['Your own email on this phone: a mail server for your domain, with the DNS records, accounts and mail app settings to go with it.', 'Seu próprio e-mail neste celular: um servidor de e-mail para o seu domínio, com os registros DNS, as contas e as configurações do app de e-mail.', 'بريدك الإلكتروني الخاص على هذا الهاتف: خادم بريد لنطاقك مع سجلات DNS والحسابات وإعدادات تطبيق البريد.', 'Собственная почта на этом телефоне: почтовый сервер для вашего домена с DNS-записями, аккаунтами и настройками почтовых приложений.'],
   ['Guide', 'Guia', 'الدليل', 'Руководство'],
@@ -2434,7 +2434,7 @@ const DASH_ROWS = [
   ['Take photo', 'Tirar foto', 'التقاط صورة', 'Сделать снимок'],
   ['IPCam page', 'Página da IPCam', 'صفحة IPCam', 'Страница IPCam'],
   ['Preview', 'Prévia', 'معاينة', 'Просмотр'],
-  ['%1 · piDroid %2 · <span>%3</span> · certificate <span>%4</span>', '%1 · piDroid %2 · <span>%3</span> · certificado <span>%4</span>', '%1 · piDroid %2 · <span>%3</span> · الشهادة <span>%4</span>', '%1 · piDroid %2 · <span>%3</span> · сертификат <span>%4</span>'],
+  ['%1 · PiDroid %2 · <span>%3</span> · certificate <span>%4</span>', '%1 · PiDroid %2 · <span>%3</span> · certificado <span>%4</span>', '%1 · PiDroid %2 · <span>%3</span> · الشهادة <span>%4</span>', '%1 · PiDroid %2 · <span>%3</span> · сертификат <span>%4</span>'],
   ['Rename', 'Renomear', 'إعادة تسمية', 'Переименовать'],
   ['online', 'online', 'متصل', 'в сети'],
   ['normal', 'normal', 'طبيعية', 'в норме'],
@@ -2454,7 +2454,7 @@ const DASH_ROWS = [
   ['failed', 'falhou', 'فشل', 'ошибка'],
   ['%1 · Android %2 · up %3', '%1 · Android %2 · ativo há %3', '%1 · Android %2 · يعمل منذ %3', '%1 · Android %2 · работает %3'],
   ['%1 services running · up %2', '%1 serviços em execução · ativo há %2', '%1 خدمات تعمل · يعمل منذ %2', 'Работает служб: %1 · работает %2'],
-  ['piDroid\'s servers · %1 cores', 'Servidores do piDroid · %1 núcleos', 'خوادم piDroid · %1 أنوية', 'Серверы piDroid · ядер: %1'],
+  ['PiDroid\'s servers · %1 cores', 'Servidores do PiDroid · %1 núcleos', 'خوادم PiDroid · %1 أنوية', 'Серверы PiDroid · ядер: %1'],
   ['CPU · battery %1 · %2', 'CPU · bateria %1 · %2', 'المعالج · البطارية %1 · %2', 'ЦП · батарея %1 · %2'],
   ['↑ %1 upload · whole phone', '↑ %1 de envio · celular inteiro', '↑ %1 رفع · الهاتف كله', '↑ %1 отдача · весь телефон'],
   ['%1 free', '%1 livres', '%1 متاحة', '%1 свободно'],
@@ -2623,7 +2623,7 @@ const DASH_ROWS = [
   ['Name ↓', 'Nome ↓', 'الاسم ↓', 'Имя ↓'],
   ['Download as zip', 'Baixar como zip', 'تنزيل كملف zip', 'Скачать как zip'],
   ['Rename or move', 'Renomear ou mover', 'إعادة تسمية أو نقل', 'Переименовать или переместить'],
-  ['<b>Remote access through Tailscale, Cloudflare Tunnel or a browser on the phone itself is blocked.</b> It arrives from <span>127.0.0.1</span>, which these rules block. Add <span>127.0.0.1</span> to the allowed addresses to keep it. The piDroid app on the phone always gets in.', '<b>O acesso remoto pelo Tailscale, pelo Cloudflare Tunnel ou por um navegador no próprio celular está bloqueado.</b> Ele chega de <span>127.0.0.1</span>, que estas regras bloqueiam. Adicione <span>127.0.0.1</span> aos endereços permitidos para mantê-lo. O app piDroid no celular sempre entra.', '<b>الوصول عن بُعد عبر Tailscale أو Cloudflare Tunnel أو متصفح على الهاتف نفسه محظور.</b> يصل من <span>127.0.0.1</span> الذي تحظره هذه القواعد. أضف <span>127.0.0.1</span> إلى العناوين المسموح بها للإبقاء عليه. يدخل تطبيق piDroid على الهاتف دائمًا.', '<b>Удалённый доступ через Tailscale, Cloudflare Tunnel или браузер на самом телефоне заблокирован.</b> Он приходит с адреса <span>127.0.0.1</span>, который эти правила блокируют. Добавьте <span>127.0.0.1</span> в разрешённые адреса, чтобы сохранить его. Приложение piDroid на телефоне пускается всегда.'],
+  ['<b>Remote access through Tailscale, Cloudflare Tunnel or a browser on the phone itself is blocked.</b> It arrives from <span>127.0.0.1</span>, which these rules block. Add <span>127.0.0.1</span> to the allowed addresses to keep it. The PiDroid app on the phone always gets in.', '<b>O acesso remoto pelo Tailscale, pelo Cloudflare Tunnel ou por um navegador no próprio celular está bloqueado.</b> Ele chega de <span>127.0.0.1</span>, que estas regras bloqueiam. Adicione <span>127.0.0.1</span> aos endereços permitidos para mantê-lo. O app PiDroid no celular sempre entra.', '<b>الوصول عن بُعد عبر Tailscale أو Cloudflare Tunnel أو متصفح على الهاتف نفسه محظور.</b> يصل من <span>127.0.0.1</span> الذي تحظره هذه القواعد. أضف <span>127.0.0.1</span> إلى العناوين المسموح بها للإبقاء عليه. يدخل تطبيق PiDroid على الهاتف دائمًا.', '<b>Удалённый доступ через Tailscale, Cloudflare Tunnel или браузер на самом телефоне заблокирован.</b> Он приходит с адреса <span>127.0.0.1</span>, который эти правила блокируют. Добавьте <span>127.0.0.1</span> в разрешённые адреса, чтобы сохранить его. Приложение PiDroid на телефоне пускается всегда.'],
   ['Allow %1', 'Permitir %1', 'السماح بـ %1', 'Разрешить %1'],
   ['Allow', 'Permitir', 'سماح', 'Разрешить'],
   ['Deny', 'Bloquear', 'حظر', 'Запретить'],
@@ -2774,18 +2774,18 @@ const DASH_ROWS = [
   ['Time taken', 'Tempo gasto', 'الزمن المستغرق', 'Затрачено'],
   ['From', 'Origem', 'المصدر', 'Откуда'],
   ['A viewer password is set.', 'Uma senha de visualização está definida.', 'كلمة مرور العرض معيّنة.', 'Пароль для просмотра задан.'],
-  ['piDroid %1 is available', 'O piDroid %1 está disponível', 'الإصدار %1 من piDroid متاح', 'Доступна версия piDroid %1'],
+  ['PiDroid %1 is available', 'O PiDroid %1 está disponível', 'الإصدار %1 من PiDroid متاح', 'Доступна версия PiDroid %1'],
   ['Installed: %1 · Latest release: %2, %3 · Checked %4', 'Instalada: %1 · Última versão: %2, %3 · Verificado às %4', 'المثبّت: %1 · آخر إصدار: %2، %3 · فُحص في %4', 'Установлена: %1 · Последний выпуск: %2, %3 · Проверено в %4'],
   ['Check now', 'Verificar agora', 'التحقق الآن', 'Проверить сейчас'],
   ['What\'s new in %1', 'Novidades da versão %1', 'الجديد في %1', 'Что нового в %1'],
   ['Download and install %1 (%2)', 'Baixar e instalar a %1 (%2)', 'تنزيل %1 وتثبيته (%2)', 'Скачать и установить %1 (%2)'],
   ['Install an APK file…', 'Instalar um arquivo APK…', 'تثبيت ملف APK…', 'Установить файл APK…'],
   ['Confirm the update on the phone:', 'Confirme a atualização no celular:', 'أكّد التحديث على الهاتف:', 'Подтвердите обновление на телефоне:'],
-  ['Android still needs your OK for this one, even with “Install app updates without asking” on. Tap the “piDroid update ready” notification, then <b>Update</b>. This page reloads when the new version is running.', 'O Android ainda precisa da sua confirmação para esta, mesmo com “Instalar atualizações do app sem perguntar” ativado. Toque na notificação “Atualização do piDroid pronta” e depois em <b>Atualizar</b>. Esta página recarrega quando a nova versão estiver rodando.', 'لا يزال Android يحتاج إلى موافقتك على هذا التحديث، حتى مع تفعيل «تثبيت تحديثات التطبيق دون سؤال». اضغط على إشعار «تحديث piDroid جاهز» ثم <b>تحديث</b>. تُعاد تحميل هذه الصفحة عند تشغيل الإصدار الجديد.', 'Android всё равно просит вашего подтверждения, даже при включённой опции «Устанавливать обновления приложения без запроса». Нажмите уведомление «Обновление piDroid готово», затем <b>Обновить</b>. Страница перезагрузится, когда новая версия запустится.'],
+  ['Android still needs your OK for this one, even with “Install app updates without asking” on. Tap the “PiDroid update ready” notification, then <b>Update</b>. This page reloads when the new version is running.', 'O Android ainda precisa da sua confirmação para esta, mesmo com “Instalar atualizações do app sem perguntar” ativado. Toque na notificação “Atualização do PiDroid pronta” e depois em <b>Atualizar</b>. Esta página recarrega quando a nova versão estiver rodando.', 'لا يزال Android يحتاج إلى موافقتك على هذا التحديث، حتى مع تفعيل «تثبيت تحديثات التطبيق دون سؤال». اضغط على إشعار «تحديث PiDroid جاهز» ثم <b>تحديث</b>. تُعاد تحميل هذه الصفحة عند تشغيل الإصدار الجديد.', 'Android всё равно просит вашего подтверждения, даже при включённой опции «Устанавливать обновления приложения без запроса». Нажмите уведомление «Обновление PiDroid готово», затем <b>Обновить</b>. Страница перезагрузится, когда новая версия запустится.'],
   ['Install app updates without asking', 'Instalar atualizações do app sem perguntar', 'تثبيت تحديثات التطبيق دون سؤال', 'Устанавливать обновления приложения без запроса'],
   ['Needs Android 12 or later. Android may still ask you to confirm on the phone.', 'Exige Android 12 ou mais recente. O Android ainda pode pedir que você confirme no celular.', 'يتطلب Android 12 أو أحدث. قد يطلب Android منك التأكيد على الهاتف مع ذلك.', 'Нужен Android 12 или новее. Android всё равно может попросить подтверждение на телефоне.'],
   ['Check for app updates daily and install them', 'Verificar atualizações do app todo dia e instalá-las', 'التحقق من تحديثات التطبيق يوميًا وتثبيتها', 'Проверять обновления приложения каждый день и устанавливать их'],
-  ['Installs a new piDroid version by itself. Needs the option above.', 'Instala sozinho uma nova versão do piDroid. Depende da opção acima.', 'يثبّت إصدارًا جديدًا من piDroid تلقائيًا. يتطلب الخيار أعلاه.', 'Сама устанавливает новую версию piDroid. Нужна опция выше.'],
+  ['Installs a new PiDroid version by itself. Needs the option above.', 'Instala sozinho uma nova versão do PiDroid. Depende da opção acima.', 'يثبّت إصدارًا جديدًا من PiDroid تلقائيًا. يتطلب الخيار أعلاه.', 'Сама устанавливает новую версию PiDroid. Нужна опция выше.'],
   ['Update modules automatically', 'Atualizar módulos automaticamente', 'تحديث الوحدات تلقائيًا', 'Обновлять модули автоматически'],
   ['Once a day, inside the window below, if updates are available', 'Uma vez por dia, dentro da janela abaixo, se houver atualizações', 'مرة واحدة يوميًا، ضمن النافذة أدناه، إذا توفرت تحديثات', 'Раз в день, в окне ниже, если есть обновления'],
   ['Start time', 'Horário de início', 'وقت البدء', 'Время начала'],
@@ -2800,9 +2800,9 @@ const DASH_ROWS = [
   ['Outdated modules update one by one, like <b>Update all</b>, once a day inside this window. Services pause briefly while they update.', 'Os módulos desatualizados são atualizados um a um, como em <b>Atualizar tudo</b>, uma vez por dia dentro desta janela. Os serviços pausam por pouco tempo enquanto atualizam.', 'تُحدَّث الوحدات القديمة واحدة تلو الأخرى، مثل <b>تحديث الكل</b>، مرة واحدة يوميًا ضمن هذه النافذة. تتوقف الخدمات مؤقتًا أثناء التحديث.', 'Устаревшие модули обновляются по одному, как при <b>Обновить все</b>, раз в день в этом окне. Службы ненадолго приостанавливаются на время обновления.'],
   ['Update window saved', 'Janela de atualização salva', 'تم حفظ نافذة التحديث', 'Окно обновления сохранено'],
   ['Choose at least one day', 'Escolha pelo menos um dia', 'اختر يومًا واحدًا على الأقل', 'Выберите хотя бы один день'],
-  ['Allow piDroid to install its own updates', 'Permitir que o piDroid instale as próprias atualizações', 'السماح لـ piDroid بتثبيت تحديثاته', 'Разрешить piDroid устанавливать собственные обновления'],
-  ['Android needs “Install unknown apps” turned on for piDroid before it can update. piDroid uses it only to install its own updates, which are checked against the release’s SHA256SUMS and must be signed with the same key as this app. It installs nothing else, and Android still asks you to confirm each update on the phone.', 'O Android precisa que “Instalar apps desconhecidos” esteja ativado para o piDroid antes de atualizar. O piDroid usa isso apenas para instalar as próprias atualizações, que são verificadas com o SHA256SUMS da versão e precisam ser assinadas com a mesma chave deste app. Ele não instala mais nada, e o Android ainda pede que você confirme cada atualização no celular.', 'يحتاج Android إلى تفعيل «تثبيت التطبيقات غير المعروفة» لـ piDroid قبل أن يتمكن من التحديث. يستخدم piDroid ذلك لتثبيت تحديثاته فقط، وهي تُفحص مقابل SHA256SUMS الخاص بالإصدار ويجب أن تكون موقّعة بالمفتاح نفسه الذي وُقّع به هذا التطبيق. لا يثبّت أي شيء آخر، وما زال Android يطلب منك تأكيد كل تحديث على الهاتف.', 'Чтобы обновиться, piDroid нужно разрешение Android «Установка неизвестных приложений». piDroid использует его только для установки собственных обновлений: они проверяются по SHA256SUMS выпуска и должны быть подписаны тем же ключом, что и это приложение. Больше ничего он не устанавливает, а Android по-прежнему просит подтвердить каждое обновление на телефоне.'],
-  ['On the phone: Settings, Apps, piDroid, Install unknown apps, then turn on Allow from this source.', 'No celular: Configurações, Apps, piDroid, Instalar apps desconhecidos e ative Permitir desta fonte.', 'على الهاتف: الإعدادات، التطبيقات، piDroid، تثبيت التطبيقات غير المعروفة، ثم فعّل «السماح من هذا المصدر».', 'На телефоне: Настройки, Приложения, piDroid, Установка неизвестных приложений, затем включите «Разрешить установку из этого источника».'],
+  ['Allow PiDroid to install its own updates', 'Permitir que o PiDroid instale as próprias atualizações', 'السماح لـ PiDroid بتثبيت تحديثاته', 'Разрешить PiDroid устанавливать собственные обновления'],
+  ['Android needs “Install unknown apps” turned on for PiDroid before it can update. PiDroid uses it only to install its own updates, which are checked against the release’s SHA256SUMS and must be signed with the same key as this app. It installs nothing else, and Android still asks you to confirm each update on the phone.', 'O Android precisa que “Instalar apps desconhecidos” esteja ativado para o PiDroid antes de atualizar. O PiDroid usa isso apenas para instalar as próprias atualizações, que são verificadas com o SHA256SUMS da versão e precisam ser assinadas com a mesma chave deste app. Ele não instala mais nada, e o Android ainda pede que você confirme cada atualização no celular.', 'يحتاج Android إلى تفعيل «تثبيت التطبيقات غير المعروفة» لـ PiDroid قبل أن يتمكن من التحديث. يستخدم PiDroid ذلك لتثبيت تحديثاته فقط، وهي تُفحص مقابل SHA256SUMS الخاص بالإصدار ويجب أن تكون موقّعة بالمفتاح نفسه الذي وُقّع به هذا التطبيق. لا يثبّت أي شيء آخر، وما زال Android يطلب منك تأكيد كل تحديث على الهاتف.', 'Чтобы обновиться, PiDroid нужно разрешение Android «Установка неизвестных приложений». PiDroid использует его только для установки собственных обновлений: они проверяются по SHA256SUMS выпуска и должны быть подписаны тем же ключом, что и это приложение. Больше ничего он не устанавливает, а Android по-прежнему просит подтвердить каждое обновление на телефоне.'],
+  ['On the phone: Settings, Apps, PiDroid, Install unknown apps, then turn on Allow from this source.', 'No celular: Configurações, Apps, PiDroid, Instalar apps desconhecidos e ative Permitir desta fonte.', 'على الهاتف: الإعدادات، التطبيقات، PiDroid، تثبيت التطبيقات غير المعروفة، ثم فعّل «السماح من هذا المصدر».', 'На телефоне: Настройки, Приложения, PiDroid, Установка неизвестных приложений, затем включите «Разрешить установку из этого источника».'],
   ['Show on the phone', 'Mostrar no celular', 'العرض على الهاتف', 'Показать на телефоне'],
   ['Look at the phone: it explains this and opens the Android setting', 'Olhe o celular: ele explica isso e abre a configuração do Android', 'انظر إلى الهاتف: سيشرح ذلك ويفتح إعداد Android', 'Посмотрите на телефон: там это объяснено и открывается настройка Android'],
   ['Android asks you to confirm each update on the phone. The server restarts on the new version by itself; settings, apps and data are kept.', 'O Android pede que você confirme cada atualização no celular. O servidor reinicia sozinho na nova versão; configurações, apps e dados são mantidos.', 'يطلب Android منك تأكيد كل تحديث على الهاتف. يعيد الخادم التشغيل بالإصدار الجديد تلقائيًا؛ وتُحفظ الإعدادات والتطبيقات والبيانات.', 'Android просит подтверждать каждое обновление на телефоне. Сервер сам перезапускается на новой версии; настройки, приложения и данные сохраняются.'],
@@ -2989,10 +2989,10 @@ const DASH_ROWS = [
   ['Manual', 'Manual', 'يدوي', 'Вручную'],
   ['Nothing is set up yet. Pick modules and a drive above.', 'Nada foi configurado ainda. Escolha módulos e uma unidade acima.', 'لم يُعدّ شيء بعد. اختر وحدات وقرصًا أعلاه.', 'Пока ничего не настроено. Выберите модули и диск выше.'],
   ['Where backups are and how to restore', 'Onde ficam os backups e como restaurar', 'أين توجد النسخ الاحتياطية وكيف تُستعاد', 'Где хранятся копии и как восстановить'],
-  ['Each module’s backups are in its own folder inside the Homedroid backups folder on the drive.', 'Os backups de cada módulo ficam em uma pasta própria dentro da pasta Homedroid backups da unidade.', 'توجد النسخ الاحتياطية لكل وحدة في مجلد خاص بها داخل مجلد Homedroid backups على القرص.', 'Копии каждого модуля лежат в его собственной папке внутри папки Homedroid backups на диске.'],
+  ['Each module’s backups are in its own folder inside the PiDroid backups folder on the drive.', 'Os backups de cada módulo ficam em uma pasta própria dentro da pasta PiDroid backups da unidade.', 'توجد النسخ الاحتياطية لكل وحدة في مجلد خاص بها داخل مجلد PiDroid backups على القرص.', 'Копии каждого модуля лежат в его собственной папке внутри папки PiDroid backups на диске.'],
   ['A file is named after the module and the time it was made (UTC), and ends in', 'Cada arquivo leva o nome do módulo e a hora em que foi feito (UTC) e termina em', 'يحمل كل ملف اسم الوحدة ووقت إنشائه (بتوقيت UTC) وينتهي بالامتداد', 'Имя файла состоит из имени модуля и времени создания (UTC) и заканчивается на'],
-  ['It is the same archive piDroid uses to move a module to another phone: the module’s settings and database, and its library if you included it.', 'É o mesmo arquivo que o piDroid usa para mover um módulo para outro celular: as configurações e o banco de dados do módulo e, se você incluiu, a biblioteca.', 'هو الأرشيف نفسه الذي يستخدمه piDroid لنقل وحدة إلى هاتف آخر: إعدادات الوحدة وقاعدة بياناتها، ومكتبتها إن أدرجتها.', 'Это тот же архив, который piDroid использует для переноса модуля на другой телефон: настройки и база данных модуля и его библиотека, если вы её включили.'],
-  ['Older backups of the same module are deleted once there are more than you keep. Nothing outside the Homedroid backups folder is ever deleted.', 'Os backups mais antigos do mesmo módulo são excluídos quando passam do número que você mantém. Nada fora da pasta Homedroid backups é excluído.', 'تُحذف النسخ الأقدم من الوحدة نفسها عندما يتجاوز عددها ما تحتفظ به. لا يُحذف أي شيء خارج مجلد Homedroid backups.', 'Старые копии того же модуля удаляются, когда их становится больше, чем вы храните. Ничего за пределами папки Homedroid backups не удаляется.'],
+  ['It is the same archive PiDroid uses to move a module to another phone: the module’s settings and database, and its library if you included it.', 'É o mesmo arquivo que o PiDroid usa para mover um módulo para outro celular: as configurações e o banco de dados do módulo e, se você incluiu, a biblioteca.', 'هو الأرشيف نفسه الذي يستخدمه PiDroid لنقل وحدة إلى هاتف آخر: إعدادات الوحدة وقاعدة بياناتها، ومكتبتها إن أدرجتها.', 'Это тот же архив, который PiDroid использует для переноса модуля на другой телефон: настройки и база данных модуля и его библиотека, если вы её включили.'],
+  ['Older backups of the same module are deleted once there are more than you keep. Nothing outside the PiDroid backups folder is ever deleted.', 'Os backups mais antigos do mesmo módulo são excluídos quando passam do número que você mantém. Nada fora da pasta PiDroid backups é excluído.', 'تُحذف النسخ الأقدم من الوحدة نفسها عندما يتجاوز عددها ما تحتفظ به. لا يُحذف أي شيء خارج مجلد PiDroid backups.', 'Старые копии того же модуля удаляются, когда их становится больше, чем вы храните. Ничего за пределами папки PiDroid backups не удаляется.'],
   ['If the drive is missing or full, the backup is skipped and the reason shows above.', 'Se a unidade estiver ausente ou cheia, o backup é ignorado e o motivo aparece acima.', 'إذا كان القرص غير موجود أو ممتلئًا، يُتخطى النسخ الاحتياطي ويظهر السبب أعلاه.', 'Если диска нет или он заполнен, копия пропускается, а причина показывается выше.'],
   ['To restore, press Show backups on a module and then Restore next to a file. The current state is first kept in a file ending in .pre-restore.hdmove; it is never counted or deleted by the number you keep, and it can be restored too.', 'Para restaurar, toque em Mostrar backups em um módulo e depois em Restaurar ao lado de um arquivo. O estado atual é guardado antes em um arquivo que termina em .pre-restore.hdmove; ele nunca entra na contagem nem é excluído pelo número que você mantém, e também pode ser restaurado.', 'للاستعادة، اضغط على «عرض النسخ» في وحدة ثم على «استعادة» بجانب ملف. تُحفظ الحالة الحالية أولًا في ملف ينتهي بـ .pre-restore.hdmove؛ ولا يُحتسب ضمن العدد الذي تحتفظ به ولا يُحذف به، ويمكن استعادته أيضًا.', 'Чтобы восстановить, нажмите «Показать копии» у модуля, затем «Восстановить» рядом с файлом. Сначала текущее состояние сохраняется в файл с окончанием .pre-restore.hdmove; он не учитывается в числе хранимых копий, не удаляется по нему, и его тоже можно восстановить.'],
   ['Backups are not encrypted. They hold the module’s settings and database, which can include passwords, and other apps with access to the drive or to All files access can read them. Keep them on a drive only you use.', 'Os backups não são criptografados. Eles contêm as configurações e o banco de dados do módulo, que podem incluir senhas, e outros apps com acesso à unidade ou a Todos os arquivos podem lê-los. Guarde-os em uma unidade que só você usa.', 'النسخ الاحتياطية غير مشفّرة. وهي تحتوي على إعدادات الوحدة وقاعدة بياناتها، وقد تتضمن كلمات مرور، ويمكن للتطبيقات الأخرى التي لديها وصول إلى القرص أو إلى «كل الملفات» قراءتها. احتفظ بها على قرص لا يستخدمه غيرك.', 'Копии не шифруются. В них настройки и база данных модуля, где могут быть пароли, и их могут читать другие приложения с доступом к диску или ко всем файлам. Храните их на диске, которым пользуетесь только вы.'],
@@ -3017,7 +3017,7 @@ const DASH_ROWS = [
   ['On chosen days', 'Em dias escolhidos', 'في أيام محددة', 'В выбранные дни'],
   ['Uses this phone’s clock and time zone.', 'Usa o relógio e o fuso horário deste celular.', 'يستخدم ساعة هذا الهاتف ومنطقته الزمنية.', 'Используются часы и часовой пояс этого телефона.'],
   ['Backups kept for each module', 'Backups mantidos de cada módulo', 'عدد النسخ المحفوظة لكل وحدة', 'Сколько копий хранить для каждого модуля'],
-  ['Older backups of the same module are deleted, but only inside the Homedroid backups folder.', 'Os backups mais antigos do mesmo módulo são excluídos, mas só dentro da pasta Homedroid backups.', 'تُحذف النسخ الأقدم من الوحدة نفسها، ولكن داخل مجلد Homedroid backups فقط.', 'Старые копии того же модуля удаляются, но только внутри папки Homedroid backups.'],
+  ['Older backups of the same module are deleted, but only inside the PiDroid backups folder.', 'Os backups mais antigos do mesmo módulo são excluídos, mas só dentro da pasta PiDroid backups.', 'تُحذف النسخ الأقدم من الوحدة نفسها، ولكن داخل مجلد PiDroid backups فقط.', 'Старые копии того же модуля удаляются, но только внутри папки PiDroid backups.'],
   ['Include each module’s library', 'Incluir a biblioteca de cada módulo', 'تضمين مكتبة كل وحدة', 'Включать библиотеку каждого модуля'],
   ['Off by default: libraries (media, photos) can be many gigabytes. Modules without a library are not affected.', 'Desativado por padrão: bibliotecas (mídia, fotos) podem ter muitos gigabytes. Módulos sem biblioteca não são afetados.', 'متوقف افتراضيًا: قد تبلغ المكتبات (الوسائط والصور) عدة غيغابايتات. لا تتأثر الوحدات التي لا مكتبة لها.', 'По умолчанию выключено: библиотеки (медиа, фото) могут занимать много гигабайт. Модули без библиотеки это не касается.'],
   ['Discard changes', 'Descartar alterações', 'تجاهل التغييرات', 'Отменить изменения'],
@@ -3033,7 +3033,7 @@ const DASH_ROWS = [
   ['Starts after:', 'Inicia depois de:', 'يبدأ بعد:', 'Запускается после:'],
   ['Waits for these modules to accept connections before it starts', 'Espera esses módulos aceitarem conexões antes de iniciar', 'ينتظر حتى تقبل هذه الوحدات الاتصالات قبل أن يبدأ', 'Ждёт, пока эти модули начнут принимать соединения, и только потом запускается'],
   ['This module waits until the ticked modules accept connections before it starts. If one does not answer within a minute, it starts anyway. A module that is off or not installed is skipped.', 'Este módulo espera os módulos marcados aceitarem conexões antes de iniciar. Se algum não responder em um minuto, ele inicia mesmo assim. Um módulo desligado ou não instalado é ignorado.', 'تنتظر هذه الوحدة حتى تقبل الوحدات المحددة الاتصالات قبل أن تبدأ. إذا لم تستجب إحداها خلال دقيقة، تبدأ على أي حال. تُتجاهل الوحدة المطفأة أو غير المثبّتة.', 'Этот модуль ждёт, пока отмеченные модули начнут принимать соединения, и только потом запускается. Если один из них не ответит за минуту, модуль всё равно запустится. Выключенные и не установленные модули пропускаются.'],
-  ['Set by piDroid', 'Definido pelo piDroid', 'يحدده piDroid', 'Задано piDroid'],
+  ['Set by PiDroid', 'Definido pelo PiDroid', 'يحدده PiDroid', 'Задано PiDroid'],
   ['Already starts after this module', 'Já inicia depois deste módulo', 'يبدأ بالفعل بعد هذه الوحدة', 'Уже запускается после этого модуля'],
   ['Start order saved', 'Ordem de início salva', 'تم حفظ ترتيب البدء', 'Порядок запуска сохранён'],
 // 05-port-forwarding
@@ -3069,7 +3069,7 @@ const DASH_ROWS = [
   ['Rule added', 'Regra adicionada', 'تمت إضافة القاعدة', 'Правило добавлено'],
   ['Connections through this rule are closed and the port stops listening.', 'As conexões desta regra são encerradas e a porta deixa de escutar.', 'تُغلق الاتصالات عبر هذه القاعدة ويتوقف المنفذ عن الاستماع.', 'Соединения по этому правилу закрываются, порт перестаёт слушать.'],
   ['The listen port must be between 1024 and 65535', 'A porta de escuta deve estar entre 1024 e 65535', 'يجب أن يكون منفذ الاستماع بين 1024 و65535', 'Порт прослушивания должен быть от 1024 до 65535'],
-  ['That port is used by piDroid or one of its modules', 'Essa porta é usada pelo piDroid ou por um de seus módulos', 'هذا المنفذ يستخدمه piDroid أو إحدى وحداته', 'Этот порт занят piDroid или одним из его модулей'],
+  ['That port is used by PiDroid or one of its modules', 'Essa porta é usada pelo PiDroid ou por um de seus módulos', 'هذا المنفذ يستخدمه PiDroid أو إحدى وحداته', 'Этот порт занят PiDroid или одним из его модулей'],
   ['Another rule already listens on that port', 'Outra regra já escuta nessa porta', 'قاعدة أخرى تستمع على هذا المنفذ بالفعل', 'Другое правило уже слушает этот порт'],
   ['The destination port must be between 1 and 65535', 'A porta de destino deve estar entre 1 e 65535', 'يجب أن يكون منفذ الوجهة بين 1 و65535', 'Порт назначения должен быть от 1 до 65535'],
   ['Enter the address of the device to forward to', 'Informe o endereço do dispositivo de destino', 'أدخل عنوان الجهاز المراد التوجيه إليه', 'Введите адрес устройства, на которое нужно перенаправлять'],
@@ -3404,8 +3404,8 @@ addEventListener('scroll', closeMenu, true);
 // tests/dashboard-prefs.test.cjs can run it on its own. Rendering is in "Appearance" below.
 const PREFS_V = 1, PREFS_MAX_BYTES = 256 * 1024;
 const SKINS = [
-  {id: 'homedroid-dark', name: 'piDroid Dark', dark: true, bg: '#101114', surface: '#18191e', text: '#f0f1f5', accent: '#a6a2ff'},
-  {id: 'homedroid-light', name: 'piDroid Light', dark: false, bg: '#f6f7f9', surface: '#ffffff', text: '#15171c', accent: '#4f46e5'},
+  {id: 'homedroid-dark', name: 'PiDroid Dark', dark: true, bg: '#101114', surface: '#18191e', text: '#f0f1f5', accent: '#a6a2ff'},
+  {id: 'homedroid-light', name: 'PiDroid Light', dark: false, bg: '#f6f7f9', surface: '#ffffff', text: '#15171c', accent: '#4f46e5'},
   {id: 'oled', name: 'OLED Black', dark: true, bg: '#000000', surface: '#0b0b0d', text: '#e8e9ee', accent: '#8cb4ff'},
   {id: 'midnight', name: 'Midnight Blue', dark: true, bg: '#0a0f1f', surface: '#111a33', text: '#e9eeff', accent: '#7fa6ff'},
   {id: 'forest', name: 'Forest', dark: true, bg: '#0d1411', surface: '#141f1a', text: '#e8f2ec', accent: '#6fdc9a'},
@@ -4000,16 +4000,17 @@ const MODULE_LOGOS = new Set([
   'tailscale', 'vaultwarden', 'ytptube',
 ]);
 const MODULE_GLYPHS = new Map([
-  ['adminer', 'db'], ['ai', 'sparkle'], ['aria2', 'download'], ['camera', 'camera'], ['directus', 'db'], ['discourse', 'globe'],
+  ['aapanel', 'sliders'], ['adminer', 'db'], ['ai', 'sparkle'], ['aria2', 'download'], ['camera', 'camera'], ['conduit', 'chat'], ['coturn', 'net'],
+  ['directus', 'db'], ['discourse', 'globe'],
   ['dokuwiki', 'book'], ['drupal', 'layers'], ['flarum', 'chat'], ['freshrss', 'docs'], ['ghost', 'edit'], ['gitea', 'git'], ['gotify', 'mail'],
-  ['grav', 'sparkle'], ['kanboard', 'sliders'], ['linkding', 'pin'], ['mariadb', 'db'], ['mediawiki', 'book'], ['memos', 'edit'],
+  ['grav', 'sparkle'], ['kanboard', 'sliders'], ['linkding', 'pin'], ['livekit', 'video'], ['mariadb', 'db'], ['mediawiki', 'book'], ['memos', 'edit'], ['mirotalk', 'video'],
   ['mybb', 'chat'], ['n8n', 'flow'], ['navidrome', 'audio'], ['network', 'net'], ['ntfy', 'pulse'], ['opencart', 'globe'], ['ir', 'ir'],
-  ['phpmyadmin', 'db'], ['pocketbase', 'db'], ['postgresql', 'db'], ['qemu', 'terminal'], ['repeater', 'wifi'], ['roundcube', 'mail'], ['smf', 'chat'],
+  ['phpmyadmin', 'db'], ['pocketbase', 'db'], ['postgresql', 'db'], ['prosody', 'chat'], ['qemu', 'terminal'], ['repeater', 'wifi'], ['roundcube', 'mail'], ['rustfs', 'disk'], ['smf', 'chat'],
   ['solver', 'shield'], ['ssh', 'terminal'], ['teldrive', 'cloud'], ['tunnel', 'cloud'], ['uptime-kuma', 'pulse'], ['valkey', 'memory'],
   ['web', 'globe'], ['wol', 'power'], ['woocommerce', 'globe'],
 ]);
 const VIDEO_GUIDES = {tailscale: 'remote-access', tunnel: 'remote-access', adguard: 'adguard', mail: 'mail', stalwart: 'mail', prowlarr: 'media-automation', radarr: 'media-automation', sonarr: 'media-automation', seerr: 'media-automation', ai: 'ai', repeater: 'wifi-repeater', mcp: 'mcp', desktop: 'desktop'};
-const videoGuideLink = id => VIDEO_GUIDES[id] ? `<a class="btn ghost sm" href="https://homedroid.seltiv.com/guides/${VIDEO_GUIDES[id]}/" target="_blank" rel="noopener">Video guide</a>` : '';
+const videoGuideLink = id => VIDEO_GUIDES[id] ? `<a class="btn ghost sm" href="https://github.com/eunusctg/pidroid/tree/main/docs/guides/${VIDEO_GUIDES[id]}/" target="_blank" rel="noopener">Video guide</a>` : '';
 let modules = null, modCheckedNode = Symbol();
 function modUpdateTip(u) {
   if (!u) return '';
@@ -4072,25 +4073,25 @@ const localizedModules = {
     en: {
       description: 'Stream audiobooks and podcasts and sync your listening progress across devices.',
       note: 'Direct playback uses little CPU. Scans and audio conversion can use more.',
-      noticeSetup: 'First-run setup required — port 13378 stays closed until you set up the admin login in piDroid.',
+      noticeSetup: 'First-run setup required — port 13378 stays closed until you set up the admin login in PiDroid.',
       noticeReady: 'Admin account created; Audiobookshelf is now reachable on your network.',
     },
     'pt-BR': {
       description: 'Ouça audiolivros e podcasts e sincronize o progresso da reprodução entre dispositivos.',
       note: 'A reprodução direta usa pouca CPU. A análise da biblioteca e a conversão de áudio podem usar mais.',
-      noticeSetup: 'Configuração inicial pendente — a porta 13378 fica fechada até você criar o login de administrador no piDroid.',
+      noticeSetup: 'Configuração inicial pendente — a porta 13378 fica fechada até você criar o login de administrador no PiDroid.',
       noticeReady: 'Conta de administrador criada; o Audiobookshelf já está acessível na sua rede.',
     },
     ar: {
       description: 'استمع إلى الكتب الصوتية والبودكاست وزامن تقدّم الاستماع عبر أجهزتك.',
       note: 'يستخدم التشغيل المباشر قدرًا قليلًا من المعالج. قد يستهلك الفحص وتحويل الصوت المزيد.',
-      noticeSetup: 'الإعداد الأولي مطلوب — يبقى المنفذ 13378 مغلقًا حتى تُعدّ تسجيل دخول المسؤول في piDroid.',
+      noticeSetup: 'الإعداد الأولي مطلوب — يبقى المنفذ 13378 مغلقًا حتى تُعدّ تسجيل دخول المسؤول في PiDroid.',
       noticeReady: 'تم إنشاء حساب المسؤول؛ أصبح Audiobookshelf متاحًا الآن على شبكتك.',
     },
     ru: {
       description: 'Слушайте аудиокниги и подкасты и синхронизируйте прогресс между устройствами.',
       note: 'Прямое воспроизведение почти не нагружает процессор. Сканирование и конвертация аудио могут нагружать его сильнее.',
-      noticeSetup: 'Требуется первичная настройка — порт 13378 остаётся закрыт, пока вы не создадите логин администратора в piDroid.',
+      noticeSetup: 'Требуется первичная настройка — порт 13378 остаётся закрыт, пока вы не создадите логин администратора в PiDroid.',
       noticeReady: 'Аккаунт администратора создан; Audiobookshelf теперь доступен в вашей сети.',
     },
   },
@@ -4159,7 +4160,7 @@ const APP_LOGIN_COPY = {
   en: {
     button: 'Set up login',
     title: name => `Set up ${name} login`,
-    hintPort: (name, port) => `Port ${port} stays closed until a login is set. Create the admin username and password here and piDroid will open ${name} on your network automatically.`,
+    hintPort: (name, port) => `Port ${port} stays closed until a login is set. Create the admin username and password here and PiDroid will open ${name} on your network automatically.`,
     hintPlain: name => `Create the initial username and password for ${name}.`,
     username: 'Username',
     password: 'Password',
@@ -4175,7 +4176,7 @@ const APP_LOGIN_COPY = {
   'pt-BR': {
     button: 'Configurar login',
     title: name => `Configurar login do ${name}`,
-    hintPort: (name, port) => `A porta ${port} fica fechada até você definir um login. Crie o usuário e a senha de administrador aqui e o piDroid abrirá o ${name} na sua rede automaticamente.`,
+    hintPort: (name, port) => `A porta ${port} fica fechada até você definir um login. Crie o usuário e a senha de administrador aqui e o PiDroid abrirá o ${name} na sua rede automaticamente.`,
     hintPlain: name => `Crie o usuário e a senha iniciais para ${name}.`,
     username: 'Usuário',
     password: 'Senha',
@@ -4191,7 +4192,7 @@ const APP_LOGIN_COPY = {
   ar: {
     button: 'إعداد تسجيل الدخول',
     title: name => `إعداد تسجيل دخول ${name}`,
-    hintPort: (name, port) => `يبقى المنفذ ${port} مغلقًا حتى يتم تعيين تسجيل الدخول. أنشئ اسم المستخدم وكلمة المرور للمسؤول هنا وسيفتح piDroid تطبيق ${name} على شبكتك تلقائيًا.`,
+    hintPort: (name, port) => `يبقى المنفذ ${port} مغلقًا حتى يتم تعيين تسجيل الدخول. أنشئ اسم المستخدم وكلمة المرور للمسؤول هنا وسيفتح PiDroid تطبيق ${name} على شبكتك تلقائيًا.`,
     hintPlain: name => `أنشئ اسم المستخدم وكلمة المرور الأوليين لـ ${name}.`,
     username: 'اسم المستخدم',
     password: 'كلمة المرور',
@@ -4207,7 +4208,7 @@ const APP_LOGIN_COPY = {
   ru: {
     button: 'Настроить вход',
     title: name => `Настроить вход в ${name}`,
-    hintPort: (name, port) => `Порт ${port} остаётся закрытым, пока не создан логин. Создайте здесь имя пользователя и пароль администратора, и piDroid автоматически откроет ${name} в вашей сети.`,
+    hintPort: (name, port) => `Порт ${port} остаётся закрытым, пока не создан логин. Создайте здесь имя пользователя и пароль администратора, и PiDroid автоматически откроет ${name} в вашей сети.`,
     hintPlain: name => `Создайте начальные имя пользователя и пароль для ${name}.`,
     username: 'Имя пользователя',
     password: 'Пароль',
@@ -4372,7 +4373,7 @@ const minecraftServerCopy = {
     versionHint: 'Select any Paper release (1.17.1+); matching Java 17/21/25 installs automatically while world and settings stay.',
     versionFailed: 'Offline: could not load Paper releases from PaperMC.',
     switchTitle: 'Switch Paper version?',
-    switchText: 'piDroid will download Paper %1 and its required Java runtime while keeping your existing world and settings.',
+    switchText: 'PiDroid will download Paper %1 and its required Java runtime while keeping your existing world and settings.',
     downgradeTitle: 'Downgrade Paper version?',
     downgradeText: 'An existing world was found in your Minecraft folder. Worlds saved on %1 may not load cleanly after downgrading to %2.',
     switchConfirm: 'Switch version',
@@ -4444,7 +4445,7 @@ const minecraftServerCopy = {
     versionHint: 'Escolha qualquer versão do Paper (1.17.1+); o Java 17/21/25 certo é instalado mantendo seu mundo e ajustes.',
     versionFailed: 'Offline: não foi possível carregar as versões do Paper.',
     switchTitle: 'Trocar versão do Paper?',
-    switchText: 'O piDroid vai baixar o Paper %1 e o Java necessário mantendo seu mundo e suas configurações.',
+    switchText: 'O PiDroid vai baixar o Paper %1 e o Java necessário mantendo seu mundo e suas configurações.',
     downgradeTitle: 'Rebaixar versão do Paper?',
     downgradeText: 'Já existe um mundo na pasta do Minecraft. Mundos salvos em %1 podem não abrir corretamente após voltar para %2.',
     switchConfirm: 'Trocar versão',
@@ -4516,7 +4517,7 @@ const minecraftServerCopy = {
     versionHint: 'اختر أي إصدار Paper (1.17.1+)؛ يُثبّت Java 17 أو 21 أو 25 تلقائيًا مع بقاء العالم والإعدادات.',
     versionFailed: 'غير متصل: تعذّر تحميل إصدارات Paper من PaperMC.',
     switchTitle: 'تبديل إصدار Paper؟',
-    switchText: 'سيُنزّل piDroid إصدار Paper %1 وبيئة Java المطلوبة مع الحفاظ على العالم والإعدادات الحالية.',
+    switchText: 'سيُنزّل PiDroid إصدار Paper %1 وبيئة Java المطلوبة مع الحفاظ على العالم والإعدادات الحالية.',
     downgradeTitle: 'الرجوع إلى إصدار أقدم من Paper؟',
     downgradeText: 'تم العثور على عالم حالي في مجلد Minecraft. العوالم المحفوظة على %1 قد لا تُحمّل بشكل سليم بعد الرجوع إلى %2.',
     switchConfirm: 'تبديل الإصدار',
@@ -4588,7 +4589,7 @@ const minecraftServerCopy = {
     versionHint: 'Выберите любую версию Paper (1.17.1+); подходящая Java 17/21/25 установится автоматически, а мир и настройки сохранятся.',
     versionFailed: 'Нет сети: не удалось загрузить версии Paper с PaperMC.',
     switchTitle: 'Сменить версию Paper?',
-    switchText: 'piDroid скачает Paper %1 и нужную среду Java, сохранив текущий мир и настройки.',
+    switchText: 'PiDroid скачает Paper %1 и нужную среду Java, сохранив текущий мир и настройки.',
     downgradeTitle: 'Откатить версию Paper?',
     downgradeText: 'В папке Minecraft найден существующий мир. Миры, сохранённые на %1, могут не открыться после отката на %2.',
     switchConfirm: 'Сменить версию',
@@ -5402,7 +5403,7 @@ function startOrderRows(x, apps) {
 function startOrderDialog(x) {
   const dlg = $('#modal'), form = $('#modalForm');
   const row = r => `<label class="check"><input type="checkbox" name="after" value="${esc(r.id)}"${r.on || r.fixed ? ' checked' : ''}${r.fixed || (r.blocked && !r.on) ? ' disabled' : ''}>
-    <span><span translate="no">${esc(r.name)}</span>${r.fixed ? '<br><span class="hint">Set by piDroid</span>' : r.blocked ? '<br><span class="hint">Already starts after this module</span>' : !r.installed ? '<br><span class="hint">Not installed</span>' : ''}</span></label>`;
+    <span><span translate="no">${esc(r.name)}</span>${r.fixed ? '<br><span class="hint">Set by PiDroid</span>' : r.blocked ? '<br><span class="hint">Already starts after this module</span>' : !r.installed ? '<br><span class="hint">Not installed</span>' : ''}</span></label>`;
   form.innerHTML = `
     <div class="dlg-head"><h3 id="modalTitle">Start order</h3></div>
     <div class="dlg-body">
@@ -5440,48 +5441,48 @@ const tailscaleServeCopy = {
     appRoutes: 'App HTTPS addresses',
     loginServer: 'Login server (optional)',
     loginServerHint: 'Leave empty to use Tailscale. For a self-hosted Headscale server, enter its https:// address. Changing it signs this phone out of the old server, so you need to log in again.',
-    appRoutesHint: 'Tailnet keeps an app private on your tailnet at https://<host>:<port>; Public publishes it on the internet with Funnel on port 8443 or 10000. piDroid restores these routes after every restart and update. Public makes the app reachable by anyone on the internet. Only choose it for apps with their own login.',
+    appRoutesHint: 'Tailnet keeps an app private on your tailnet at https://<host>:<port>; Public publishes it on the internet with Funnel on port 8443 or 10000. PiDroid restores these routes after every restart and update. Public makes the app reachable by anyone on the internet. Only choose it for apps with their own login.',
     confirmPublicTitle: 'Publish to the internet?', confirmPublicText: 'Anyone on the internet will be able to reach: %1. Only continue if each app has its own login.', confirmPublic: 'Make public', cancel: 'Cancel',
     optOff: 'Off', optTailnet: 'Tailnet', optFunnel: 'Public (Funnel)',
     publicChip: 'Public', tailnetChip: 'Tailnet',
-    vpnConflictOut: 'Another VPN app on this phone (probably the Tailscale app) is using tailnet address %1. piDroid\'s services are not reachable at that address. Turn off the other app\'s VPN, or sign in to piDroid\'s Tailscale module and use its own address.',
-    vpnConflictIn: 'Another VPN app on this phone (probably the Tailscale app) is using tailnet address %1. piDroid\'s services are only reachable at piDroid\'s own Tailscale address, not at that one. Turn off the other app\'s VPN to avoid mix-ups.',
+    vpnConflictOut: 'Another VPN app on this phone (probably the Tailscale app) is using tailnet address %1. PiDroid\'s services are not reachable at that address. Turn off the other app\'s VPN, or sign in to PiDroid\'s Tailscale module and use its own address.',
+    vpnConflictIn: 'Another VPN app on this phone (probably the Tailscale app) is using tailnet address %1. PiDroid\'s services are only reachable at PiDroid\'s own Tailscale address, not at that one. Turn off the other app\'s VPN to avoid mix-ups.',
     conflict: 'Two routes share one address: %1. Give each app its own address.',
   },
   'pt-BR': {
     appRoutes: 'Endereços HTTPS dos apps',
     loginServer: 'Servidor de login (opcional)',
     loginServerHint: 'Deixe vazio para usar o Tailscale. Para um servidor Headscale próprio, informe o endereço https://. Alterar isso desconecta este celular do servidor antigo, então você precisa entrar de novo.',
-    appRoutesHint: 'Tailnet mantém o app privado na sua tailnet em https://<host>:<porta>; Público publica o app na internet pelo Funnel, na porta 8443 ou 10000. O piDroid restaura essas rotas após cada reinício e atualização. Público deixa o app acessível a qualquer pessoa na internet. Escolha essa opção apenas para apps com login próprio.',
+    appRoutesHint: 'Tailnet mantém o app privado na sua tailnet em https://<host>:<porta>; Público publica o app na internet pelo Funnel, na porta 8443 ou 10000. O PiDroid restaura essas rotas após cada reinício e atualização. Público deixa o app acessível a qualquer pessoa na internet. Escolha essa opção apenas para apps com login próprio.',
     confirmPublicTitle: 'Publicar na internet?', confirmPublicText: 'Qualquer pessoa na internet poderá acessar: %1. Continue apenas se cada app tiver login próprio.', confirmPublic: 'Tornar público', cancel: 'Cancelar',
     optOff: 'Desligado', optTailnet: 'Tailnet', optFunnel: 'Público (Funnel)',
     publicChip: 'Público', tailnetChip: 'Tailnet',
-    vpnConflictOut: 'Outro app de VPN neste celular (provavelmente o app Tailscale) está usando o endereço de tailnet %1. Os serviços do piDroid não respondem nesse endereço. Desative a VPN do outro app ou entre no módulo Tailscale do piDroid e use o endereço dele.',
-    vpnConflictIn: 'Outro app de VPN neste celular (provavelmente o app Tailscale) está usando o endereço de tailnet %1. Os serviços do piDroid só respondem no endereço Tailscale do próprio piDroid, não nesse. Desative a VPN do outro app para evitar confusão.',
+    vpnConflictOut: 'Outro app de VPN neste celular (provavelmente o app Tailscale) está usando o endereço de tailnet %1. Os serviços do PiDroid não respondem nesse endereço. Desative a VPN do outro app ou entre no módulo Tailscale do PiDroid e use o endereço dele.',
+    vpnConflictIn: 'Outro app de VPN neste celular (provavelmente o app Tailscale) está usando o endereço de tailnet %1. Os serviços do PiDroid só respondem no endereço Tailscale do próprio PiDroid, não nesse. Desative a VPN do outro app para evitar confusão.',
     conflict: 'Duas rotas usam o mesmo endereço: %1. Dê a cada app um endereço próprio.',
   },
   ar: {
     appRoutes: 'عناوين HTTPS للتطبيقات',
     loginServer: 'خادم تسجيل الدخول (اختياري)',
     loginServerHint: 'اتركه فارغًا لاستخدام Tailscale. لخادم Headscale مستضاف ذاتيًا، أدخل عنوانه https://. تغييره يسجّل خروج هذا الهاتف من الخادم القديم، لذا ستحتاج إلى تسجيل الدخول من جديد.',
-    appRoutesHint: 'يُبقي Tailnet التطبيق خاصًا داخل شبكتك على https://<host>:<port>؛ و«عام» ينشر التطبيق على الإنترنت عبر Funnel على المنفذ 8443 أو 10000. يعيد piDroid إنشاء هذه المسارات بعد كل إعادة تشغيل أو تحديث. «عام» يجعل التطبيق متاحًا لأي شخص على الإنترنت. اختره فقط للتطبيقات التي لها تسجيل دخول خاص بها.',
+    appRoutesHint: 'يُبقي Tailnet التطبيق خاصًا داخل شبكتك على https://<host>:<port>؛ و«عام» ينشر التطبيق على الإنترنت عبر Funnel على المنفذ 8443 أو 10000. يعيد PiDroid إنشاء هذه المسارات بعد كل إعادة تشغيل أو تحديث. «عام» يجعل التطبيق متاحًا لأي شخص على الإنترنت. اختره فقط للتطبيقات التي لها تسجيل دخول خاص بها.',
     confirmPublicTitle: 'النشر على الإنترنت؟', confirmPublicText: 'سيتمكن أي شخص على الإنترنت من الوصول إلى: %1. تابع فقط إذا كان لكل تطبيق تسجيل دخول خاص به.', confirmPublic: 'جعله عامًا', cancel: 'إلغاء',
     optOff: 'إيقاف', optTailnet: 'Tailnet', optFunnel: 'عام (Funnel)',
     publicChip: 'عام', tailnetChip: 'Tailnet',
-    vpnConflictOut: 'يستخدم تطبيق VPN آخر على هذا الهاتف (على الأرجح تطبيق Tailscale) عنوان tailnet ‏%1. خدمات piDroid غير متاحة على هذا العنوان. أوقف VPN في التطبيق الآخر، أو سجّل الدخول إلى وحدة Tailscale في piDroid واستخدم عنوانها الخاص.',
-    vpnConflictIn: 'يستخدم تطبيق VPN آخر على هذا الهاتف (على الأرجح تطبيق Tailscale) عنوان tailnet ‏%1. خدمات piDroid متاحة فقط على عنوان Tailscale الخاص بـ piDroid وليس على هذا العنوان. أوقف VPN في التطبيق الآخر لتجنب الالتباس.',
+    vpnConflictOut: 'يستخدم تطبيق VPN آخر على هذا الهاتف (على الأرجح تطبيق Tailscale) عنوان tailnet ‏%1. خدمات PiDroid غير متاحة على هذا العنوان. أوقف VPN في التطبيق الآخر، أو سجّل الدخول إلى وحدة Tailscale في PiDroid واستخدم عنوانها الخاص.',
+    vpnConflictIn: 'يستخدم تطبيق VPN آخر على هذا الهاتف (على الأرجح تطبيق Tailscale) عنوان tailnet ‏%1. خدمات PiDroid متاحة فقط على عنوان Tailscale الخاص بـ PiDroid وليس على هذا العنوان. أوقف VPN في التطبيق الآخر لتجنب الالتباس.',
     conflict: 'مساران يستخدمان العنوان نفسه: %1. امنح كل تطبيق عنوانًا خاصًا به.',
   },
   ru: {
     appRoutes: 'HTTPS-адреса приложений',
     loginServer: 'Сервер входа (необязательно)',
     loginServerHint: 'Оставьте пустым, чтобы использовать Tailscale. Для собственного сервера Headscale укажите его адрес https://. После изменения телефон выйдет из старого сервера, и нужно будет войти снова.',
-    appRoutesHint: 'Tailnet держит приложение приватным в вашей tailnet на https://<host>:<port>; «Публичный» публикует его в интернете через Funnel на порту 8443 или 10000. piDroid восстанавливает эти маршруты после каждого перезапуска и обновления. «Публичный» делает приложение доступным любому в интернете. Выбирайте его только для приложений со своим логином.',
+    appRoutesHint: 'Tailnet держит приложение приватным в вашей tailnet на https://<host>:<port>; «Публичный» публикует его в интернете через Funnel на порту 8443 или 10000. PiDroid восстанавливает эти маршруты после каждого перезапуска и обновления. «Публичный» делает приложение доступным любому в интернете. Выбирайте его только для приложений со своим логином.',
     confirmPublicTitle: 'Опубликовать в интернете?', confirmPublicText: 'Доступ из интернета получит: %1. Продолжайте, только если у каждого приложения есть свой логин.', confirmPublic: 'Сделать публичным', cancel: 'Отмена',
     optOff: 'Выключено', optTailnet: 'Tailnet', optFunnel: 'Публичный (Funnel)',
     publicChip: 'Публичный', tailnetChip: 'Tailnet',
-    vpnConflictOut: 'Другое VPN-приложение на этом телефоне (вероятно, приложение Tailscale) использует адрес tailnet %1. Службы piDroid по этому адресу недоступны. Отключите VPN в другом приложении или войдите в модуле Tailscale в piDroid и используйте его собственный адрес.',
-    vpnConflictIn: 'Другое VPN-приложение на этом телефоне (вероятно, приложение Tailscale) использует адрес tailnet %1. Службы piDroid доступны только по собственному адресу Tailscale в piDroid, а не по этому. Отключите VPN в другом приложении, чтобы избежать путаницы.',
+    vpnConflictOut: 'Другое VPN-приложение на этом телефоне (вероятно, приложение Tailscale) использует адрес tailnet %1. Службы PiDroid по этому адресу недоступны. Отключите VPN в другом приложении или войдите в модуле Tailscale в PiDroid и используйте его собственный адрес.',
+    vpnConflictIn: 'Другое VPN-приложение на этом телефоне (вероятно, приложение Tailscale) использует адрес tailnet %1. Службы PiDroid доступны только по собственному адресу Tailscale в PiDroid, а не по этому. Отключите VPN в другом приложении, чтобы избежать путаницы.',
     conflict: 'Два маршрута используют один адрес: %1. Дайте каждому приложению свой адрес.',
   },
 };
@@ -5606,7 +5607,7 @@ const GUIDES = {
       <li>Copy the command and keep only the long part after <span class="mono">--token</span>. It starts with <span class="mono">eyJ</span>.</li>
       <li>Leave the page open; you'll come back to add hostnames.</li></ol>
       <p class="hint">The token works like a password for the tunnel. If it leaks, open the tunnel in Cloudflare and refresh its token.</p>`},
-    {title: 'Turn it on in piDroid', img: 'tunnel-on.png', html: () => `
+    {title: 'Turn it on in PiDroid', img: 'tunnel-on.png', html: () => `
       <p>In <b>Modules</b>, switch on <b>Cloudflare Tunnel</b>, paste the token and click <b>Turn on</b>.</p>
       <p>Within a few seconds the module shows <b>running</b>, and in Cloudflare the connector appears and the tunnel turns <b>Healthy</b>. Click <b>Next</b> there.</p>`},
     {title: 'Publish an app', html: () => `
@@ -5624,19 +5625,19 @@ const GUIDES = {
     {title: 'What you get', html: () => `
       <p>Tailscale puts the phone on your private network (your <b>tailnet</b>). From your laptop or other phone you can open every app at <span class="mono">http://homedroid:&lt;port&gt;</span> and SSH to <span class="mono">homedroid</span>, from anywhere, without publishing anything on the internet.</p>
       <ul><li>No port forwarding; works on mobile data and behind CGNAT.</li>
-      <li>piDroid runs Tailscale in userspace mode: it needs no root and doesn't take the phone's VPN slot, so other VPN apps keep working.</li>
+      <li>PiDroid runs Tailscale in userspace mode: it needs no root and doesn't take the phone's VPN slot, so other VPN apps keep working.</li>
       <li>The free Personal plan is enough.</li></ul>`},
     {title: 'Install Tailscale on your other devices', html: () => `
       <ol><li>Create an account at ${ext('https://login.tailscale.com/start', 'tailscale.com')} (Google, Microsoft, GitHub or Apple login).</li>
       <li>Install ${ext('https://tailscale.com/download', 'Tailscale')} on the computers and phones you'll connect <i>from</i>, and sign in with the same account.</li></ol>
-      <p class="hint">You don't need the Tailscale app on the piDroid phone; piDroid brings its own.</p>`},
+      <p class="hint">You don't need the Tailscale app on the PiDroid phone; PiDroid brings its own.</p>`},
     {title: 'Choose how the phone logs in', html: () => `
-      <p><b>Log-in link (easiest):</b> leave the auth key empty. piDroid shows a <b>Log in to Tailscale</b> button; open it, sign in and click <b>Connect</b>.</p>
+      <p><b>Log-in link (easiest):</b> leave the auth key empty. PiDroid shows a <b>Log in to Tailscale</b> button; open it, sign in and click <b>Connect</b>.</p>
       <p><b>Auth key (no clicking, good for rebuilding the phone):</b></p>
       <ol><li>In the ${ext('https://login.tailscale.com/admin/settings/keys', 'admin console, Settings → Keys')}, click <b>Generate auth key</b>.</li>
       <li>Leave <b>Reusable</b> and <b>Ephemeral</b> off. Turn on <b>Pre-approved</b> if your tailnet requires device approval.</li>
       <li>Copy the key (<span class="mono">tskey-auth-…</span>). It is only shown once.</li></ol>`},
-    {title: 'Turn it on in piDroid', img: 'tailscale-settings.png', html: () => `
+    {title: 'Turn it on in PiDroid', img: 'tailscale-settings.png', html: () => `
       <p>In <b>Modules</b>, switch on <b>Tailscale</b>. Pick a device name (it becomes the phone's address), paste the auth key or leave it empty, and click <b>Turn on</b>. Other options can wait; you can change them any time under <b>Settings</b>.</p>`},
     {title: 'Log in', img: 'tailscale-login.png', html: () => `
       <p>Without an auth key, the card shows <b>Log in to Tailscale</b>. Open it, sign in, and click <b>Connect</b>. A few seconds later the card shows <b>Connected</b> with the phone's <span class="mono">100.x.y.z</span> address and its name.</p>
@@ -5649,12 +5650,12 @@ const GUIDES = {
       <p>Tailscale logs devices out after 180 days by default. In ${ext('https://login.tailscale.com/admin/machines', 'Machines')}, open the phone's <b>…</b> menu and choose <b>Disable key expiry</b> so it stays connected.</p>`},
     {title: 'Optional extras', html: () => `
       <ul><li><b>HTTPS dashboard:</b> choose <i>Tailnet only</i> under Settings for an <span class="mono">https://homedroid.&lt;tailnet&gt;.ts.net</span> address. Turn on <b>MagicDNS</b> and <b>HTTPS Certificates</b> on the ${ext('https://login.tailscale.com/admin/dns', 'DNS page')} first.</li>
-      <li><b>App HTTPS addresses:</b> the same Settings dialog lists every installed app. Set one to <i>Tailnet</i> for a private <span class="mono">https://homedroid.&lt;tailnet&gt;.ts.net:&lt;port&gt;</span> address, or to <i>Public</i> to publish it with Funnel. piDroid re-applies these routes after every restart and update.</li>
+      <li><b>App HTTPS addresses:</b> the same Settings dialog lists every installed app. Set one to <i>Tailnet</i> for a private <span class="mono">https://homedroid.&lt;tailnet&gt;.ts.net:&lt;port&gt;</span> address, or to <i>Public</i> to publish it with Funnel. PiDroid re-applies these routes after every restart and update.</li>
       <li><b>Funnel</b> makes an address public. The tailnet policy must allow Funnel; if it doesn't, the card shows the link to turn it on.</li>
       <li><b>Exit node</b> and <b>subnet routes</b> need approving under the phone's <b>Edit route settings</b> in Machines.</li>
       <li><b>Local proxy</b> lets programs on the phone (in Alpine, for example) reach your other devices through <span class="mono">127.0.0.1:1055</span>.</li></ul>`},
     {title: 'Why not ZeroTier?', html: () => `
-      <p>piDroid can run Tailscale because tailscaled has a userspace mode (<span class="mono">--tun=userspace-networking</span>): no root, no VPN slot, no TUN device. ZeroTier has no such mode. Its service presents a network to the system as a TUN/TAP interface, and its own manual says it must run as root unless it isn't going to join networks. Android hands a TUN device only to an app that takes the phone's VPN slot through <span class="mono">VpnService</span>, which piDroid doesn't do, so a ZeroTier module here couldn't carry traffic. Alpine also stopped packaging <span class="mono">zerotier-one</span> after 3.17, and piDroid runs Alpine 3.25.</p>
+      <p>PiDroid can run Tailscale because tailscaled has a userspace mode (<span class="mono">--tun=userspace-networking</span>): no root, no VPN slot, no TUN device. ZeroTier has no such mode. Its service presents a network to the system as a TUN/TAP interface, and its own manual says it must run as root unless it isn't going to join networks. Android hands a TUN device only to an app that takes the phone's VPN slot through <span class="mono">VpnService</span>, which PiDroid doesn't do, so a ZeroTier module here couldn't carry traffic. Alpine also stopped packaging <span class="mono">zerotier-one</span> after 3.17, and PiDroid runs Alpine 3.25.</p>
       <p class="hint">For a public address instead of private access, use a Cloudflare Tunnel.</p>`},
   ]},
   adguard: {title: 'Block ads with AdGuard Home', steps: [
@@ -5670,7 +5671,7 @@ const GUIDES = {
       <ol><li>Turn on the <b>Tailscale</b> module and connect the phone.</li>
       <li>In the ${ext('https://login.tailscale.com/admin/dns', 'Tailscale admin console, DNS')}, under <b>Nameservers</b> choose <b>Add nameserver → Custom</b> and enter the phone's Tailscale address${tsIp() ? `: <span class="mono">${esc(tsIp())}</span>` : ' (100.x.y.z, shown on the Tailscale card)'}.</li>
       <li>Turn on <b>Override DNS servers</b>.</li></ol>
-      <p>Every device with Tailscale on now blocks ads. piDroid's Tailscale passes port 53 on to AdGuard Home's 1053, so nothing else needs a port. The query log shows these devices as <span class="mono">127.0.0.1</span>.</p>`},
+      <p>Every device with Tailscale on now blocks ads. PiDroid's Tailscale passes port 53 on to AdGuard Home's 1053, so nothing else needs a port. The query log shows these devices as <span class="mono">127.0.0.1</span>.</p>`},
     {title: 'Your whole home network', html: () => `
       <p>This needs a router that can send DNS to another server <b>and port</b>. Most ISP routers only take an address, which always means port 53 and won't work.</p>
       <ul><li><b>OpenWrt</b> or anything with dnsmasq: <span class="mono">server=${esc(lanIp())}#1053</span> and <span class="mono">no-resolv</span>.</li>
@@ -5688,7 +5689,7 @@ const GUIDES = {
       <p>Vaultwarden listens on loopback (<span class="mono">127.0.0.1:8000</span>) so passwords and admin logins never travel over unencrypted LAN HTTP. Bitwarden Web Vault (<span class="mono">2026.10.1</span>) and all Bitwarden apps strictly require <span class="mono">https://</span> — even <span class="mono">http://localhost:8000</span> is rejected with <i>Insecure URL not allowed</i>.</p>
       <ul><li><b>Option A — Cloudflare Tunnel (recommended):</b> persistent, trusted <span class="mono">https://vault.example.com</span> for Bitwarden mobile, desktop, browser extensions and web vault anywhere.</li>
       <li><b>Option B — Tailscale Serve (private, no domain needed):</b> private tailnet <span class="mono">https://</span> address.</li>
-      <li><b>Option C — Loopback HTTPS test with piDroid’s Caddy (disposable test credentials only):</b> over SSH or ADB (not the default HTTP web terminal), run:<pre class="mono">caddy reverse-proxy --from https://127.0.0.1:8443 --to http://127.0.0.1:8000 --internal-certs --disable-redirects</pre>then forward via SSH (<span class="mono">ssh -L 8443:127.0.0.1:8443 -p ${sshPort()} ${esc(lanIp())}</span>) or <span class="mono">adb forward tcp:8443 tcp:8443</span> and open <span class="mono">https://127.0.0.1:8443</span>. Never accept an unverified LAN certificate warning for real passwords (verify Caddy’s root CA first or use Option A / B; mobile apps need Option A or B).</li></ul>`},
+      <li><b>Option C — Loopback HTTPS test with PiDroid’s Caddy (disposable test credentials only):</b> over SSH or ADB (not the default HTTP web terminal), run:<pre class="mono">caddy reverse-proxy --from https://127.0.0.1:8443 --to http://127.0.0.1:8000 --internal-certs --disable-redirects</pre>then forward via SSH (<span class="mono">ssh -L 8443:127.0.0.1:8443 -p ${sshPort()} ${esc(lanIp())}</span>) or <span class="mono">adb forward tcp:8443 tcp:8443</span> and open <span class="mono">https://127.0.0.1:8443</span>. Never accept an unverified LAN certificate warning for real passwords (verify Caddy’s root CA first or use Option A / B; mobile apps need Option A or B).</li></ul>`},
     {title: 'Option A: HTTPS with Cloudflare Tunnel', html: () => `
       <p>This gives official Bitwarden apps on iOS, Android, desktop and browsers a trusted certificate without self-signed warnings:</p>
       <ol><li>Set up and turn on <b>Cloudflare Tunnel</b> in <b>Modules</b> (see its setup guide).</li>
@@ -5701,7 +5702,7 @@ const GUIDES = {
       <li>In the ${ext('https://login.tailscale.com/admin/dns', 'Tailscale admin console, DNS')}, enable both <b>MagicDNS</b> and <b>HTTPS Certificates</b>.</li>
       <li>On the <b>Tailscale</b> card open <b>Settings</b>, find <b>App HTTPS addresses</b> and set <b>Vaultwarden</b> to <b>Tailnet</b> (or <b>Public</b> to publish it on the internet with Funnel), then click <b>Save</b>. No command to type.</li></ol>
       <p>Your vault is now at <span class="mono">https://${esc(tsDns() || 'homedroid.<tailnet>.ts.net')}:8000</span> for devices on your tailnet.</p>
-      <p class="hint">piDroid saves that route and re-applies it after every restart, update and settings change, so there is nothing to re-run. Tailnet keeps the app private to your tailnet; Public publishes it on port <span class="mono">8443</span> or <span class="mono">10000</span>. Cloudflare Tunnel (Option A) stays the way to reach the vault at your own domain.</p>`},
+      <p class="hint">PiDroid saves that route and re-applies it after every restart, update and settings change, so there is nothing to re-run. Tailnet keeps the app private to your tailnet; Public publishes it on port <span class="mono">8443</span> or <span class="mono">10000</span>. Cloudflare Tunnel (Option A) stays the way to reach the vault at your own domain.</p>`},
     {title: 'Create your account and lock down signups', html: () => `
       <ol><li>New installs have open sign-up turned off, so nobody who finds the address can register. To create your own account, do steps 2 and 3 first, then in <span class="mono">/admin</span> open <b>Users</b>, invite your own email address (no mail server needed), and click <b>Create account</b> on your private (or Access-protected) <span class="mono">https://...</span> Vaultwarden URL with that address and a strong master password. Installs from before this change keep their sign-up setting: uncheck <b>Allow new signups</b> there once your accounts exist.</li>
       <li>Connect over <b>SSH</b> (<span class="mono">ssh -p ${sshPort()} ${esc(lanIp())}</span>, then <span class="mono">alpine</span>), <b>ADB</b>, or an <b>HTTPS dashboard</b> — avoid the default <span class="mono">http://</span> web terminal, because <span class="mono">ws://</span> sends terminal output over the LAN unencrypted — and read your initial admin token:<pre class="mono">cat /var/lib/vaultwarden/.admin-token</pre></li>
@@ -5716,8 +5717,8 @@ const GUIDES = {
     {title: 'Backups and good to know', html: () => `
       <ul><li>All vault data lives in <span class="mono">/var/lib/vaultwarden</span> inside Alpine (<span class="mono">db.sqlite3</span>, <span class="mono">rsa_key.pem</span>, <span class="mono">attachments</span>, <span class="mono">config.json</span>). Use <b>Tools → Export vault</b> (password-protected JSON) regularly and keep a copy off the phone.</li>
       <li>No email server is configured by default, so password hints and email verification stay off unless you add SMTP settings in <span class="mono">/admin</span>.</li>
-      <li>Remember your master password: neither Vaultwarden nor piDroid can reset it without losing your encrypted vault.</li>
-      <li>Once you have saved the initial admin token safely, delete <span class="mono">/var/lib/vaultwarden/.admin-token</span> inside <span class="mono">alpine</span> (<span class="mono">rm -f /var/lib/vaultwarden/.admin-token</span>). More in ${ext('https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/vaultwarden.md', 'the Vaultwarden guide')}.</li></ul>`},
+      <li>Remember your master password: neither Vaultwarden nor PiDroid can reset it without losing your encrypted vault.</li>
+      <li>Once you have saved the initial admin token safely, delete <span class="mono">/var/lib/vaultwarden/.admin-token</span> inside <span class="mono">alpine</span> (<span class="mono">rm -f /var/lib/vaultwarden/.admin-token</span>). More in ${ext('https://github.com/eunusctg/pidroid/blob/main/docs/guides/vaultwarden.md', 'the Vaultwarden guide')}.</li></ul>`},
   ]},
 };
 /** The address this dashboard was opened on, if it's an IPv4 address; the guides show it. */
@@ -6438,7 +6439,7 @@ function memberCard(m) {
     <div class="mod-head"><div class="avatar" style="background:#334155">${icon('cluster')}</div>
       <div class="grow"><div class="title ellipsis" translate="no">${esc(m.name)}</div>
         <span class="badge ${m.online ? 'running' : 'backoff'}">${m.online ? 'online' : 'offline'}</span></div></div>
-    <div class="hint">${esc(m.model)} · <span class="mono" translate="no">${esc(m.address || 'address unknown')}</span>${s ? ` · piDroid ${esc(s.version)}` : ''}</div>
+    <div class="hint">${esc(m.model)} · <span class="mono" translate="no">${esc(m.address || 'address unknown')}</span>${s ? ` · PiDroid ${esc(s.version)}` : ''}</div>
     ${stats}
     ${mismatch ? `<div class="notice">${icon('alert')}<span>Runs a different version than this phone (${esc(cluster.self.version)}). Update both to keep everything working.</span></div>` : ''}
     <div class="mod-foot">
@@ -6468,10 +6469,10 @@ async function renderCluster() {
   setHTML($('#clRequests'), requests.join(''));
   setHTML($('#clSelf'), `<div class="row" style="flex-wrap:wrap;gap:6px 14px">
       <div class="grow"><div class="ipcam-title" translate="no">${esc(self.name)}</div>
-        <div class="hint">${esc(self.model)} · piDroid ${esc(self.version)} · ${self.ips.map(ip => `<span class="mono" translate="no">${esc(ip)}</span>`).join(', ') || 'no network'} · certificate <span class="mono">${esc(self.fingerprint)}…</span></div></div>
+        <div class="hint">${esc(self.model)} · PiDroid ${esc(self.version)} · ${self.ips.map(ip => `<span class="mono" translate="no">${esc(ip)}</span>`).join(', ') || 'no network'} · certificate <span class="mono">${esc(self.fingerprint)}…</span></div></div>
       <button class="btn sm" data-act="renameNode">${icon('edit')}Rename</button></div>`);
   setHTML($('#clMembers'), c.members.map(memberCard).join('') || `<div class="card empty" style="grid-column:1/-1">${icon('cluster')}
-      <div>No other phones yet. Install piDroid on another phone on this network and add it here.</div>
+      <div>No other phones yet. Install PiDroid on another phone on this network and add it here.</div>
       <div style="margin-top:12px"><button class="btn primary" data-act="addPhone">${icon('plus')}Add a phone</button></div></div>`);
   $('#clLeave').classList.toggle('hidden', !c.members.length);
   await renderPlacement(c);
@@ -6564,7 +6565,7 @@ function addPhone() {
   const dlg = $('#modal'), form = $('#modalForm');
   form.innerHTML = `<div class="dlg-head"><h3 id="modalTitle">Add a phone</h3></div>
     <div class="dlg-body">
-      <div class="hint">On the other phone, install piDroid and start its server. Keep both phones on the same network (or the same tailnet).</div>
+      <div class="hint">On the other phone, install PiDroid and start its server. Keep both phones on the same network (or the same tailnet).</div>
       <div class="found" id="foundList"></div>
       <label class="field">Or enter its address<input name="value" placeholder="192.168.1.20" autocomplete="off" spellcheck="false"></label>
       <div class="notice">${icon('alert')}<span>Phones in a cluster fully control each other. Anyone who can log in to one phone's dashboard can manage all of them, so give every phone a strong password.</span></div>
@@ -6574,7 +6575,7 @@ function addPhone() {
     const list = (cluster?.discovered || []).filter(f => !f.member);
     setHTML($('#foundList'), list.map(f => `<button type="button" data-act="pairFound" data-address="${esc(f.address.includes(':') ? `[${f.address}]` : f.address)}:${f.port}">
         <span class="ficon">${icon('cluster')}</span><span class="grow"><b translate="no">${esc(f.name)}</b><br><span class="hint mono" translate="no">${esc(f.address)}</span></span>${icon('plus')}</button>`).join('')
-      || `<div class="row hint">${cluster?.discovering ? '<span class="spinner"></span>Looking for phones on this network…' : 'No other phones found automatically. Enter the address shown in its piDroid app.'}</div>`);
+      || `<div class="row hint">${cluster?.discovering ? '<span class="spinner"></span>Looking for phones on this network…' : 'No other phones found automatically. Enter the address shown in its PiDroid app.'}</div>`);
   };
   draw();
   const timer = setInterval(() => loadCluster().then(draw), 2500);
@@ -6692,7 +6693,7 @@ async function renderAi() {
       : "Models can't run on this phone's CPU in this build. Connect a cloud service below; everything else works."}</span></div>`
     : !s.runtimeInstalled
       ? `<div class="notice info wrap">${icon('download')}<span>Install llama.cpp to run models on this phone, on its GPU where it can (a ${bytes(s.runtimeBytes)} download).</span><button class="btn primary sm" data-act="aiRuntime">Install</button>${fromFile}</div>`
-      : `${s.runtimeOutdated ? `<div class="notice info wrap" style="margin-bottom:10px">${icon('sparkle')}<span>This piDroid version comes with a newer llama.cpp.</span><button class="btn primary sm" data-act="aiRuntime">Update</button>${fromFile}</div>` : ''}
+      : `${s.runtimeOutdated ? `<div class="notice info wrap" style="margin-bottom:10px">${icon('sparkle')}<span>This PiDroid version comes with a newer llama.cpp.</span><button class="btn primary sm" data-act="aiRuntime">Update</button>${fromFile}</div>` : ''}
         <div class="row" style="flex-wrap:wrap"><span class="badge ${st[0]}">${esc(st[1])}</span><span class="hint grow">${s.localModel ? esc(s.localModel) : ''} · runs on ${esc(where)} · ${s.effectiveThreads} threads · ${Math.round(s.ramTotalMb / 1024)} GB RAM</span>
         <button class="btn ghost sm" data-act="aiBenchmark" ${s.localModel ? '' : 'disabled'}>${icon('pulse')}Benchmark</button>
         <button class="btn ghost sm" data-act="logs" data-svc="ai-llama" data-name="AI model">${icon('logs')}Logs</button></div>
@@ -7162,7 +7163,7 @@ const systemDark = matchMedia('(prefers-color-scheme: dark)');
 function cachedPrefs() { let raw = null; try { raw = JSON.parse(stored(PREFS_KEY)); } catch (e) {} return migratePrefs(raw, stored('theme')); }
 let prefs = cachedPrefs();
 let prefsRemote = null, prefsTimer = 0, prefsWarned = false; // prefsRemote: null = not asked yet, false = older phone (cache only)
-const dashTitle = () => prefs.nav.title || 'piDroid';
+const dashTitle = () => prefs.nav.title || 'PiDroid';
 const nodeLabel = (id, name) => prefs.nav.names[id || 'self'] || name;
 const getPref = path => path.split('.').reduce((o, k) => o?.[k], prefs);
 function setPref(path, value) {
@@ -7444,10 +7445,10 @@ function custTheme() {
 function custFonts() {
   const f = prefs.font, FN = {system: 'System', humanist: 'Humanist', geometric: 'Geometric', rounded: 'Rounded', serif: 'Classic serif', mono: 'Monospace', custom: 'Custom…'};
   const fam = (key, list, label, extra = {}) => {
-    const sample = f[key] === 'custom' ? '' : `<div class="fontprev" ${key === 'ui' ? `data-font-ui="${f.ui}" style="font-family:var(--font-sans)"` : key === 'head' ? `data-font-ui="${f.head === 'inherit' ? f.ui : f.head}" style="font-family:var(--font-sans);font-weight:var(--hw)"` : `style="font-family:var(--font-mono)"`}>piDroid runs your home server. 0123456789</div>`;
+    const sample = f[key] === 'custom' ? '' : `<div class="fontprev" ${key === 'ui' ? `data-font-ui="${f.ui}" style="font-family:var(--font-sans)"` : key === 'head' ? `data-font-ui="${f.head === 'inherit' ? f.ui : f.head}" style="font-family:var(--font-sans);font-weight:var(--hw)"` : `style="font-family:var(--font-mono)"`}>PiDroid runs your home server. 0123456789</div>`;
     const customName = f[key + 'Custom'];
     return `<div class="sec"><h4>${label}</h4>${sel('font.' + key, list.map(v => [v, extra[v] || FN[v]]), label)}
-      ${f[key] === 'custom' ? `<label class="field">Installed font name<input data-pref="font.${key}Custom" value="${esc(customName)}" placeholder="e.g. Inter, Fira Sans, Cascadia Code" spellcheck="false" autocomplete="off"><span class="hint">Used if it is installed on this device; otherwise the system font shows.</span></label><div class="fontprev" style="font-family:${customName ? `&quot;${esc(customName)}&quot;, ` : ''}var(--ff-${key === 'mono' ? 'mono' : 'system'})">piDroid runs your home server. 0123456789</div>` : sample}</div>`;
+      ${f[key] === 'custom' ? `<label class="field">Installed font name<input data-pref="font.${key}Custom" value="${esc(customName)}" placeholder="e.g. Inter, Fira Sans, Cascadia Code" spellcheck="false" autocomplete="off"><span class="hint">Used if it is installed on this device; otherwise the system font shows.</span></label><div class="fontprev" style="font-family:${customName ? `&quot;${esc(customName)}&quot;, ` : ''}var(--ff-${key === 'mono' ? 'mono' : 'system'})">PiDroid runs your home server. 0123456789</div>` : sample}</div>`;
   };
   return `${fam('ui', FONT_UI, 'Interface font')}${fam('head', FONT_HEAD, 'Heading font', {inherit: 'Same as interface'})}${fam('mono', FONT_MONO, 'Code and terminal font', {jetbrains: 'JetBrains Mono (bundled)', system: 'System monospace'})}
   <div class="sec"><h4>Text</h4>
@@ -7483,7 +7484,7 @@ function custNav() {
     <button type="button" class="btn ghost sm icon" data-act="navHide" data-id="${id}" aria-label="${n.hidden.includes(id) ? 'Show' : 'Hide'} ${esc(label(id))}" title="${locked(id) ? 'Always shown' : 'Hide from the menu'}" ${locked(id) ? 'disabled' : ''}>${icon(n.hidden.includes(id) ? 'eyeoff' : 'eye')}</button></div>`;
   const names = [['self', cluster?.self?.name || 'This phone'], ...(cluster?.members || []).map(m => [m.id, m.name])];
   return `<div class="sec"><h4>Names</h4>
-    <label class="field">Dashboard title<input data-pref="nav.title" value="${esc(n.title)}" maxlength="40" placeholder="piDroid" autocomplete="off"></label>
+    <label class="field">Dashboard title<input data-pref="nav.title" value="${esc(n.title)}" maxlength="40" placeholder="PiDroid" autocomplete="off"></label>
     ${names.map(([id, name]) => `<label class="field">Display name for ${esc(name)}<input data-navname="${esc(id)}" value="${esc(n.names[id] || '')}" maxlength="40" placeholder="${esc(name)}" autocomplete="off"></label>`).join('')}</div>
   <div class="sec"><h4>Menu items</h4><div class="hint">Reorder within a group, pin favourites to the top, or hide pages you do not use. Hidden pages stay reachable with Ctrl+K.</div>
     ${groups.map(g => `<div class="hint" style="margin-top:6px;font-weight:600">${esc(pages.find(p => p.group === g).groupLabel)}</div>${members.get(g).map((id, i, a) => row(id, g, i, a.length)).join('')}`).join('')}
@@ -7585,7 +7586,7 @@ function paintVitals(el, d) {
   const s = d.status, mt = s.metrics, ram = 100 * (1 - s.ramFreeMb / s.ramTotalMb), disk = 100 * (1 - s.storageFreeMb / s.storageTotalMb);
   const hot = s.hot || ['hot', 'throttling', 'critical'].includes(mt.thermal), temp = mt.cpuTemp ?? s.batteryTemp;
   const tiles = [
-    stat('cpu', 'CPU load', `${mt.cpu.toFixed(mt.cpu < 10 ? 1 : 0)}<small>%</small>`, `piDroid's servers · ${mt.cores} cores`, 0, '', spark([hist.cpu], 10)),
+    stat('cpu', 'CPU load', `${mt.cpu.toFixed(mt.cpu < 10 ? 1 : 0)}<small>%</small>`, `PiDroid's servers · ${mt.cores} cores`, 0, '', spark([hist.cpu], 10)),
     stat('temp', 'Temperature', formatTemp(temp, prefs.units.temp),
       `${mt.cpuTemp != null ? `CPU · battery ${formatTemp(s.batteryTemp, prefs.units.temp).replace(/<[^>]+>/g, '')}` : 'Battery'} · ${hot ? `<b style="color:var(--bad)">${esc(mt.thermal === 'normal' ? 'too hot' : mt.thermal)}</b>` : esc(mt.thermal)}`,
       Math.min(100, Math.max(0, (temp - 20) * 2.5)), hot ? 'bad' : temp >= 40 ? 'warn' : 'ok'),
@@ -7825,7 +7826,7 @@ $('#custFile').onchange = async e => {
   try {
     if (file.size > PREFS_MAX_BYTES) throw new Error('That file is too large');
     prefs = migratePrefs(JSON.parse(await file.text())); savePrefs(); renderDash(true); toast('Customization imported');
-  } catch (err) { toast('Could not import: ' + (err.message || 'not a piDroid customization file'), true); }
+  } catch (err) { toast('Could not import: ' + (err.message || 'not a PiDroid customization file'), true); }
 };
 const newId = name => slug(name, 'dash') + '-' + Date.now().toString(36).slice(-4);
 Object.assign(ACT, {
@@ -8122,7 +8123,7 @@ const hookUrl = (origin, path) => origin + path;
 function ghActionsYaml(d, origin) {
   const upload = d.source === 'upload';
   const url = hookUrl(origin, upload ? d.hooks.artifact : d.hooks.deploy) + '?wait=1';
-  return `name: Deploy to piDroid
+  return `name: Deploy to PiDroid
 on:
   push:
     branches: [${d.branch || 'main'}]
@@ -8132,12 +8133,12 @@ jobs:
     steps:
 ${upload ? `      - uses: actions/checkout@v4
       - run: zip -r site.zip . -x ".git/*"
-      - name: Upload to piDroid
+      - name: Upload to PiDroid
         run: |
           curl --fail-with-body -X POST "${url}" \\
             -H "Authorization: Bearer \${{ secrets.HOMEDROID_DEPLOY_TOKEN }}" \\
             -H "Content-Type: application/octet-stream" \\
-            --data-binary @site.zip` : `      - name: Trigger a deploy on piDroid
+            --data-binary @site.zip` : `      - name: Trigger a deploy on PiDroid
         run: |
           curl --fail-with-body -X POST "${url}" \\
             -H "Authorization: Bearer \${{ secrets.HOMEDROID_DEPLOY_TOKEN }}"`}
@@ -8153,7 +8154,7 @@ function mcpSnippets(url, token) {
     claude: `claude mcp add --transport http homedroid ${url} \\\n  --header "Authorization: Bearer ${t}"`,
     desktop: JSON.stringify({mcpServers: {homedroid: {command: 'npx', args: ['-y', 'mcp-remote', url, '--allow-http', '--header', 'Authorization: Bearer ${HOMEDROID_MCP_TOKEN}'], env: {HOMEDROID_MCP_TOKEN: t}}}}, null, 2),
     cursor: JSON.stringify({mcpServers: {homedroid: {url, headers: {Authorization: 'Bearer ' + t}}}}, null, 2),
-    vscode: JSON.stringify({inputs: [{type: 'promptString', id: 'homedroid-token', description: 'piDroid MCP token', password: true}], servers: {homedroid: {type: 'http', url, headers: {Authorization: 'Bearer ${input:homedroid-token}'}}}}, null, 2),
+    vscode: JSON.stringify({inputs: [{type: 'promptString', id: 'homedroid-token', description: 'PiDroid MCP token', password: true}], servers: {homedroid: {type: 'http', url, headers: {Authorization: 'Bearer ${input:homedroid-token}'}}}}, null, 2),
   };
 }
 /** The last turns of a chat as the agent wants them: plain user and assistant text only. */
@@ -9520,7 +9521,7 @@ async function renderWebHosting() {
           ${dbCards}
           <div class="card mod">
             <div class="mod-head"><div class="avatar module-avatar">${icon('db')}</div><div class="grow"><div class="title">SQLite (Built-in)</div><span class="badge running">Ready</span></div></div>
-            <div class="desc">Zero-config embedded SQL database included in PHP 8.4 and Python 3. Browse tables and run SQL directly inside piDroid.</div>
+            <div class="desc">Zero-config embedded SQL database included in PHP 8.4 and Python 3. Browse tables and run SQL directly inside PiDroid.</div>
             <div class="mod-foot"><a class="btn sm" href="#databases">${icon('db')}Open Databases</a></div>
           </div>
         </div>
@@ -10633,7 +10634,7 @@ function fwSync() {
   $('#fwSave').disabled = !dirty || !p.valid || p.lockout;
   $('#fwRevert').disabled = !dirty;
   $('#fwState').innerHTML = (p.lockout ? notice('bad', `<b>These rules would lock you out.</b> Your address, <span class="mono">${esc(fw.you)}</span>, would be blocked from the dashboard. Add an Allow rule that includes it, or remove the rule that blocks it.`, `<button class="btn sm" data-act="fwAddMe">Allow my address</button>`) : '')
-    + (!p.lockout && p.loopbackBlocked ? notice('warn', `<b>Remote access through Tailscale, Cloudflare Tunnel or a browser on the phone itself is blocked.</b> It arrives from <span class="mono">127.0.0.1</span>, which these rules block. Add <span class="mono">127.0.0.1</span> to the allowed addresses to keep it. The piDroid app on the phone always gets in.`, `<button class="btn sm" data-act="fwAllowLoopback">Allow 127.0.0.1</button>`) : '')
+    + (!p.lockout && p.loopbackBlocked ? notice('warn', `<b>Remote access through Tailscale, Cloudflare Tunnel or a browser on the phone itself is blocked.</b> It arrives from <span class="mono">127.0.0.1</span>, which these rules block. Add <span class="mono">127.0.0.1</span> to the allowed addresses to keep it. The PiDroid app on the phone always gets in.`, `<button class="btn sm" data-act="fwAllowLoopback">Allow 127.0.0.1</button>`) : '')
     + (fw.error ? notice('bad', esc(fw.error)) : '') + (dirty && !fw.error && !p.lockout ? notice('info', 'You have unsaved changes.') : '');
   const t = $('#fwTestIp'); if (t) fwTest(t.value);
 }
@@ -10696,11 +10697,11 @@ function pfBody(f) {
   if (f.id) b.id = f.id;
   return b;
 }
-/** Field problems for [b] among the saved [rules]; [reserved] are the ports piDroid and its modules use. */
+/** Field problems for [b] among the saved [rules]; [reserved] are the ports PiDroid and its modules use. */
 function pfProblems(b, rules = [], reserved = []) {
   const e = {};
   if (!Number.isInteger(b.listenPort) || b.listenPort < 1024 || b.listenPort > 65535) e.listenPort = 'The listen port must be between 1024 and 65535';
-  else if (reserved.includes(b.listenPort)) e.listenPort = 'That port is used by piDroid or one of its modules';
+  else if (reserved.includes(b.listenPort)) e.listenPort = 'That port is used by PiDroid or one of its modules';
   else {
     const has = (r, p) => r.protocol === 'both' || r.protocol === p;
     if (rules.some(r => r.id !== b.id && r.listenPort === b.listenPort && (has(r, 'tcp') && has(b, 'tcp') || has(r, 'udp') && has(b, 'udp')))) e.listenPort = 'Another rule already listens on that port';
@@ -11001,8 +11002,8 @@ function drawPair() {
   const p = mp.pair, el = $('#dkPair'); clearInterval(mp.timer);
   if (!p) { el.innerHTML = ''; return; }
   el.innerHTML = `<div class="card pad stack"><div class="paircode" aria-live="polite"><span class="pair-code big">${esc(fmtCode(p.code))}</span><span class="hint" id="dkCount"></span></div>
-    <p style="margin:0">On the computer, install <b>piDroid Desktop</b>, open a terminal and run:</p>${copyLine(pairCommand(dkHostPort(), p.code), 'Command copied')}
-    <div class="row" style="flex-wrap:wrap"><a class="btn" href="https://github.com/eunusctg/pidroid/releases" target="_blank" rel="noopener">${icon('download')}Download piDroid Desktop</a>
+    <p style="margin:0">On the computer, install <b>PiDroid Desktop</b>, open a terminal and run:</p>${copyLine(pairCommand(dkHostPort(), p.code), 'Command copied')}
+    <div class="row" style="flex-wrap:wrap"><a class="btn" href="https://github.com/eunusctg/pidroid/releases" target="_blank" rel="noopener">${icon('download')}Download PiDroid Desktop</a>
       <button class="btn ghost" data-act="dkPair">New code</button><button class="btn ghost" data-act="dkPairClose">Done</button></div>
     <div class="hint">The code works once and expires after 5 minutes. The computer connects to this address, so it must be able to reach the phone (same Wi-Fi, Tailscale, or a tunnel).</div></div>`;
   const tick = () => { const left = Math.max(0, Math.round((p.expires - Date.now()) / 1000)), c = $('#dkCount'); if (!c) return clearInterval(mp.timer);
@@ -11077,7 +11078,7 @@ function mpActionForm(a, path, depth = 0) {
     case 'open': return `<label class="field">URL, file or folder${mpIn(f('target'), a.target, 'https://example.com or C:\\Users\\me\\notes.txt')}<span class="hint">Opens with the computer’s default app.</span></label>`;
     case 'launch': return `<label class="field">Program${mpIn(f('path'), a.path, 'C:\\Program Files\\App\\app.exe or /usr/bin/firefox')}</label>
       <label class="field">Arguments, one per line<textarea rows="2" class="mono" data-input="mpField" data-list data-f="${f('args')}" spellcheck="false">${esc((a.args || []).join('\n'))}</textarea></label>`;
-    case 'command': return `${notice('', '<b>Runs on your computer.</b> piDroid Desktop refuses commands unless you turned on “Allow commands” in its settings. Only run commands you trust.')}
+    case 'command': return `${notice('', '<b>Runs on your computer.</b> PiDroid Desktop refuses commands unless you turned on “Allow commands” in its settings. Only run commands you trust.')}
       <label class="field">Command<textarea rows="3" class="mono" data-input="mpField" data-f="${f('command')}" spellcheck="false">${esc(a.command)}</textarea></label>
       <label class="check"><input type="checkbox" data-change="mpField" data-f="${f('shell')}" ${a.shell ? 'checked' : ''}><span>Run through the shell<br><span class="hint">Needed for pipes, redirects and built-in commands.</span></span></label>`;
     case 'mouse': return `<label class="field">Action${mpSel('Mouse action', f('action'), [['click', 'Click'], ['right_click', 'Right click'], ['move', 'Move the pointer'], ['scroll', 'Scroll']], a.action)}</label>
@@ -11478,7 +11479,7 @@ function repeaterName(raw) {
   const given = String(raw ?? '').trim();
   if (/^DIRECT-[A-Za-z0-9]{2}-.{1,21}$/.test(given) && given.length <= 32 && /^[\x20-\x7e]*$/.test(given)) return given;
   let tail = given.replace(/^DIRECT-/, '').replace(/[^\x20-\x7e]/g, '').trim().replace(/^[A-Za-z0-9]{2}-(?=.)/, '');
-  tail = (tail || 'piDroid').slice(0, 22).trim() || 'piDroid';
+  tail = (tail || 'PiDroid').slice(0, 22).trim() || 'PiDroid';
   return 'DIRECT-hd-' + tail;
 }
 const repeaterPassOk = p => /^[\x20-\x7e]{8,63}$/.test(String(p ?? ''));
@@ -11625,7 +11626,7 @@ function qrSvg(qr, label = 'QR code', quiet = 4) {
 // ---- Mail ------------------------------------------------------------------------------
 // Stalwart, the mail server app. The page follows `phase` from GET /api/mail: install it, answer the setup questions,
 // then the working page (status, DNS records, health check, accounts, mail app settings, certificate).
-const MAIL_GUIDE = 'https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/mail.md';
+const MAIL_GUIDE = 'https://github.com/eunusctg/pidroid/blob/main/docs/guides/mail.md';
 const extLink = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${esc(text)}</a>`;
 const mail = {s: null, mods: null, view: '', tab: 'overview', reveal: false, editing: false,
   form: mailBlankForm(), step: 0, touched: {}, tried: false, saving: false, error: '',
@@ -12005,7 +12006,7 @@ registerPage('mail', renderMail, 0);
 
 // ---- Wi-Fi repeater --------------------------------------------------------------------
 // Shares the phone's internet through a Wi-Fi Direct network and built-in proxies. Polls while open for the clients and traffic.
-const RP_GUIDE = 'https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/wifi-repeater.md';
+const RP_GUIDE = 'https://github.com/eunusctg/pidroid/blob/main/docs/guides/wifi-repeater.md';
 const rp = {s: null, reveal: false, os: 0, prev: null, prevAt: 0, rates: {up: 0, down: 0}, qrFor: '', qrSvg: '', qrErr: ''};
 async function renderRepeater() {
   const s = await api('repeater'), now = Date.now();
@@ -12033,10 +12034,10 @@ function drawRepeater() {
 function rpHeadHtml(s) {
   const st = REPEATER_STATES[s.state] || {badge: '', label: s.state, tone: ''}, label = s.permission?.label || 'Nearby devices';
   const detail = {
-    needs_permission: `<b>Android needs your permission first.</b> A phone can only create a Wi-Fi network after you allow “${esc(label)}” (<span class="mono" translate="no">${esc(s.permission?.name || '')}</span>) for piDroid. piDroid doesn’t use your location for this. The dashboard can’t ask for it: on the phone, open piDroid, go to <b>Settings → Wi-Fi repeater</b> and allow it, then turn the switch on here.`,
+    needs_permission: `<b>Android needs your permission first.</b> A phone can only create a Wi-Fi network after you allow “${esc(label)}” (<span class="mono" translate="no">${esc(s.permission?.name || '')}</span>) for PiDroid. PiDroid doesn’t use your location for this. The dashboard can’t ask for it: on the phone, open PiDroid, go to <b>Settings → Wi-Fi repeater</b> and allow it, then turn the switch on here.`,
     unsupported: `<b>This phone can’t do it.</b> ${esc(s.message)} The repeater needs Wi-Fi Direct; there is nothing to set up on this phone.`,
     error: `<b>The network didn’t start.</b> ${esc(s.message)} Turn the switch off and on to try again.`,
-    waiting: `<b>Waiting to start again.</b> ${esc(s.message || 'Android closed the network.')} piDroid tries again every few seconds, then less often, up to once a minute.`,
+    waiting: `<b>Waiting to start again.</b> ${esc(s.message || 'Android closed the network.')} PiDroid tries again every few seconds, then less often, up to once a minute.`,
     starting: `<b>Starting.</b> ${esc(s.message || 'The phone is creating the network.')} This takes a few seconds.`,
   }[s.state];
   const c = s.concurrent;
@@ -12119,7 +12120,7 @@ Object.assign(ACT, {
       submit: async form => {
         const name = form.elements.name.value.trim(), pass = form.elements.passphrase.value;
         if (pass && !repeaterPassOk(pass)) throw new Error('The passphrase needs 8 to 63 letters, digits or symbols, with no accents.');
-        const body = {name: name || 'piDroid'}; if (pass && pass !== n.passphrase) body.passphrase = pass;
+        const body = {name: name || 'PiDroid'}; if (pass && pass !== n.passphrase) body.passphrase = pass;
         rp.s = await api('repeater', {method: 'POST', body}); toast('Saved'); refresh();
       }});
   },
@@ -12588,10 +12589,10 @@ function drawBackups() {
   }).join('') : '<div class="hint">Nothing is set up yet. Pick modules and a drive above.</div>'}</div>`);
   const dest = st.destination ? st.destination.replace(/\/+$/, '') + '/' + s.folder : '';
   setHTML($('#bkHow'), `<div class="card pad"><h3 style="margin:0 0 6px">Where backups are and how to restore</h3>${mailBullets([
-    `<span>Each module’s backups are in its own folder inside the Homedroid backups folder on the drive.</span>${dest ? `<br><bdi class="mono" dir="ltr" translate="no">${esc(dest)}/&lt;module&gt;/</bdi>` : ''}`,
+    `<span>Each module’s backups are in its own folder inside the PiDroid backups folder on the drive.</span>${dest ? `<br><bdi class="mono" dir="ltr" translate="no">${esc(dest)}/&lt;module&gt;/</bdi>` : ''}`,
     `<span>A file is named after the module and the time it was made (UTC), and ends in</span> <bdi class="mono" dir="ltr" translate="no">.${esc(s.ext)}</bdi>`,
-    'It is the same archive piDroid uses to move a module to another phone: the module’s settings and database, and its library if you included it.',
-    'Older backups of the same module are deleted once there are more than you keep. Nothing outside the Homedroid backups folder is ever deleted.',
+    'It is the same archive PiDroid uses to move a module to another phone: the module’s settings and database, and its library if you included it.',
+    'Older backups of the same module are deleted once there are more than you keep. Nothing outside the PiDroid backups folder is ever deleted.',
     'If the drive is missing or full, the backup is skipped and the reason shows above.',
     'Backups are not encrypted. They hold the module’s settings and database, which can include passwords, and other apps with access to the drive or to All files access can read them. Keep them on a drive only you use.',
     'To restore, press Show backups on a module and then Restore next to a file. The current state is first kept in a file ending in .pre-restore.hdmove; it is never counted or deleted by the number you keep, and it can be restored too.'])}</div>`);
@@ -12618,7 +12619,7 @@ function bkFormHtml(s) {
       <label class="field">Repeat<select name="kind"><option value="daily" ${weekly ? '' : 'selected'}>Every day</option><option value="weekly" ${weekly ? 'selected' : ''}>On chosen days</option></select></label>
       <div class="chips" id="bkDays" style="${weekly ? '' : 'display:none'}">${[1, 2, 3, 4, 5, 6, 7].map(d => `<label class="check" style="padding:6px 10px"><input type="checkbox" name="day" value="${d}" ${sc.days.includes(d) ? 'checked' : ''}><span translate="no">${esc(bkDayName(d, loc))}</span></label>`).join('')}</div>
       <label class="field">Time<input type="time" name="time" required value="${esc(sc.time)}" dir="ltr"><span class="hint">Uses this phone’s clock and time zone.</span></label>
-      <label class="field">Backups kept for each module<input type="number" name="keep" min="${s.minKeep}" max="${s.maxKeep}" step="1" required value="${st.keep}" dir="ltr"><span class="hint">Older backups of the same module are deleted, but only inside the Homedroid backups folder.</span></label>
+      <label class="field">Backups kept for each module<input type="number" name="keep" min="${s.minKeep}" max="${s.maxKeep}" step="1" required value="${st.keep}" dir="ltr"><span class="hint">Older backups of the same module are deleted, but only inside the PiDroid backups folder.</span></label>
       <label class="check"><input type="checkbox" name="library" ${st.library ? 'checked' : ''}><span>Include each module’s library<br><span class="hint">Off by default: libraries (media, photos) can be many gigabytes. Modules without a library are not affected.</span></span></label>
       <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" data-act="bkSave">Save</button><button type="button" class="btn" data-act="bkRevert">Discard changes</button></div>
     </form></div>`;
@@ -12661,22 +12662,22 @@ registerPage('backups', renderBackups, 4000);
 const rootCopy = {
   en: {
     nav: 'Root', title: 'Root features',
-    sub: 'Extra features for phones rooted with Magisk, KernelSU or APatch. Everything is off until you turn it on, and piDroid never roots a phone itself.',
+    sub: 'Extra features for phones rooted with Magisk, KernelSU or APatch. Everything is off until you turn it on, and PiDroid never roots a phone itself.',
     switchLabel: 'Root features', stUnavailable: 'No root found', stOff: 'Off', stPending: 'Waiting for root access', stGranted: 'Root access granted', stDenied: 'Root access refused',
     hUnavailable: 'No su was found. If the phone is rooted with KernelSU or APatch, turn this on anyway: they need no su file.',
     hOff: 'Turn on to ask your root manager for access. Each feature below stays off until you turn it on.',
     hPending: 'Answer the root manager’s prompt on the phone.',
     hGranted: 'Each feature changes only what it describes, and is undone when you turn it off.',
-    hDenied: 'Your root manager refused or did not answer. Allow piDroid there, then turn this off and on again.',
+    hDenied: 'Your root manager refused or did not answer. Allow PiDroid there, then turn this off and on again.',
     warn: 'Root features act with full control of the phone. Turn on only the ones you need.',
     featuresTitle: 'Features', needRoot: 'Turn on root features first', lastOk: 'Applied at {time}', lastFail: 'Failed at {time}: {result}',
     toastOn: 'Asking for root access…', toastOff: 'Root features are off and undone', toastFeatureOn: 'Turned on', toastFeatureOff: 'Turned off and undone', toastSaved: 'Saved',
     errNoRoot: 'Turn on root features and grant root access first', errPeer: 'Root features can only be changed on this phone itself',
     errTimeout: 'The command did not finish in time', errUnsupported: 'This phone doesn’t support it: {detail}', errFailed: 'It failed: {detail}',
-    askOffTitle: 'Turn off root features?', askOffText: 'Every root feature is undone and piDroid stops using root.', askOffConfirm: 'Turn off', cancel: 'Cancel', save: 'Save',
+    askOffTitle: 'Turn off root features?', askOffText: 'Every root feature is undone and PiDroid stops using root.', askOffConfirm: 'Turn off', cancel: 'Cancel', save: 'Save',
     f: {
       'keep-alive': {t: 'Keep modules alive', d: 'Stops Android’s phantom process limit and battery optimization from killing module processes.'},
-      ports: {t: 'Standard ports', d: 'Answers on ports 80, 443 and 53 by redirecting them to piDroid’s web server and DNS, which keep running without root.'},
+      ports: {t: 'Standard ports', d: 'Answers on ports 80, 443 and 53 by redirecting them to PiDroid’s web server and DNS, which keep running without root.'},
       'repeater-routing': {t: 'Repeater without a proxy', d: 'Routes Wi-Fi repeater clients through the phone, so they don’t have to set a proxy.'},
       disks: {t: 'USB disks', d: 'Mounts USB drives formatted as ext4, exFAT, NTFS or F2FS so modules can keep their media there.'},
       cpu: {t: 'CPU power profile', d: 'Chooses how the processor trades speed for heat and power use.'},
@@ -12686,22 +12687,22 @@ const rootCopy = {
   },
   'pt-BR': {
     nav: 'Root', title: 'Recursos root',
-    sub: 'Recursos extras para celulares com root via Magisk, KernelSU ou APatch. Tudo fica desligado até você ligar, e o piDroid nunca faz root no celular sozinho.',
+    sub: 'Recursos extras para celulares com root via Magisk, KernelSU ou APatch. Tudo fica desligado até você ligar, e o PiDroid nunca faz root no celular sozinho.',
     switchLabel: 'Recursos root', stUnavailable: 'Root não encontrado', stOff: 'Desligado', stPending: 'Aguardando acesso root', stGranted: 'Acesso root concedido', stDenied: 'Acesso root negado',
     hUnavailable: 'Nenhum su foi encontrado. Se o celular tem root via KernelSU ou APatch, ligue mesmo assim: eles não precisam do arquivo su.',
     hOff: 'Ligue para pedir acesso ao seu gerenciador de root. Cada recurso abaixo fica desligado até você ligá-lo.',
     hPending: 'Responda ao pedido do gerenciador de root no celular.',
     hGranted: 'Cada recurso muda só o que descreve e é desfeito quando você o desliga.',
-    hDenied: 'O gerenciador de root recusou ou não respondeu. Permita o piDroid nele e depois desligue e ligue de novo.',
+    hDenied: 'O gerenciador de root recusou ou não respondeu. Permita o PiDroid nele e depois desligue e ligue de novo.',
     warn: 'Recursos root agem com controle total do celular. Ligue só os que você precisa.',
     featuresTitle: 'Recursos', needRoot: 'Ligue os recursos root primeiro', lastOk: 'Aplicado às {time}', lastFail: 'Falhou às {time}: {result}',
     toastOn: 'Pedindo acesso root…', toastOff: 'Recursos root desligados e desfeitos', toastFeatureOn: 'Ligado', toastFeatureOff: 'Desligado e desfeito', toastSaved: 'Salvo',
     errNoRoot: 'Ligue os recursos root e conceda acesso root primeiro', errPeer: 'Recursos root só podem ser alterados no próprio celular',
     errTimeout: 'O comando não terminou a tempo', errUnsupported: 'Este celular não suporta isso: {detail}', errFailed: 'Falhou: {detail}',
-    askOffTitle: 'Desligar os recursos root?', askOffText: 'Todos os recursos root são desfeitos e o piDroid para de usar root.', askOffConfirm: 'Desligar', cancel: 'Cancelar', save: 'Salvar',
+    askOffTitle: 'Desligar os recursos root?', askOffText: 'Todos os recursos root são desfeitos e o PiDroid para de usar root.', askOffConfirm: 'Desligar', cancel: 'Cancelar', save: 'Salvar',
     f: {
       'keep-alive': {t: 'Manter módulos vivos', d: 'Impede que o limite de processos fantasmas e a otimização de bateria do Android encerrem os processos dos módulos.'},
-      ports: {t: 'Portas padrão', d: 'Atende nas portas 80, 443 e 53 redirecionando-as para o servidor web e o DNS do piDroid, que continuam rodando sem root.'},
+      ports: {t: 'Portas padrão', d: 'Atende nas portas 80, 443 e 53 redirecionando-as para o servidor web e o DNS do PiDroid, que continuam rodando sem root.'},
       'repeater-routing': {t: 'Repetidor sem proxy', d: 'Roteia os clientes do repetidor Wi-Fi pelo celular, sem que precisem configurar um proxy.'},
       disks: {t: 'Discos USB', d: 'Monta pendrives e HDs USB formatados em ext4, exFAT, NTFS ou F2FS para os módulos guardarem mídia neles.'},
       cpu: {t: 'Perfil de energia da CPU', d: 'Escolhe como o processador equilibra velocidade, calor e consumo.'},
@@ -12711,22 +12712,22 @@ const rootCopy = {
   },
   ar: {
     nav: 'الروت', title: 'ميزات الروت',
-    sub: 'ميزات إضافية للهواتف المروّتة عبر Magisk أو KernelSU أو APatch. كل شيء متوقف حتى تشغّله، ولا يقوم piDroid بعمل روت للهاتف بنفسه أبدًا.',
+    sub: 'ميزات إضافية للهواتف المروّتة عبر Magisk أو KernelSU أو APatch. كل شيء متوقف حتى تشغّله، ولا يقوم PiDroid بعمل روت للهاتف بنفسه أبدًا.',
     switchLabel: 'ميزات الروت', stUnavailable: 'لم يُعثر على روت', stOff: 'متوقف', stPending: 'بانتظار صلاحية الروت', stGranted: 'مُنحت صلاحية الروت', stDenied: 'رُفضت صلاحية الروت',
     hUnavailable: 'لم يُعثر على su. إذا كان الهاتف مروّتًا عبر KernelSU أو APatch فشغّل هذا على أي حال: فهما لا يحتاجان إلى ملف su.',
     hOff: 'شغّله لطلب الصلاحية من مدير الروت. تبقى كل ميزة أدناه متوقفة حتى تشغّلها.',
     hPending: 'أجب عن طلب مدير الروت على الهاتف.',
     hGranted: 'كل ميزة تغيّر ما تصفه فقط، وتُلغى عند إيقافها.',
-    hDenied: 'رفض مدير الروت أو لم يجب. اسمح لـ piDroid فيه، ثم أوقف هذا وشغّله مجددًا.',
+    hDenied: 'رفض مدير الروت أو لم يجب. اسمح لـ PiDroid فيه، ثم أوقف هذا وشغّله مجددًا.',
     warn: 'تعمل ميزات الروت بتحكم كامل في الهاتف. شغّل ما تحتاجه منها فقط.',
     featuresTitle: 'الميزات', needRoot: 'شغّل ميزات الروت أولًا', lastOk: 'طُبّقت في {time}', lastFail: 'فشلت في {time}: {result}',
     toastOn: 'جارٍ طلب صلاحية الروت…', toastOff: 'أوقفت ميزات الروت وأُلغيت', toastFeatureOn: 'شُغّلت', toastFeatureOff: 'أوقفت وأُلغيت', toastSaved: 'حُفظ',
     errNoRoot: 'شغّل ميزات الروت وامنح صلاحية الروت أولًا', errPeer: 'لا يمكن تغيير ميزات الروت إلا على هذا الهاتف نفسه',
     errTimeout: 'لم ينتهِ الأمر في الوقت المحدد', errUnsupported: 'هذا الهاتف لا يدعمها: {detail}', errFailed: 'فشلت: {detail}',
-    askOffTitle: 'إيقاف ميزات الروت؟', askOffText: 'تُلغى كل ميزات الروت ويتوقف piDroid عن استخدام الروت.', askOffConfirm: 'إيقاف', cancel: 'إلغاء', save: 'حفظ',
+    askOffTitle: 'إيقاف ميزات الروت؟', askOffText: 'تُلغى كل ميزات الروت ويتوقف PiDroid عن استخدام الروت.', askOffConfirm: 'إيقاف', cancel: 'إلغاء', save: 'حفظ',
     f: {
       'keep-alive': {t: 'إبقاء الوحدات تعمل', d: 'يمنع حدّ العمليات الشبحية في Android وتحسين البطارية من إنهاء عمليات الوحدات.'},
-      ports: {t: 'المنافذ القياسية', d: 'يستجيب على المنافذ 80 و443 و53 بتحويلها إلى خادم الويب وDNS في piDroid، اللذين يواصلان العمل دون روت.'},
+      ports: {t: 'المنافذ القياسية', d: 'يستجيب على المنافذ 80 و443 و53 بتحويلها إلى خادم الويب وDNS في PiDroid، اللذين يواصلان العمل دون روت.'},
       'repeater-routing': {t: 'مكرّر دون وكيل', d: 'يوجّه أجهزة مكرّر Wi-Fi عبر الهاتف، فلا تحتاج إلى ضبط وكيل.'},
       disks: {t: 'أقراص USB', d: 'يركّب أقراص USB المهيأة بنظام ext4 أو exFAT أو NTFS أو F2FS لتحفظ الوحدات وسائطها عليها.'},
       cpu: {t: 'ملف طاقة المعالج', d: 'يختار كيف يوازن المعالج بين السرعة والحرارة واستهلاك الطاقة.'},
@@ -12736,22 +12737,22 @@ const rootCopy = {
   },
   ru: {
     nav: 'Root', title: 'Функции root',
-    sub: 'Дополнительные функции для телефонов с root через Magisk, KernelSU или APatch. Всё выключено, пока вы не включите, и piDroid никогда сам не получает root на телефоне.',
+    sub: 'Дополнительные функции для телефонов с root через Magisk, KernelSU или APatch. Всё выключено, пока вы не включите, и PiDroid никогда сам не получает root на телефоне.',
     switchLabel: 'Функции root', stUnavailable: 'Root не найден', stOff: 'Выключено', stPending: 'Ожидание доступа root', stGranted: 'Доступ root предоставлен', stDenied: 'В доступе root отказано',
     hUnavailable: 'su не найден. Если root получен через KernelSU или APatch, всё равно включите: им файл su не нужен.',
     hOff: 'Включите, чтобы запросить доступ у менеджера root. Каждая функция ниже остаётся выключенной, пока вы её не включите.',
     hPending: 'Ответьте на запрос менеджера root на телефоне.',
     hGranted: 'Каждая функция меняет только то, что описано, и отменяется при выключении.',
-    hDenied: 'Менеджер root отказал или не ответил. Разрешите там piDroid, затем выключите и снова включите.',
+    hDenied: 'Менеджер root отказал или не ответил. Разрешите там PiDroid, затем выключите и снова включите.',
     warn: 'Функции root получают полный контроль над телефоном. Включайте только нужные.',
     featuresTitle: 'Функции', needRoot: 'Сначала включите функции root', lastOk: 'Применено в {time}', lastFail: 'Ошибка в {time}: {result}',
     toastOn: 'Запрос доступа root…', toastOff: 'Функции root выключены и отменены', toastFeatureOn: 'Включено', toastFeatureOff: 'Выключено и отменено', toastSaved: 'Сохранено',
     errNoRoot: 'Сначала включите функции root и предоставьте доступ root', errPeer: 'Функции root можно менять только на самом этом телефоне',
     errTimeout: 'Команда не завершилась вовремя', errUnsupported: 'Этот телефон не поддерживает это: {detail}', errFailed: 'Не удалось: {detail}',
-    askOffTitle: 'Выключить функции root?', askOffText: 'Все функции root будут отменены, и piDroid перестанет использовать root.', askOffConfirm: 'Выключить', cancel: 'Отмена', save: 'Сохранить',
+    askOffTitle: 'Выключить функции root?', askOffText: 'Все функции root будут отменены, и PiDroid перестанет использовать root.', askOffConfirm: 'Выключить', cancel: 'Отмена', save: 'Сохранить',
     f: {
       'keep-alive': {t: 'Не давать модулям завершаться', d: 'Не позволяет ограничению фантомных процессов и оптимизации батареи Android завершать процессы модулей.'},
-      ports: {t: 'Стандартные порты', d: 'Отвечает на портах 80, 443 и 53, перенаправляя их на веб-сервер и DNS piDroid, которые продолжают работать без root.'},
+      ports: {t: 'Стандартные порты', d: 'Отвечает на портах 80, 443 и 53, перенаправляя их на веб-сервер и DNS PiDroid, которые продолжают работать без root.'},
       'repeater-routing': {t: 'Повторитель без прокси', d: 'Маршрутизирует клиентов Wi-Fi-повторителя через телефон, чтобы им не нужно было настраивать прокси.'},
       disks: {t: 'USB-диски', d: 'Монтирует USB-накопители с ext4, exFAT, NTFS или F2FS, чтобы модули хранили на них медиафайлы.'},
       cpu: {t: 'Профиль питания процессора', d: 'Определяет, как процессор балансирует скорость, нагрев и энергопотребление.'},
@@ -12870,22 +12871,22 @@ Object.assign(ACT, {
 // Settings: {http, https, dns} (booleans). Status: {mappings: [{proto, from, to}], skipped: [{key, reason}], applied, https}.
 ROOT_UI.ports = {
   copy: {
-    en: {http: 'Port 80 (web server)', https: 'Port 443 (HTTPS)', dns: 'Port 53 (DNS, AdGuard Home)', noHttps: 'piDroid has no HTTPS listener yet, so port 443 can’t be mapped.',
+    en: {http: 'Port 80 (web server)', https: 'Port 443 (HTTPS)', dns: 'Port 53 (DNS, AdGuard Home)', noHttps: 'PiDroid has no HTTPS listener yet, so port 443 can’t be mapped.',
       save: 'Save', active: 'Active now', none: 'No port is mapped right now.', map: 'Port {from} goes to {to} ({proto})',
-      web_off: 'Port 80 isn’t mapped: the web server is off.', no_https: 'Port 443 isn’t mapped: piDroid has no HTTPS listener.', dns_off: 'Port 53 isn’t mapped: AdGuard Home isn’t installed or is switched off.',
-      note: 'Only devices on your own network are redirected; piDroid’s servers keep running without root on their own ports.'},
-    'pt-BR': {http: 'Porta 80 (servidor web)', https: 'Porta 443 (HTTPS)', dns: 'Porta 53 (DNS, AdGuard Home)', noHttps: 'O piDroid ainda não tem um listener HTTPS, então a porta 443 não pode ser mapeada.',
+      web_off: 'Port 80 isn’t mapped: the web server is off.', no_https: 'Port 443 isn’t mapped: PiDroid has no HTTPS listener.', dns_off: 'Port 53 isn’t mapped: AdGuard Home isn’t installed or is switched off.',
+      note: 'Only devices on your own network are redirected; PiDroid’s servers keep running without root on their own ports.'},
+    'pt-BR': {http: 'Porta 80 (servidor web)', https: 'Porta 443 (HTTPS)', dns: 'Porta 53 (DNS, AdGuard Home)', noHttps: 'O PiDroid ainda não tem um listener HTTPS, então a porta 443 não pode ser mapeada.',
       save: 'Salvar', active: 'Ativo agora', none: 'Nenhuma porta está mapeada agora.', map: 'A porta {from} vai para {to} ({proto})',
-      web_off: 'A porta 80 não está mapeada: o servidor web está desligado.', no_https: 'A porta 443 não está mapeada: o piDroid não tem listener HTTPS.', dns_off: 'A porta 53 não está mapeada: o AdGuard Home não está instalado ou está desligado.',
-      note: 'Só os dispositivos da sua própria rede são redirecionados; os servidores do piDroid continuam rodando sem root nas portas deles.'},
-    ar: {http: 'المنفذ 80 (خادم الويب)', https: 'المنفذ 443 (HTTPS)', dns: 'المنفذ 53 (DNS، AdGuard Home)', noHttps: 'ليس لدى piDroid مستمع HTTPS بعد، لذا لا يمكن تحويل المنفذ 443.',
+      web_off: 'A porta 80 não está mapeada: o servidor web está desligado.', no_https: 'A porta 443 não está mapeada: o PiDroid não tem listener HTTPS.', dns_off: 'A porta 53 não está mapeada: o AdGuard Home não está instalado ou está desligado.',
+      note: 'Só os dispositivos da sua própria rede são redirecionados; os servidores do PiDroid continuam rodando sem root nas portas deles.'},
+    ar: {http: 'المنفذ 80 (خادم الويب)', https: 'المنفذ 443 (HTTPS)', dns: 'المنفذ 53 (DNS، AdGuard Home)', noHttps: 'ليس لدى PiDroid مستمع HTTPS بعد، لذا لا يمكن تحويل المنفذ 443.',
       save: 'حفظ', active: 'نشط الآن', none: 'لا يوجد منفذ محوَّل حاليًا.', map: 'المنفذ {from} يُحوَّل إلى {to} ({proto})',
-      web_off: 'المنفذ 80 غير محوَّل: خادم الويب متوقف.', no_https: 'المنفذ 443 غير محوَّل: ليس لدى piDroid مستمع HTTPS.', dns_off: 'المنفذ 53 غير محوَّل: AdGuard Home غير مثبّت أو متوقف.',
-      note: 'تُحوَّل فقط الأجهزة في شبكتك أنت؛ وتواصل خوادم piDroid العمل دون روت على منافذها الخاصة.'},
-    ru: {http: 'Порт 80 (веб-сервер)', https: 'Порт 443 (HTTPS)', dns: 'Порт 53 (DNS, AdGuard Home)', noHttps: 'У piDroid пока нет HTTPS-слушателя, поэтому порт 443 нельзя перенаправить.',
+      web_off: 'المنفذ 80 غير محوَّل: خادم الويب متوقف.', no_https: 'المنفذ 443 غير محوَّل: ليس لدى PiDroid مستمع HTTPS.', dns_off: 'المنفذ 53 غير محوَّل: AdGuard Home غير مثبّت أو متوقف.',
+      note: 'تُحوَّل فقط الأجهزة في شبكتك أنت؛ وتواصل خوادم PiDroid العمل دون روت على منافذها الخاصة.'},
+    ru: {http: 'Порт 80 (веб-сервер)', https: 'Порт 443 (HTTPS)', dns: 'Порт 53 (DNS, AdGuard Home)', noHttps: 'У PiDroid пока нет HTTPS-слушателя, поэтому порт 443 нельзя перенаправить.',
       save: 'Сохранить', active: 'Сейчас действует', none: 'Сейчас ни один порт не перенаправлен.', map: 'Порт {from} ведёт на {to} ({proto})',
-      web_off: 'Порт 80 не перенаправлен: веб-сервер выключен.', no_https: 'Порт 443 не перенаправлен: у piDroid нет HTTPS-слушателя.', dns_off: 'Порт 53 не перенаправлен: AdGuard Home не установлен или выключен.',
-      note: 'Перенаправляются только устройства вашей сети; серверы piDroid продолжают работать без root на своих портах.'},
+      web_off: 'Порт 80 не перенаправлен: веб-сервер выключен.', no_https: 'Порт 443 не перенаправлен: у PiDroid нет HTTPS-слушателя.', dns_off: 'Порт 53 не перенаправлен: AdGuard Home не установлен или выключен.',
+      note: 'Перенаправляются только устройства вашей сети; серверы PiDroid продолжают работать без root на своих портах.'},
   },
   body(f, c) {
     const s = f.settings || {}, st = f.status || {}, on = {http: s.http ?? true, https: s.https ?? false, dns: s.dns ?? false};
@@ -12954,51 +12955,51 @@ ROOT_UI['disks'] = {
   copy: {
     en: {
       scan: 'Scan for disks', scanned: 'Scanned at {time}', neverScanned: 'Press “Scan for disks” with the drive plugged in.', none: 'No USB disks found. Only USB mass storage is listed, never the phone’s own storage.',
-      info: 'Mounted disks show up as storage volumes named “USB disk …”: move a module’s storage onto one from its settings. Mounts disappear when piDroid stops and are restored when it starts.',
-      needOn: 'Turn this feature on to mount disks.', unnamed: 'Unnamed disk', unknownFs: 'unknown filesystem', mount: 'Mount', write: 'Allow writing', eject: 'Eject', own: 'Make writable for piDroid', forget: 'Forget',
-      stFree: 'Not mounted', stOurs: 'Mounted by piDroid', stRo: 'Mounted read-only', stAndroid: 'Mounted by Android', stOther: 'Mounted elsewhere', absent: 'Not connected',
-      nAndroid: 'Android already mounted this disk, so piDroid leaves it alone.', nOther: 'Something else has mounted this disk, so piDroid leaves it alone.', nUnsupported: 'This filesystem or disk can’t be mounted by piDroid.',
+      info: 'Mounted disks show up as storage volumes named “USB disk …”: move a module’s storage onto one from its settings. Mounts disappear when PiDroid stops and are restored when it starts.',
+      needOn: 'Turn this feature on to mount disks.', unnamed: 'Unnamed disk', unknownFs: 'unknown filesystem', mount: 'Mount', write: 'Allow writing', eject: 'Eject', own: 'Make writable for PiDroid', forget: 'Forget',
+      stFree: 'Not mounted', stOurs: 'Mounted by PiDroid', stRo: 'Mounted read-only', stAndroid: 'Mounted by Android', stOther: 'Mounted elsewhere', absent: 'Not connected',
+      nAndroid: 'Android already mounted this disk, so PiDroid leaves it alone.', nOther: 'Something else has mounted this disk, so PiDroid leaves it alone.', nUnsupported: 'This filesystem or disk can’t be mounted by PiDroid.',
       nFailed: 'Could not mount:', nRo: 'Mounted read-only: this phone’s kernel can’t write to this filesystem.',
-      hOwn: 'Files on this disk belong to other users, so modules can’t write yet. “Make writable for piDroid” creates a Homedroid folder on the disk and gives it to the app.',
-      ownTitle: 'Make a Homedroid folder writable?', ownText: 'This creates a “Homedroid” folder at the top of the disk and changes its owner to the piDroid app. The rest of the disk is not changed.', ownConfirm: 'Make writable',
+      hOwn: 'Files on this disk belong to other users, so modules can’t write yet. “Make writable for PiDroid” creates a PiDroid folder on the disk and gives it to the app.',
+      ownTitle: 'Make a PiDroid folder writable?', ownText: 'This creates a “PiDroid” folder at the top of the disk and changes its owner to the PiDroid app. The rest of the disk is not changed.', ownConfirm: 'Make writable',
       ejectTitle: 'Eject this disk?', ejectText: 'Modules using it will lose their files until it is mounted again. Data is flushed to the disk first.', ejectConfirm: 'Eject',
-      toastScanned: 'Scan finished', toastEjected: 'Disk ejected', toastOwned: 'Folder is writable for piDroid',
+      toastScanned: 'Scan finished', toastEjected: 'Disk ejected', toastOwned: 'Folder is writable for PiDroid',
     },
     'pt-BR': {
       scan: 'Procurar discos', scanned: 'Verificado às {time}', neverScanned: 'Toque em “Procurar discos” com o drive conectado.', none: 'Nenhum disco USB encontrado. Só armazenamento em massa USB é listado, nunca o armazenamento do próprio telefone.',
-      info: 'Os discos montados aparecem como volumes de armazenamento chamados “USB disk …”: mova o armazenamento de um módulo para um deles nas configurações do módulo. As montagens somem quando o piDroid para e voltam quando ele inicia.',
-      needOn: 'Ative este recurso para montar discos.', unnamed: 'Disco sem nome', unknownFs: 'sistema de arquivos desconhecido', mount: 'Montar', write: 'Permitir gravação', eject: 'Ejetar', own: 'Tornar gravável para o piDroid', forget: 'Esquecer',
-      stFree: 'Não montado', stOurs: 'Montado pelo piDroid', stRo: 'Montado somente leitura', stAndroid: 'Montado pelo Android', stOther: 'Montado por outro', absent: 'Não conectado',
-      nAndroid: 'O Android já montou este disco, então o piDroid não mexe nele.', nOther: 'Outro programa montou este disco, então o piDroid não mexe nele.', nUnsupported: 'O piDroid não consegue montar este sistema de arquivos ou disco.',
+      info: 'Os discos montados aparecem como volumes de armazenamento chamados “USB disk …”: mova o armazenamento de um módulo para um deles nas configurações do módulo. As montagens somem quando o PiDroid para e voltam quando ele inicia.',
+      needOn: 'Ative este recurso para montar discos.', unnamed: 'Disco sem nome', unknownFs: 'sistema de arquivos desconhecido', mount: 'Montar', write: 'Permitir gravação', eject: 'Ejetar', own: 'Tornar gravável para o PiDroid', forget: 'Esquecer',
+      stFree: 'Não montado', stOurs: 'Montado pelo PiDroid', stRo: 'Montado somente leitura', stAndroid: 'Montado pelo Android', stOther: 'Montado por outro', absent: 'Não conectado',
+      nAndroid: 'O Android já montou este disco, então o PiDroid não mexe nele.', nOther: 'Outro programa montou este disco, então o PiDroid não mexe nele.', nUnsupported: 'O PiDroid não consegue montar este sistema de arquivos ou disco.',
       nFailed: 'Não foi possível montar:', nRo: 'Montado somente leitura: o kernel deste telefone não grava neste sistema de arquivos.',
-      hOwn: 'Os arquivos deste disco pertencem a outros usuários, então os módulos ainda não conseguem gravar. “Tornar gravável para o piDroid” cria uma pasta Homedroid no disco e a entrega ao app.',
-      ownTitle: 'Tornar uma pasta Homedroid gravável?', ownText: 'Isso cria uma pasta “Homedroid” no topo do disco e muda o dono dela para o app piDroid. O resto do disco não é alterado.', ownConfirm: 'Tornar gravável',
+      hOwn: 'Os arquivos deste disco pertencem a outros usuários, então os módulos ainda não conseguem gravar. “Tornar gravável para o PiDroid” cria uma pasta PiDroid no disco e a entrega ao app.',
+      ownTitle: 'Tornar uma pasta PiDroid gravável?', ownText: 'Isso cria uma pasta “PiDroid” no topo do disco e muda o dono dela para o app PiDroid. O resto do disco não é alterado.', ownConfirm: 'Tornar gravável',
       ejectTitle: 'Ejetar este disco?', ejectText: 'Os módulos que o usam perderão seus arquivos até ele ser montado de novo. Os dados são gravados no disco antes.', ejectConfirm: 'Ejetar',
-      toastScanned: 'Verificação concluída', toastEjected: 'Disco ejetado', toastOwned: 'A pasta está gravável para o piDroid',
+      toastScanned: 'Verificação concluída', toastEjected: 'Disco ejetado', toastOwned: 'A pasta está gravável para o PiDroid',
     },
     ar: {
       scan: 'البحث عن أقراص', scanned: 'آخر فحص عند {time}', neverScanned: 'اضغط «البحث عن أقراص» والقرص موصول.', none: 'لا توجد أقراص USB. تُعرض أجهزة تخزين USB فقط، وليس تخزين الهاتف نفسه.',
-      info: 'تظهر الأقراص المركّبة كوحدات تخزين باسم «USB disk …»: انقل تخزين أي وحدة إليها من إعداداتها. تختفي عمليات التركيب عند توقف piDroid وتعود عند تشغيله.',
-      needOn: 'فعّل هذه الميزة لتركيب الأقراص.', unnamed: 'قرص بلا اسم', unknownFs: 'نظام ملفات غير معروف', mount: 'تركيب', write: 'السماح بالكتابة', eject: 'إخراج', own: 'جعله قابلاً للكتابة لـ piDroid', forget: 'نسيان',
-      stFree: 'غير مركّب', stOurs: 'مركّب بواسطة piDroid', stRo: 'مركّب للقراءة فقط', stAndroid: 'مركّب بواسطة Android', stOther: 'مركّب في مكان آخر', absent: 'غير متصل',
-      nAndroid: 'ركّب Android هذا القرص بالفعل، لذا يتركه piDroid.', nOther: 'ركّب تطبيق آخر هذا القرص، لذا يتركه piDroid.', nUnsupported: 'لا يستطيع piDroid تركيب نظام الملفات أو القرص هذا.',
+      info: 'تظهر الأقراص المركّبة كوحدات تخزين باسم «USB disk …»: انقل تخزين أي وحدة إليها من إعداداتها. تختفي عمليات التركيب عند توقف PiDroid وتعود عند تشغيله.',
+      needOn: 'فعّل هذه الميزة لتركيب الأقراص.', unnamed: 'قرص بلا اسم', unknownFs: 'نظام ملفات غير معروف', mount: 'تركيب', write: 'السماح بالكتابة', eject: 'إخراج', own: 'جعله قابلاً للكتابة لـ PiDroid', forget: 'نسيان',
+      stFree: 'غير مركّب', stOurs: 'مركّب بواسطة PiDroid', stRo: 'مركّب للقراءة فقط', stAndroid: 'مركّب بواسطة Android', stOther: 'مركّب في مكان آخر', absent: 'غير متصل',
+      nAndroid: 'ركّب Android هذا القرص بالفعل، لذا يتركه PiDroid.', nOther: 'ركّب تطبيق آخر هذا القرص، لذا يتركه PiDroid.', nUnsupported: 'لا يستطيع PiDroid تركيب نظام الملفات أو القرص هذا.',
       nFailed: 'تعذّر التركيب:', nRo: 'مركّب للقراءة فقط: نواة هذا الهاتف لا تكتب على نظام الملفات هذا.',
-      hOwn: 'ملفات هذا القرص مملوكة لمستخدمين آخرين، لذا لا تستطيع الوحدات الكتابة بعد. الزر «جعله قابلاً للكتابة لـ piDroid» ينشئ مجلد Homedroid على القرص ويمنحه للتطبيق.',
-      ownTitle: 'جعل مجلد Homedroid قابلاً للكتابة؟', ownText: 'سيُنشأ مجلد «Homedroid» في أعلى القرص ويصبح مالكه تطبيق piDroid. لا يتغير باقي القرص.', ownConfirm: 'جعله قابلاً للكتابة',
+      hOwn: 'ملفات هذا القرص مملوكة لمستخدمين آخرين، لذا لا تستطيع الوحدات الكتابة بعد. الزر «جعله قابلاً للكتابة لـ PiDroid» ينشئ مجلد PiDroid على القرص ويمنحه للتطبيق.',
+      ownTitle: 'جعل مجلد PiDroid قابلاً للكتابة؟', ownText: 'سيُنشأ مجلد «PiDroid» في أعلى القرص ويصبح مالكه تطبيق PiDroid. لا يتغير باقي القرص.', ownConfirm: 'جعله قابلاً للكتابة',
       ejectTitle: 'إخراج هذا القرص؟', ejectText: 'ستفقد الوحدات التي تستخدمه ملفاتها حتى يُركَّب مجدداً. تُكتب البيانات على القرص أولاً.', ejectConfirm: 'إخراج',
-      toastScanned: 'انتهى الفحص', toastEjected: 'تم إخراج القرص', toastOwned: 'المجلد قابل للكتابة لـ piDroid',
+      toastScanned: 'انتهى الفحص', toastEjected: 'تم إخراج القرص', toastOwned: 'المجلد قابل للكتابة لـ PiDroid',
     },
     ru: {
       scan: 'Найти диски', scanned: 'Проверено в {time}', neverScanned: 'Подключите диск и нажмите «Найти диски».', none: 'USB-диски не найдены. Показываются только USB-накопители, но не собственная память телефона.',
-      info: 'Смонтированные диски появляются как тома хранилища с именем «USB disk …»: переместите на них хранилище модуля в его настройках. Монтирование исчезает при остановке piDroid и восстанавливается при запуске.',
-      needOn: 'Включите эту функцию, чтобы монтировать диски.', unnamed: 'Диск без имени', unknownFs: 'неизвестная файловая система', mount: 'Монтировать', write: 'Разрешить запись', eject: 'Извлечь', own: 'Сделать доступным для записи piDroid', forget: 'Забыть',
-      stFree: 'Не смонтирован', stOurs: 'Смонтирован piDroid', stRo: 'Смонтирован только для чтения', stAndroid: 'Смонтирован Android', stOther: 'Смонтирован в другом месте', absent: 'Не подключён',
-      nAndroid: 'Android уже смонтировал этот диск, поэтому piDroid его не трогает.', nOther: 'Другая программа смонтировала этот диск, поэтому piDroid его не трогает.', nUnsupported: 'piDroid не может смонтировать эту файловую систему или диск.',
+      info: 'Смонтированные диски появляются как тома хранилища с именем «USB disk …»: переместите на них хранилище модуля в его настройках. Монтирование исчезает при остановке PiDroid и восстанавливается при запуске.',
+      needOn: 'Включите эту функцию, чтобы монтировать диски.', unnamed: 'Диск без имени', unknownFs: 'неизвестная файловая система', mount: 'Монтировать', write: 'Разрешить запись', eject: 'Извлечь', own: 'Сделать доступным для записи PiDroid', forget: 'Забыть',
+      stFree: 'Не смонтирован', stOurs: 'Смонтирован PiDroid', stRo: 'Смонтирован только для чтения', stAndroid: 'Смонтирован Android', stOther: 'Смонтирован в другом месте', absent: 'Не подключён',
+      nAndroid: 'Android уже смонтировал этот диск, поэтому PiDroid его не трогает.', nOther: 'Другая программа смонтировала этот диск, поэтому PiDroid его не трогает.', nUnsupported: 'PiDroid не может смонтировать эту файловую систему или диск.',
       nFailed: 'Не удалось смонтировать:', nRo: 'Смонтирован только для чтения: ядро этого телефона не умеет писать в эту файловую систему.',
-      hOwn: 'Файлы на этом диске принадлежат другим пользователям, поэтому модули пока не могут писать. «Сделать доступным для записи piDroid» создаёт на диске папку Homedroid и передаёт её приложению.',
-      ownTitle: 'Сделать папку Homedroid доступной для записи?', ownText: 'На верхнем уровне диска будет создана папка «Homedroid», а её владельцем станет приложение piDroid. Остальная часть диска не меняется.', ownConfirm: 'Сделать доступной',
+      hOwn: 'Файлы на этом диске принадлежат другим пользователям, поэтому модули пока не могут писать. «Сделать доступным для записи PiDroid» создаёт на диске папку PiDroid и передаёт её приложению.',
+      ownTitle: 'Сделать папку PiDroid доступной для записи?', ownText: 'На верхнем уровне диска будет создана папка «PiDroid», а её владельцем станет приложение PiDroid. Остальная часть диска не меняется.', ownConfirm: 'Сделать доступной',
       ejectTitle: 'Извлечь этот диск?', ejectText: 'Модули, которые его используют, потеряют свои файлы, пока он не будет смонтирован снова. Данные сначала записываются на диск.', ejectConfirm: 'Извлечь',
-      toastScanned: 'Поиск завершён', toastEjected: 'Диск извлечён', toastOwned: 'Папка доступна для записи piDroid',
+      toastScanned: 'Поиск завершён', toastEjected: 'Диск извлечён', toastOwned: 'Папка доступна для записи PiDroid',
     },
   },
   body(feature, c, root) {
@@ -13094,16 +13095,16 @@ Object.assign(ACT, {
 ROOT_UI.reboot = {
   copy: {
     en: {next: 'Next reboot: {when}', off: 'No reboot is planned while this is off.', plan: 'Every selected day at {time}, only if the phone has been on for at least {hours} h.',
-      warn: 'piDroid does not start by itself after a reboot, so your modules stay off until you open the app. Turn on “Start on boot” in the app’s settings first.',
+      warn: 'PiDroid does not start by itself after a reboot, so your modules stay off until you open the app. Turn on “Start on boot” in the app’s settings first.',
       change: 'Change schedule', title: 'Scheduled reboot', time: 'Time', days: 'Days', minUptime: 'Reboot only after the phone has been on for (hours)', errDays: 'Choose at least one day.'},
     'pt-BR': {next: 'Próxima reinicialização: {when}', off: 'Nenhuma reinicialização está planejada enquanto isto estiver desativado.', plan: 'Nos dias escolhidos às {time}, somente se o telefone estiver ligado há pelo menos {hours} h.',
-      warn: 'O piDroid não inicia sozinho depois de reiniciar, então seus módulos ficam desligados até você abrir o app. Ative antes “Iniciar ao ligar” nas configurações do app.',
+      warn: 'O PiDroid não inicia sozinho depois de reiniciar, então seus módulos ficam desligados até você abrir o app. Ative antes “Iniciar ao ligar” nas configurações do app.',
       change: 'Alterar agenda', title: 'Reinicialização agendada', time: 'Horário', days: 'Dias', minUptime: 'Reiniciar só depois de o telefone ficar ligado por (horas)', errDays: 'Escolha pelo menos um dia.'},
     ar: {next: 'إعادة التشغيل التالية: {when}', off: 'لا توجد إعادة تشغيل مخطط لها ما دامت هذه الميزة متوقفة.', plan: 'في الأيام المحددة عند {time}، فقط إذا كان الهاتف يعمل منذ {hours} ساعة على الأقل.',
-      warn: 'لا يبدأ piDroid من تلقاء نفسه بعد إعادة التشغيل، لذا ستبقى وحداتك متوقفة حتى تفتح التطبيق. فعّل أولًا «التشغيل عند إقلاع الهاتف» في إعدادات التطبيق.',
+      warn: 'لا يبدأ PiDroid من تلقاء نفسه بعد إعادة التشغيل، لذا ستبقى وحداتك متوقفة حتى تفتح التطبيق. فعّل أولًا «التشغيل عند إقلاع الهاتف» في إعدادات التطبيق.',
       change: 'تغيير الجدول', title: 'إعادة التشغيل المجدولة', time: 'الوقت', days: 'الأيام', minUptime: 'أعد التشغيل فقط بعد أن يعمل الهاتف لمدة (ساعات)', errDays: 'اختر يومًا واحدًا على الأقل.'},
     ru: {next: 'Следующая перезагрузка: {when}', off: 'Пока функция выключена, перезагрузка не запланирована.', plan: 'В выбранные дни в {time}, только если телефон работает не менее {hours} ч.',
-      warn: 'piDroid не запускается сам после перезагрузки, поэтому модули останутся выключенными, пока вы не откроете приложение. Сначала включите «Запуск при включении» в настройках приложения.',
+      warn: 'PiDroid не запускается сам после перезагрузки, поэтому модули останутся выключенными, пока вы не откроете приложение. Сначала включите «Запуск при включении» в настройках приложения.',
       change: 'Изменить расписание', title: 'Перезагрузка по расписанию', time: 'Время', days: 'Дни', minUptime: 'Перезагружать, только если телефон работает не менее (часов)', errDays: 'Выберите хотя бы один день.'},
   },
   body(f, c) {
@@ -13158,7 +13159,7 @@ ROOT_UI['chroot'] = {
       steps: {tools: 'unshare, chroot or mount is missing on this phone', rootfs: 'the Alpine system is missing or incomplete', private: 'mounts could not be kept private', bind: 'bind mounts are not allowed', chroot: 'chroot does not work here', links: 'files that proot made as hard links do not resolve'},
       noAlpine: 'Install a module first: chroot uses its Alpine system.',
       linksOk: 'Files that proot made as hard links resolve inside the chroot.',
-      owner: 'Files that chroot modules create belong to root. Turning this off hands them back to piDroid so proot can use them again.',
+      owner: 'Files that chroot modules create belong to root. Turning this off hands them back to PiDroid so proot can use them again.',
     },
     'pt-BR': {
       riskTitle: 'Experimental, e com riscos de segurança.',
@@ -13172,7 +13173,7 @@ ROOT_UI['chroot'] = {
       steps: {tools: 'faltam unshare, chroot ou mount neste celular', rootfs: 'o sistema Alpine está ausente ou incompleto', private: 'não foi possível manter as montagens privadas', bind: 'montagens bind não são permitidas', chroot: 'o chroot não funciona aqui', links: 'arquivos que o proot criou como hard links não são resolvidos'},
       noAlpine: 'Instale um módulo primeiro: o chroot usa o sistema Alpine dele.',
       linksOk: 'Os arquivos que o proot criou como hard links são resolvidos dentro do chroot.',
-      owner: 'Os arquivos criados pelos módulos no chroot pertencem ao root. Ao desligar, eles voltam para o piDroid e o proot pode usá-los de novo.',
+      owner: 'Os arquivos criados pelos módulos no chroot pertencem ao root. Ao desligar, eles voltam para o PiDroid e o proot pode usá-los de novo.',
     },
     ar: {
       riskTitle: 'تجريبي، وفيه مقايضة أمنية.',
@@ -13186,7 +13187,7 @@ ROOT_UI['chroot'] = {
       steps: {tools: 'unshare أو chroot أو mount غير موجود على هذا الهاتف', rootfs: 'نظام Alpine مفقود أو ناقص', private: 'تعذّر إبقاء نقاط التركيب خاصة', bind: 'نقاط التركيب bind غير مسموح بها', chroot: 'chroot لا يعمل هنا', links: 'الملفات التي أنشأها proot كروابط صلبة لا تُحلّ'},
       noAlpine: 'ثبّت وحدة أولًا: يستخدم chroot نظام Alpine الخاص بها.',
       linksOk: 'الملفات التي أنشأها proot كروابط صلبة تُحلّ داخل chroot.',
-      owner: 'الملفات التي تنشئها وحدات chroot تعود ملكيتها إلى الروت. عند الإيقاف تُسلَّم إلى piDroid ليستخدمها proot من جديد.',
+      owner: 'الملفات التي تنشئها وحدات chroot تعود ملكيتها إلى الروت. عند الإيقاف تُسلَّم إلى PiDroid ليستخدمها proot من جديد.',
     },
     ru: {
       riskTitle: 'Экспериментально, и это компромисс с безопасностью.',
@@ -13200,7 +13201,7 @@ ROOT_UI['chroot'] = {
       steps: {tools: 'на этом телефоне нет unshare, chroot или mount', rootfs: 'система Alpine отсутствует или неполна', private: 'не удалось сделать монтирования приватными', bind: 'bind-монтирование запрещено', chroot: 'chroot здесь не работает', links: 'файлы, созданные proot как жёсткие ссылки, не разрешаются'},
       noAlpine: 'Сначала установите модуль: chroot использует его систему Alpine.',
       linksOk: 'Файлы, созданные proot как жёсткие ссылки, разрешаются внутри chroot.',
-      owner: 'Файлы, созданные модулями в chroot, принадлежат root. При выключении они возвращаются piDroid, и proot снова может их использовать.',
+      owner: 'Файлы, созданные модулями в chroot, принадлежат root. При выключении они возвращаются PiDroid, и proot снова может их использовать.',
     },
   },
   body(f, c) {
@@ -13491,7 +13492,7 @@ async function renderUpdate(refresh = false) {
   updateVersion ??= u.version;
   showUpdatePill(u);
   const lines = [`<div class="row" style="flex-wrap:wrap;gap:6px 14px">
-    <div class="grow"><div class="ipcam-title">${u.available ? `piDroid ${esc(l.version)} is available` : 'piDroid is up to date'}</div>
+    <div class="grow"><div class="ipcam-title">${u.available ? `PiDroid ${esc(l.version)} is available` : 'PiDroid is up to date'}</div>
     <div class="hint">Installed: ${esc(u.version)}${l ? ` · Latest release: ${esc(l.version)}${l.published ? `, ${new Date(l.published).toLocaleDateString()}` : ''}` : ''}${u.checkedAt ? ` · Checked ${new Date(u.checkedAt * 1000).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}` : ''}</div></div>
     <button class="btn sm" data-act="updCheck" ${busy ? 'disabled' : ''}>${icon('sync')}Check now</button></div>`];
   if (u.checkError) lines.push(`<div class="notice">${icon('alert')}<span>${esc(u.checkError)}</span></div>`);
@@ -13501,17 +13502,17 @@ async function renderUpdate(refresh = false) {
   } else if (u.state === 'installing') {
     lines.push(`<div class="notice info"><span class="spinner"></span><span>Handing the update to Android…</span></div>`);
   } else if (u.state === 'confirm' && u.confirmReason === 'silent-declined') {
-    lines.push(`<div class="notice info">${icon('alert')}<span><b>Confirm the update on the phone:</b> Android still needs your OK for this one, even with “Install app updates without asking” on. Tap the “piDroid update ready” notification, then <b>Update</b>. This page reloads when the new version is running.</span></div>`);
+    lines.push(`<div class="notice info">${icon('alert')}<span><b>Confirm the update on the phone:</b> Android still needs your OK for this one, even with “Install app updates without asking” on. Tap the “PiDroid update ready” notification, then <b>Update</b>. This page reloads when the new version is running.</span></div>`);
   } else if (u.state === 'confirm') {
-    lines.push(`<div class="notice info">${icon('alert')}<span><b>Confirm on the phone:</b> tap the “piDroid update ready” notification, then <b>Update</b>. This page reloads when the new version is running.</span></div>`);
+    lines.push(`<div class="notice info">${icon('alert')}<span><b>Confirm on the phone:</b> tap the “PiDroid update ready” notification, then <b>Update</b>. This page reloads when the new version is running.</span></div>`);
   } else if (u.state === 'failed') {
     lines.push(`<div class="notice">${icon('alert')}<span>The update didn't install: ${esc(u.error)}</span></div>`);
   }
   if (u.available && l.notes) lines.push(`<details><summary style="cursor:pointer">What's new in ${esc(l.version)}</summary><pre class="releasenotes" style="margin-top:8px">${esc(l.notes)}</pre></details>`);
   if (!u.allowed) lines.push(`<div class="notice info" id="installAccessNotice">${icon('alert')}<div class="grow">
-    <div class="ipcam-title">Allow piDroid to install its own updates</div>
-    <div>Android needs “Install unknown apps” turned on for piDroid before it can update. piDroid uses it only to install its own updates, which are checked against the release’s SHA256SUMS and must be signed with the same key as this app. It installs nothing else, and Android still asks you to confirm each update on the phone.</div>
-    <div class="hint">On the phone: Settings, Apps, piDroid, Install unknown apps, then turn on Allow from this source.</div></div>
+    <div class="ipcam-title">Allow PiDroid to install its own updates</div>
+    <div>Android needs “Install unknown apps” turned on for PiDroid before it can update. PiDroid uses it only to install its own updates, which are checked against the release’s SHA256SUMS and must be signed with the same key as this app. It installs nothing else, and Android still asks you to confirm each update on the phone.</div>
+    <div class="hint">On the phone: Settings, Apps, PiDroid, Install unknown apps, then turn on Allow from this source.</div></div>
     <button class="btn sm" data-act="updAllow">Show on the phone</button></div>`);
   lines.push(`<div class="row ipcam-actions">
     ${u.available && l.apk ? `<button class="btn primary" data-act="updInstall" ${busy ? 'disabled' : ''}>${icon('download')}Download and install ${esc(l.version)}${l.size ? ` (${bytes(l.size)})` : ''}</button>` : ''}
@@ -13548,7 +13549,7 @@ function autoUpdateMarkup(u) {
   const parts = [`<div class="stack" data-auto-updates>`];
   if (u.silentSupported) {
     parts.push(`<label class="check"><input type="checkbox" data-change="updSetting" data-key="silentInstall" ${u.silentInstall ? 'checked' : ''}><span>Install app updates without asking<br><span class="hint">Needs Android 12 or later. Android may still ask you to confirm on the phone.</span></span></label>`);
-    parts.push(`<label class="check"><input type="checkbox" data-change="updSetting" data-key="autoUpdate" ${u.autoUpdate ? 'checked' : ''} ${u.silentInstall ? '' : 'disabled'}><span>Check for app updates daily and install them<br><span class="hint">Installs a new piDroid version by itself. Needs the option above.</span></span></label>`);
+    parts.push(`<label class="check"><input type="checkbox" data-change="updSetting" data-key="autoUpdate" ${u.autoUpdate ? 'checked' : ''} ${u.silentInstall ? '' : 'disabled'}><span>Check for app updates daily and install them<br><span class="hint">Installs a new PiDroid version by itself. Needs the option above.</span></span></label>`);
   }
   parts.push(`<label class="check"><input type="checkbox" data-change="updSetting" data-key="modulesEnabled" ${m.enabled ? 'checked' : ''}><span>Update modules automatically<br><span class="hint">Once a day, inside the window below, if updates are available</span></span></label>`);
   if (m.enabled) {
@@ -13640,7 +13641,7 @@ $('#cameraStorage').onsubmit = async e => {
 async function renderCamera() {
   try {
     const state = await api('camera'); cameraState = state;
-    $('#cameraStatus').textContent = !state.armed ? 'Open piDroid on the phone and tap Enable IPCam camera and microphone access.'
+    $('#cameraStatus').textContent = !state.armed ? 'Open PiDroid on the phone and tap Enable IPCam camera and microphone access.'
       : state.error || (state.monitor?.recording ? 'Motion detected · saving video…' : state.monitor?.id ? 'Continuous monitoring active' : state.recording ? 'Recording video…' : state.busy ? 'Capturing…' : 'IPCam ready');
     const controls = state.cameras.map(c => {
       const disabled = !state.armed || state.busy || state.recording || !!state.monitor?.id;
@@ -13797,7 +13798,7 @@ async function renderWall() {
       const key = x.id || '';
       const cams = x.s?.cameras || [];
       const why = x.error ? (/enable/i.test(x.error) ? 'IPCam is off on this phone. Turn it on in its Modules.' : x.error)
-        : !x.s.armed ? 'Enable IPCam access in the piDroid app on this phone.' : !cams.length ? 'No cameras on this phone.' : '';
+        : !x.s.armed ? 'Enable IPCam access in the PiDroid app on this phone.' : !cams.length ? 'No cameras on this phone.' : '';
       return `<div class="card live" data-tile="${esc(key)}">
         <div class="job-head"><div class="grow ellipsis" style="font-weight:600" translate="no">${esc(x.name)}</div>
           ${why ? '' : `<select data-wallcam aria-label="Camera">${cams.map(cam => `<option value="${esc(cam.id)}">${esc(cam.name)}</option>`).join('')}</select>`}</div>

@@ -255,6 +255,9 @@ class SettingsActivity : MobileActivity() {
         about.item(modulesWindow.view)
         modulesDays = design.listRow(Icon.Calendar, getString(R.string.settings_modules_days), null) { editUpdateDays() }
         about.item(modulesDays.view)
+        about.item(design.listRow(Icon.Sparkle, getString(R.string.settings_replay_onboarding), getString(R.string.settings_replay_onboarding_body)) {
+            OnboardingActivity.open(this, skipToPermissions = false)
+        }.view)
         val version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
         page.addView(design.text(getString(R.string.settings_version, version), TypeStyle.BodySmall, p.onSurfaceVariant).apply {
             gravity = android.view.Gravity.CENTER

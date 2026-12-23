@@ -168,8 +168,29 @@ class MainActivity : MobileActivity() {
         ))
 
         if (savedInstanceState == null) design.enter(page)
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+        val skipPreload = intent.getBooleanExtra(OnboardingActivity.EXTRA_SKIP_PRELOAD, false)
+        if (savedInstanceState == null && !skipPreload) {
+            val contentRoot = findViewById<ViewGroup>(android.R.id.content)
+            val attached = contentRoot != null && runCatching {
+                PreloaderOverlay.attach(contentRoot) {
+                    if (!isFinishing && !isDestroyed && !cfg.onboardingDone) {
+                        OnboardingActivity.open(this)
+                    }
+                }
+            }.onFailure {
+                android.util.Log.e("PiDroid", "PreloaderOverlay failed; opening onboarding directly", it)
+            }.isSuccess
+            if (!attached && !cfg.onboardingDone) {
+                OnboardingActivity.open(this)
+            }
+        } else if (!cfg.onboardingDone && savedInstanceState == null) {
+            OnboardingActivity.open(this)
+        }
+        if (cfg.onboardingDone && Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        }
         refresh()
     }
 

@@ -1,20 +1,20 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/logo/pidroid-logo-dark.svg">
-    <img src="docs/logo/pidroid-logo-light.svg" alt="piDroid: turn an old Android phone into a home and web server" width="520">
+    <img src="docs/logo/pidroid-logo-light.svg" alt="PiDroid: turn any Android phone into a 24/7 home and web server" width="520">
   </picture>
 </p>
 
-<h1 align="center">piDroid</h1>
-<p align="center"><strong>Turn any old Android phone into a powerful home server, aaPanel-style web host, and AI companion — no root or Termux required.</strong></p>
+<h1 align="center">PiDroid</h1>
+<p align="center"><strong>Turn any Android phone into a 24/7 self-hosted home server, web hosting panel, real-time messaging &amp; calling hub, and AI companion — no root or Termux required.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/eunusctg/pidroid/releases/latest"><img src="https://img.shields.io/github/v/release/eunusctg/pidroid?label=stable&color=2ea043&style=for-the-badge" alt="Stable Release"></a>
-  <a href="https://github.com/eunusctg/pidroid/releases/tag/debug-latest"><img src="https://img.shields.io/github/v/release/eunusctg/pidroid?include_prereleases&label=debug&color=1f6feb&style=for-the-badge" alt="Debug Release"></a>
+  <a href="https://github.com/eunusctg/pidroid/releases/latest"><img src="https://img.shields.io/github/v/release/eunusctg/pidroid?label=stable&color=059669&style=for-the-badge" alt="Stable Release"></a>
+  <a href="https://github.com/eunusctg/pidroid/releases/tag/debug-latest"><img src="https://img.shields.io/github/v/release/eunusctg/pidroid?include_prereleases&label=debug&color=0284c7&style=for-the-badge" alt="Debug Release"></a>
   <a href="https://github.com/eunusctg/pidroid/actions/workflows/build-debug-apk.yml"><img src="https://img.shields.io/github/actions/workflow/status/eunusctg/pidroid/build-debug-apk.yml?branch=main&label=CI&style=for-the-badge" alt="Build Status"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-3ddc84?style=for-the-badge" alt="License GPL-3.0"></a>
-  <img src="https://img.shields.io/badge/Android-8.0%2B-3ddc84?style=for-the-badge" alt="Android 8+">
-  <img src="https://img.shields.io/badge/root-not%20needed-00e5ff?style=for-the-badge" alt="No root required">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-2ce5b5?style=for-the-badge" alt="License GPL-3.0"></a>
+  <img src="https://img.shields.io/badge/Android-8.0%2B-2ce5b5?style=for-the-badge" alt="Android 8+">
+  <img src="https://img.shields.io/badge/root-not%20needed-38bdf8?style=for-the-badge" alt="No root required">
 </p>
 
 <p align="center">
@@ -23,15 +23,15 @@
     <a href="https://github.com/eunusctg/pidroid/releases/tag/debug-latest">Download Debug APK</a> ·
     <a href="https://github.com/eunusctg/pidroid/releases">All Releases</a> ·
     <a href="#whats-new--highlights">Highlights</a> ·
-    <a href="#what-runs-on-the-phone">49+ Apps</a> ·
+    <a href="#what-runs-on-the-phone">62+ Apps</a> ·
     <a href="https://github.com/eunusctg/pidroid/issues">Issues</a>
   </strong>
 </p>
 
-That spare phone in your drawer has a CPU, camera, Wi-Fi, and storage. **piDroid transforms it into a complete self-hosted server, web hosting control panel, and AI-powered assistant**: WordPress, Drupal, MyBB, Discourse, MediaWiki, Grav, Ghost, Directus, Laravel, Flarum, Next.js, FastAPI, MariaDB/MySQL, PostgreSQL, Caddy with SSL/TLS, Cloudflare Tunnels, Jellyfin, Immich, Home Assistant, a home NAS, and **Gemini AI + Firestore cloud sync** — all inside one APK.
+That spare phone in your drawer has a CPU, camera, Wi-Fi, and storage. **PiDroid transforms it into a complete 24/7 self-hosted server, web hosting control panel, and real-time communications backend**: LiveKit, coturn, Matrix (Conduit E2EE), Prosody (XMPP), RustFS (S3), MiroTalk P2P, aaPanel, WordPress, WooCommerce, OpenCart, Drupal, MyBB, SMF, Flarum, Discourse, MediaWiki, Grav, Ghost, Directus, Laravel, Next.js, FastAPI, MariaDB/MySQL, PostgreSQL, Valkey, Caddy with SSL/TLS, Cloudflare Tunnels, Tailscale, Jellyfin, Immich, Home Assistant, QEMU, Teldrive, and **AI + cloud sync** — all inside one APK.
 
 <p align="center">
-  <img src="docs/screenshots/pidroid%20web.png" width="1000" alt="piDroid web dashboard overview with server health and live vitals">
+  <img src="docs/screenshots/pidroid%20web.png" width="1000" alt="PiDroid web dashboard overview with server health and live vitals">
 </p>
 
 <p align="center"><em>Dashboard screenshots use the web dashboard with mock API data. Phone screenshots are from an emulator.</em></p>
@@ -40,15 +40,17 @@ That spare phone in your drawer has a CPU, camera, Wi-Fi, and storage. **piDroid
 
 | Feature | What you get |
 |---|---|
-| **49+ Self-Hosted Apps & CMS** | WordPress, Drupal, MyBB, Discourse, MediaWiki, Grav, DokuWiki, Ghost, Directus, Roundcube, Kanboard, PocketBase, FreshRSS, Linkding, ntfy, Gotify, Jellyfin, Immich, Home Assistant, Gitea, n8n, Uptime Kuma, and more. |
-| **Gemini AI & Cloud Sync** | Built-in **Gemini & Cloud** screen powered by **Firebase AI Logic** (no API key needed) and **App Check**, plus Google Sign-In and private **Firestore** sync for server notes and saved AI answers. |
+| **Animated Preloader & Onboarding** | New **PiDroid** logo and adaptive icon, smooth animated splash preloader, swipeable 4-slide onboarding tutorial with **Skip** button, live **permission checklist** (background activity, camera &amp; mic, files &amp; storage, notifications), and a clear **phone warmth warning** for 24/7 workloads. |
+| **62+ Self-Hosted Apps & CMS** | WordPress, WooCommerce, OpenCart, aaPanel, Drupal, MyBB, SMF, Flarum, Discourse, MediaWiki, Grav, DokuWiki, Ghost, Directus, Roundcube, Kanboard, PocketBase, FreshRSS, Linkding, ntfy, Gotify, Jellyfin, Immich, Home Assistant, Gitea, n8n, Uptime Kuma, QEMU, Teldrive, and more. |
+| **WhatsApp-Style Real-Time Backend** | One-tap **LiveKit** WebRTC SFU, **coturn** TURN/STUN relay, **Conduit** (Matrix E2EE homeserver), **Prosody** (XMPP chat with Stream Management), **RustFS** (S3 object storage for media/voice notes), and **MiroTalk P2P** video calls. |
+| **Built for 24/7 Reliability** | Low-latency Wi-Fi lock (`WIFI_MODE_FULL_LOW_LATENCY`), wake &amp; multicast locks, automatic alarm recovery on unexpected kill (cancelled cleanly on manual stop), startup backoff retries, and leak-free supervisor process management. |
+| **Virtual PC Keyboard & Mouse** | Built-in quick-access PC keyboard and virtual mouse controls across Overview, Control Panel, and Settings for managing terminals and QEMU guest VMs directly from your phone. |
 | **Automatic Update Notifications** | Installed **debug** and **stable** builds automatically check GitHub Releases and notify users whenever a newer APK is published — on launch, in the background, or manually in **Settings**. |
-| **3D Tactile UI & Smooth Motion** | Layered elevation, subtle 3D press/tilt animations, vector icons across all 49 apps, and GPU-composited card hover depth in the web dashboard (respecting reduced-motion preferences). |
-| **Zero Telemetry & Open Source** | Full GPL-3.0 source code, pinned SHA-256 / immutable image versions, and reproducible GitHub Actions builds with checksums. |
+| **Zero Telemetry & Open Source** | Full GPL-3.0 source code, pinned SHA-256 / immutable `@sha256:` image digests, and reproducible GitHub Actions builds with checksums. |
 
 ## Downloads
 
-piDroid requires **Android 8.0+**. A 64-bit (`arm64-v8a`) device is recommended; Immich, Home Assistant, Jellyfin, Uptime Kuma, Gitea, Memos, Navidrome, Ghost, Directus, Drupal, MediaWiki, Roundcube, Kanboard, and local `llama.cpp` require 64-bit ARM. Local `llama.cpp` also requires Android 10+.
+PiDroid requires **Android 8.0+**. A 64-bit (`arm64-v8a`) device is recommended; Immich, Home Assistant, Jellyfin, Uptime Kuma, Gitea, Memos, Navidrome, Ghost, Directus, Drupal, MediaWiki, Roundcube, Kanboard, aaPanel, MiroTalk, Conduit, RustFS, and local `llama.cpp` require 64-bit ARM. Local `llama.cpp` also requires Android 10+.
 
 | Channel | APK | Checksum | Release Page |
 |---|---|---|---|
@@ -63,36 +65,25 @@ adb install pidroid-release.apk   # or pidroid-debug.apk
 
 ### Automatic Update Notifications & CI/CD
 
-- Every installed copy of piDroid (**both debug and stable**) automatically checks GitHub Releases (`eunusctg/pidroid`) on resume and in the background, posting a notification once per new build with a direct tap-to-open release link.
+- Every installed copy of PiDroid (**both debug and stable**) automatically checks GitHub Releases (`eunusctg/pidroid`) on resume and in the background, posting a notification once per new build with a direct tap-to-open release link.
 - You can toggle notifications or run an immediate check under **Settings → About → Update notifications / Check for updates now**.
-- Pushing to `main` runs **`.github/workflows/build-debug-apk.yml`** to build and publish `debug-latest` with embedded build timestamp and `SHA256SUMS`.
-- Pushing a `v*` tag (e.g. `v2.1.0`) or manually dispatching **`.github/workflows/build-release-apk.yml`** builds and publishes the signed production release APK.
-- Built with **Kotlin**, **Android SDK**, **Material 3 Expressive UI**, **Caddy**, **Alpine Linux / proot**, **Firebase AI Logic + Firestore + App Check**, and **GitHub Actions**.
+- You can replay the welcome tutorial, thermal warning, and permission checklist anytime under **Settings → About → Welcome guide &amp; permissions**.
+- Built with **Kotlin**, **Android SDK**, **Caddy**, **Alpine Linux / proot**, **LiveKit**, **QEMU**, and **GitHub Actions**.
 
-## Who piDroid is for
+## Thermal & 24/7 Care
 
-- **A pocket web hosting panel.** Host WordPress, Drupal, MyBB, Discourse, MediaWiki, Grav, Laravel, Flarum, custom PHP CMS sites, Next.js, React (Vite SPA), Express APIs, FastAPI backends, and static websites on Caddy with SSL certificates, Cloudflare Tunnels, MariaDB/MySQL, PostgreSQL, and Redis/Valkey.
-- **A personal file server without a PC running 24/7.** Turn a spare Android phone into a home NAS for documents, photos, and backups accessible over your LAN, Tailscale, or Cloudflare Tunnel.
-- **A second life for spare Android phones.** Run Jellyfin, Immich, Home Assistant, Gitea, Uptime Kuma, Navidrome, Memos, Gemini AI, and local AI right on hardware you already own.
+Running self-hosted servers 24/7 — especially **LiveKit video rooms**, **QEMU virtual machines**, **Discourse**, or **Jellyfin transcoding** — uses continuous CPU and battery power and **may make your phone feel warm**:
 
-## Web Hosting (aaPanel-style) & 1-Click Software
-
-Open **Web Hosting** in the piDroid dashboard to manage websites, databases, SSL certificates, and language runtimes from one place:
-
-- **1-Click Software Installer (`1-Click Software` tab):**
-  - **CMS & PHP Frameworks:** WordPress, Laravel (with `/public` routing, Composer, `APP_KEY` & SQLite migration), Flarum (with `/public` routing & Composer), Custom PHP CMS, Static HTML Site
-  - **JavaScript / Full-Stack:** Next.js (`npm install`, `npm run build` & production server), React + Vite SPA (History API fallback built into Caddy's root), Express API
-  - **Python:** FastAPI (isolated `.venv` with Uvicorn managed by Caddy)
-  - Auto-allocates free HTTP/SSL ports, enables Caddy, installs missing runtimes, builds/extracts the app, and starts supervised workers in a single click.
-- **Full Runtime Stack:** PHP 8.4 (with `pdo_mysql`, `mysqli`, `pdo_pgsql`, `pgsql`, `pdo_sqlite`, `sqlite3`, `redis`, `gd`, `intl`, `zip`, `mbstring`, `curl`, `opcache`, and more), Composer, Node.js, Python 3 + `uv`/pip, and Go.
-- **Databases & Managers:** MariaDB (MySQL drop-in), PostgreSQL, Valkey (Redis), phpMyAdmin, and Adminer.
-- **Domains, SSL & Tunnels:** Internal/self-signed TLS, Let's Encrypt / ACME certificates, custom PEM certificates, force HTTPS redirect, basic auth, CORS, security headers, custom headers, and full **Cloudflare Tunnel** compatibility.
+- Place the device on a cool, ventilated surface away from direct sunlight.
+- Remove thick protective cases while running heavy workloads or charging continuously.
+- Use **Battery guard** and monitor live **Temperature** tiles inside the **PiDroid** Overview screen.
+- Pause heavy apps if the phone gets hot.
 
 ## Getting started
 
-1. Install `pidroid-debug.apk` and open **piDroid**.
-2. Tap **Start server**. Copy the dashboard address (for example `http://192.168.1.20:8800`). **Dashboard login** shows the generated password.
-3. Allow background execution: **Settings → Battery settings → allow**. Follow the Android 12+ child-process limit guidance inside the app.
+1. Install **PiDroid** and launch the app.
+2. Watch (or **Skip**) the animated onboarding tutorial, review the **phone warmth warning**, and grant the permissions you need (Background activity, Camera &amp; mic, Files &amp; storage, Notifications).
+3. Tap **Start server**. Copy the dashboard address (for example `http://192.168.1.20:8800`). **Dashboard login** shows the generated password.
 4. Open the dashboard from any browser on your LAN (or tap **Open control panel** on the phone) and install the modules or **1-Click Software** you want.
 5. For SSH/SFTP, add your public key (`~/.ssh/id_ed25519.pub`) under **Settings → SSH public keys**:
 
@@ -112,6 +103,15 @@ For remote access behind CGNAT without router port forwarding, enable **Tailscal
 | Dashboard | Live vitals, Web Hosting, 1-Click Software, modules, files, terminal & settings | 8800 |
 | SSH & SFTP | Public-key login, file transfer and SSH port forwarding | 8022, configurable |
 | Caddy (Web Hosting) | Serves `~/www`, 1-Click apps, PHP/Node/Python/Go sites, SSL & reverse proxies | 8080 / 8443 |
+| LiveKit | WebRTC SFU server for 1:1 and group voice/video calls (TCP ICE 7881, UDP mux 7882) | 7880 |
+| coturn (TURN/STUN) | Media relay for WebRTC calls across mobile data and strict NATs (relay 49152–49200) | 3478 |
+| Conduit (Matrix) | Fast Rust E2EE messaging homeserver (Element, Fluffychat, SchildiChat compatible) | 6167 |
+| Prosody (XMPP) | Lightweight Lua XMPP chat server with offline messages, XEP-0198 &amp; WS/BOSH (C2S 5222) | 5280 |
+| RustFS (S3 Storage) | Apache-2.0 S3-compatible object storage for media &amp; attachments (S3 API 9000) | 9001 |
+| MiroTalk P2P | Self-hosted WebRTC video calls, screen sharing, whiteboard &amp; file sharing | 8107 |
+| aaPanel | Web hosting control panel (`aapanel/aapanel:lib`) under proot | 7800 |
+| QEMU | Lightweight VM manager for running Linux, Android-x86, or Windows guests (noVNC) | 8106 |
+| Teldrive | Use Telegram as cloud storage with web UI and streaming | 8105 |
 | MariaDB | SQL database server (MySQL drop-in) for WordPress, Laravel, Flarum & PHP apps | 3306 |
 | PostgreSQL | Relational SQL database server with SCRAM-SHA-256 auth | 5432 |
 | phpMyAdmin | Web database manager for MariaDB / MySQL | 8082 |
@@ -126,9 +126,13 @@ For remote access behind CGNAT without router port forwarding, enable **Tailscal
 | ntfy | HTTP pub-sub push notification server (64-bit phones) | 8092 |
 | Gotify | Push notification server with web UI & REST API (64-bit phones) | 8093 |
 | MyBB | Classic open-source forum CMS (SQLite 3, no MySQL needed) | 8087 |
+| SMF | Simple Machines Forum with MariaDB sidecar | 8101 |
+| WooCommerce | WordPress + WooCommerce online store with MariaDB sidecar | 8102 |
+| OpenCart | Open-source PHP e-commerce storefront with MariaDB sidecar | 8103 |
+| Flarum | Modern PHP discussion forum with MariaDB sidecar | 8104 |
 | Grav | Flat-file CMS with Admin panel (no database required) | 8097 |
 | Drupal | Enterprise CMS with PHP 8.4 & SQLite 3 (64-bit phones) | 8089 |
-| MediaWiki | Collaborative wiki CMS powering Wikipedia (SQLite 3, 64-bit phones) | 8098 |
+| MediaWiki | Collaborative wiki CMS (SQLite 3, 64-bit phones) | 8098 |
 | Roundcube | Browser-based IMAP webmail client (SQLite, 64-bit phones) | 8099 |
 | Kanboard | Lightweight Kanban project board (SQLite, 64-bit phones) | 8100 |
 | Valkey (Redis) | In-memory cache and message broker | 6379 |
@@ -170,103 +174,25 @@ For remote access behind CGNAT without router port forwarding, enable **Tailscal
 | MCP server | Assistant tools with separate token (off by default) | 8800, `/mcp` |
 | Tailscale / Cloudflare Tunnel | Private / public remote access | Service-dependent |
 
-## How much memory and CPU each module needs
-
-Typical figures so you can plan what fits on your phone. Modules you turn off use no memory or CPU.
-
-| Module | Memory | CPU | When it works hardest |
-|---|---|---|---|
-| SSH & SFTP | about 10 MB | low | A little more while copying files over SFTP. |
-| Web hosting (Caddy) | 40–60 MB | low | Grows with traffic to your sites. |
-| Cloudflare Tunnel | 30–60 MB | low | Grows with the traffic it carries. |
-| Tailscale | 40–80 MB | medium | Encrypts traffic in software, so large transfers keep a core busy. |
-| IPCam | 50–120 MB | medium | Only while streaming or recording. Uses more battery and warms the phone. |
-| Local AI (llama.cpp) | model size + 0.3–1 GB | high | Every core while it answers, nothing in between. A 1.5B model needs about 1.5 GB in all, a 3B model about 2.5 GB. |
-| Wake on LAN | under 1 MB | low | Runs only while sending a wake-up packet. |
-| Battery guard | under 1 MB | low | Checks the battery once a minute and sends one request when the plug has to switch. |
-| IR blaster | under 1 MB | low | Runs only while sending an infrared signal. |
-| Wi-Fi repeater | 10–30 MB | medium | Grows with the traffic of the devices on its network. |
-| Network tools | about 5 MB | low | Scans and speed tests run only when you start them. |
-| Jellyfin | 200–450 MB | high | Light when your devices play files as they are. Converting video decodes it in software and can use every core. |
-| Audiobookshelf | 115–125 MB | low | Direct playback uses little CPU. Scans and audio conversion can use more. |
-| qBittorrent | 40–150 MB | medium | Grows with the number of active torrents. Checking a finished download is busy for a moment. |
-| aria2 | 10–30 MB | low | Grows with the number of active torrents; no web page of its own to keep in memory. |
-| Prowlarr | 150–200 MB | low | Busy for a few seconds during each search. |
-| Cloudflare solver | 20–40 MB idle, 100–250 MB while checking | medium | Opens a page in this phone's WebView only while Prowlarr needs a Cloudflare check passed. |
-| Radarr | 180–300 MB | low | Busier while importing downloads or rescanning a large library. |
-| Sonarr | 200–300 MB | low | Busier while importing downloads or rescanning a large library. |
-| Jellyseerr (Seerr) | 190–300 MB | low | Mostly idle; looks up movies and shows when you browse. |
-| Home Assistant | 300–500 MB | medium | Depends on your integrations; low for most homes. |
-| Immich | 0.8–1.5 GB | high | Thumbnails and video conversion after uploads use every core, then it settles. Face and object recognition stay off. |
-| AdGuard Home | 40–100 MB | low | Bigger blocklists use more memory. |
-| Eclipse Mosquitto | 5–15 MB (estimate) | low | Depends on connected devices and queued messages. |
-| Mail (Stalwart) | 80–200 MB | low | Spam checks add a little for each message. |
-| Syncthing | 40–150 MB | medium | Grows with the number of files it keeps in sync. Scanning and hashing new or changed files keeps a core busy for a while. |
-| Vaultwarden | 30–90 MB | low | About 32 MB idle; rises briefly during Argon2 logins or vault sync. |
-| filex | 70–200 MB | medium | About 70 MB idle. After large uploads, indexing for search and making thumbnails keep a core busy for a while. |
-| Minecraft (Paper) | up to 1 GB heap + Java overhead | high | World generation raises CPU use. The Java heap is 1 GB by default; change it in the server settings. |
-| n8n | 400–650 MB | medium | About 400 MB idle; rises while running workflows and code nodes. |
-| Node-RED | 110–150 MB | low | About 115 MB idle; rises with busy flows and extra palette nodes. Nodes that need native builds cannot be installed from the palette. |
-| Romm | 450–800 MB | medium | MariaDB and the Python processes stay resident; scraping a new library keeps a core busy for a while. |
-| Fireshare | 200–400 MB | medium | About 200 MB idle; making thumbnails and transcoded previews after an upload keeps a core busy for a while. |
-| OpenTubeX Sync | 20–40 MB | low | About 21 MB idle; a sync uses a little CPU for a moment. |
-| YTPTube | 135–400 MB | medium | Mostly idle between downloads; downloading, merging and converting with ffmpeg keep a core busy while a video is processed. |
-| opencode | 340–600 MB | medium | Mostly idle between requests; while the agent builds or indexes a project or runs commands, CPU and memory use rise. |
-| BrightBean Studio | 220–450 MB | medium | PostgreSQL, Gunicorn and the background worker stay resident; processing uploaded media and scheduled posts uses more CPU briefly. |
-| Uptime Kuma | 90–160 MB | low | Runs checks at the intervals you set; mostly idle between probes. |
-| Gitea | 60–140 MB | low | Uses SQLite by default; cloning large repositories keeps a core busy briefly. |
-| MariaDB | 65–180 MB | low | Grows with concurrent queries and InnoDB buffer pool usage. |
-| phpMyAdmin | 15–45 MB | low | Only active while you browse tables or run SQL queries. |
-| Valkey (Redis) | 8–35 MB | low | Grows with cached keys stored in memory. |
-| Memos | 25–60 MB | low | Single Go binary with SQLite; light on both CPU and memory. |
-| Navidrome | 35–90 MB | low | Direct audio streaming uses very little CPU; library scans are brief. |
-| PostgreSQL | 40–150 MB | low | Grows with active connections, shared buffers, and complex SQL queries. |
-| Adminer | 12–35 MB | low | Only active while you browse PostgreSQL, MariaDB, or SQLite databases. |
-| Discourse | 0.9–1.8 GB | high | PostgreSQL, Valkey and Ruby on Rails stay resident; first-run migrations and rebuilding assets use every core briefly. |
-| Ghost | 180–360 MB | medium | Node.js with SQLite; rises briefly while starting up or uploading images. |
-| Directus | 200–420 MB | medium | Node.js headless CMS with SQLite; schema migrations and asset transforms use more CPU briefly. |
-| DokuWiki | 20–55 MB | low | PHP built-in server with flat files; very light between page loads. |
-| PocketBase | 15–45 MB | low | Single Go binary with embedded SQLite; grows only with active realtime connections. |
-| FreshRSS | 25–65 MB | low | Apache and PHP with SQLite; brief CPU spikes while refreshing feeds. |
-| Linkding | 55–120 MB | low | Single-worker Django and SQLite bookmark server; mostly idle between saves. |
-| ntfy | 15–40 MB | low | Go pub-sub notification server with SQLite cache; stays lightweight even with persistent listeners. |
-| Gotify | 15–40 MB | low | Go notification server with SQLite; negligible CPU at idle. |
-| MyBB | 25–60 MB | low | PHP built-in server with SQLite 3; very light between forum requests. |
-| Grav | 30–75 MB | low | Flat-file PHP CMS with cached pages; brief CPU spikes when saving in Admin. |
-| Drupal | 140–290 MB | medium | Apache and PHP 8.4 with SQLite 3; cache rebuilds and installs use more CPU briefly. |
-| MediaWiki | 120–260 MB | medium | Apache and PHP with SQLite 3; rises briefly while parsing large wiki pages or indexing. |
-| Roundcube | 65–140 MB | low | Apache and PHP webmail backed by SQLite; mostly idle between inbox refreshes. |
-| Kanboard | 20–50 MB | low | Lightweight PHP and SQLite Kanban board; stays minimal at idle. |
-
 ## Phone app, dashboard & tools
 
 <p>
-  <img src="docs/screenshots/phone-main.png" width="210" alt="piDroid phone overview with server vitals">
-  <img src="docs/screenshots/phone-apps.png" width="210" alt="piDroid app library with install and update controls">
-  <img src="docs/screenshots/phone-settings.png" width="210" alt="piDroid settings in OLED black theme">
+  <img src="docs/screenshots/phone-main.png" width="210" alt="PiDroid phone overview with server vitals">
+  <img src="docs/screenshots/phone-apps.png" width="210" alt="PiDroid app library with install and update controls">
+  <img src="docs/screenshots/phone-settings.png" width="210" alt="PiDroid settings in OLED black theme">
 </p>
 
 - **Dock mode:** Standby clock with live server, battery, CPU, memory, and storage tiles plus OLED care.
-- **MacroPads & piDroid Desktop:** Stream-deck-style button grid and wireless webcam companion (`desktop/`).
+- **MacroPads & PiDroid Desktop:** Stream-deck-style button grid and wireless webcam companion (`desktop/`).
 - **Direct Share:** Encrypted browser-to-browser LAN transfers over WebRTC (`/share/`).
 - **Viewer password:** Optional read-only login for Overview, Modules, and Deployments.
 - **USB & SD Card NAS:** Attach removable drives and move media/app libraries per module.
 - **Module backups & restore:** Scheduled or on-demand `.hdmove` archives to local storage or USB drives.
-- **Optional root features:** Off by default; keeps piDroid 100% root-free unless explicitly enabled.
-
-<a id="pidroid-desktop"></a>
-
-### piDroid Desktop
-
-Pair your computer to the phone's port `8800` for wireless webcam streaming and MacroPads actions. See [desktop/README.md](desktop/README.md) and [docs/desktop-protocol.md](docs/desktop-protocol.md).
-
-```sh
-cargo build --release --manifest-path desktop/Cargo.toml
-```
+- **Optional root features:** Off by default; keeps PiDroid 100% root-free unless explicitly enabled.
 
 ## Security & privacy
 
-- **No telemetry:** piDroid sends no analytics, tracking, or crash reports. It connects to the internet only for features you actively use (installing apps/frameworks/models, tunnels, Tailscale, DDNS, or update checks).
+- **No telemetry:** PiDroid sends no analytics, tracking, or crash reports. It connects to the internet only for features you actively use (installing apps/frameworks/models, tunnels, Tailscale, DDNS, or update checks).
 - **Locked down by default:** SSH uses public keys only; the dashboard uses a generated password with expiring `HttpOnly`/`SameSite` sessions and rate limiting; secrets are encrypted with Android Keystore; MCP requires its own token and is off by default.
 - Use **Tailscale** or **Cloudflare Tunnel** for remote HTTPS access instead of exposing HTTP port `8800` directly to the public internet.
 
@@ -283,13 +209,9 @@ Requires **JDK 17+** and the **Android SDK** (prebuilt native daemons are bundle
 ./gradlew :app:testDebugUnitTest
 
 # Run dashboard & catalog Node checks
-node --test tests/apps-update.test.cjs tests/dashboard-syntax.test.cjs tests/dashboard-redesign.test.cjs
+node --test tests/apps-update.test.cjs tests/dashboard-redesign.test.cjs tests/module-hardening.test.cjs
 ```
 
-To rebuild native binaries from scratch (`proot`, `sshd`, `cloudflared`, `ffmpeg`, `tailscaled`), see [`native/`](native/) and run `tools/setup-dev.sh --ndk --go && source tools/dev.sh && native/build-all.sh`.
+## About & license
 
-## Credits and license
-
-**piDroid** (`eunusctg/pidroid`) is based on **Homedroid**  extended with an aaPanel-style Web Hosting panel, 1-Click Software installer, expanded PHP/Node/Python/Go/database stacks, and automated GitHub Actions debug APK releases.
-
-Licensed under the [GNU General Public License v3.0](LICENSE). Bundled components retain their respective licenses; see [THIRD_PARTY.md](THIRD_PARTY.md).
+**PiDroid** (`eunusctg/pidroid`) is an open-source 24/7 Android home server, web hosting panel, messaging & calling backend, and dashboard platform licensed under the [GNU General Public License v3.0](LICENSE). Bundled components retain their respective licenses; see [THIRD_PARTY.md](THIRD_PARTY.md).

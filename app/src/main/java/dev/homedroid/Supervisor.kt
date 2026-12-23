@@ -249,7 +249,7 @@ class Supervisor internal constructor(
             log.add("! waiting for ${deps.joinToString { "${it.id} (port ${it.port})" }}")
             val out = StartOrderCore.await(
                 deps, waitTimeoutMs, waitPollMs, portOpen, clockMs,
-                sleep = { ms -> try { Thread.sleep(ms) } catch (_: InterruptedException) { } },
+                sleep = { ms -> try { Thread.sleep(ms) } catch (_: InterruptedException) { Thread.currentThread().interrupt() } },
                 cancelled = { stopping },
             )
             if (out.cancelled) return
@@ -273,18 +273,23 @@ class Supervisor internal constructor(
 
             // Buffered: lines reach storage every few seconds, and the rest when the output ends.
             val out = openLog(File(logsDir, "${spec.name}.log"))
+            var rc = -1
             try {
-                p.inputStream.bufferedReader().forEachLine { line ->
-                    log.add(line)
-                    out.append(line)
+                try {
+                    p.inputStream.bufferedReader().forEachLine { line ->
+                        log.add(line)
+                        out.append(line)
+                    }
+                } catch (e: java.io.IOException) {
+                    if (!stopping) log.add("! log stream closed: ${e.message ?: e.javaClass.simpleName}")
                 }
+                rc = waitForUninterruptibly(p)
             } finally {
-                out.close()
+                runCatching { out.close() }
+                // Don't leave anything the daemon spawned running into the next attempt.
+                killGroup(force = true)
+                pgid = 0
             }
-            val rc = waitForUninterruptibly(p)
-            // Don't leave anything the daemon spawned running into the next attempt.
-            killGroup(force = true)
-            pgid = 0
             return rc
         }
 

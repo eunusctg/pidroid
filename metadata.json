@@ -1,6 +1,6 @@
 {
-  "name": "piDroid",
-  "description": "Turn an old Android phone into a self-hosted home server with dashboard, apps, and remote access.",
+  "name": "PiDroid",
+  "description": "Turn any Android phone into a 24/7 self-hosted server, web host, messaging hub, and dashboard.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -143,7 +143,7 @@ class DesktopLink private constructor(private val ctx: Context) {
     /** A broadcast succeeds only when every selected computer acknowledges successfully. */
     @Synchronized fun send(action: JSONObject, target: String?): CompletableFuture<String?> {
         val ids = if (target != null) listOf(target) else streams.filterValues { it.active }.keys.toList()
-        if (ids.isEmpty() || ids.any { streams[it]?.active != true }) return CompletableFuture.completedFuture("Computer is offline; open piDroid Desktop")
+        if (ids.isEmpty() || ids.any { streams[it]?.active != true }) return CompletableFuture.completedFuture("Computer is offline; open PiDroid Desktop")
         if (!acknowledgements.hasCapacity(ids.size)) return CompletableFuture.completedFuture("Too many pending actions; try again shortly")
         val futures = ids.map { computer ->
             val stream = streams.getValue(computer); val id = "a-${UUID.randomUUID()}"

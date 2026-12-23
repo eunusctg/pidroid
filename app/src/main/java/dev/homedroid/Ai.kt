@@ -228,8 +228,8 @@ class Ai(context: Context) {
     // --- the API for other apps -------------------------------------------------------------
 
     private fun handleApi(r: Request): Response {
-        if (r.method == "GET" && r.path == "/") return Response(200, "piDroid AI: OpenAI-compatible API at /v1\n".toByteArray(), "text/plain")
-        val given = AuthSecurity.bearer(r.headers) ?: return Response.error(401, "Send the piDroid AI key as: Authorization: Bearer <key>")
+        if (r.method == "GET" && r.path == "/") return Response(200, "PiDroid AI: OpenAI-compatible API at /v1\n".toByteArray(), "text/plain")
+        val given = AuthSecurity.bearer(r.headers) ?: return Response.error(401, "Send the PiDroid AI key as: Authorization: Bearer <key>")
         val result = guard.password(r.remote) { cfg.key.let { it.isNotEmpty() && MessageDigest.isEqual(given.toByteArray(), it.toByteArray()) } }
         if (!result.accepted) {
             return if (result.retrySeconds > 0) Response.json(JSONObject().put("error", "Too many wrong keys; try again in ${result.retrySeconds} seconds"), 429)

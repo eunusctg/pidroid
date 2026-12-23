@@ -197,6 +197,7 @@ class ServerService : Service() {
         }
 
         fun stop(ctx: Context) {
+            BackgroundHelper.cancelRestartAlarm(ctx)
             ctx.stopService(Intent(ctx, ServerService::class.java))
         }
     }
@@ -224,24 +225,46 @@ class ServerService : Service() {
         startInForeground()
         // Dock mode's "open when charging" listens for the charger while the server runs.
         DockLauncher.register(this)
-        wakeLock = getSystemService(PowerManager::class.java)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "homedroid:server")
-            .apply { setReferenceCounted(false); acquire() }
-        @Suppress("DEPRECATION")
-        wifiLock = getSystemService(WifiManager::class.java)
-            .createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "homedroid:server")
-            .apply { setReferenceCounted(false); acquire() }
+        BackgroundHelper.cancelRestartAlarm(this)
+        wakeLock = runCatching {
+            getSystemService(PowerManager::class.java)
+                ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "homedroid:server")
+                ?.apply { setReferenceCounted(false); acquire() }
+        }.getOrNull()
+        val wifiMode = if (Build.VERSION.SDK_INT >= 29) {
+            WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+        } else {
+            @Suppress("DEPRECATION")
+            WifiManager.WIFI_MODE_FULL_HIGH_PERF
+        }
+        wifiLock = runCatching {
+            getSystemService(WifiManager::class.java)
+                ?.createWifiLock(wifiMode, "homedroid:server")
+                ?.apply { setReferenceCounted(false); acquire() }
+        }.getOrNull()
         // Without this, Wi-Fi drivers drop multicast and broadcast frames, so SSDP and mDNS
         // clients only find Jellyfin and other services intermittently.
-        multicastLock = getSystemService(WifiManager::class.java)
-            .createMulticastLock("homedroid:discovery")
-            .apply { setReferenceCounted(false); acquire() }
-        dashboard = Dashboard(this).also {
-            try {
-                it.start()
-            } catch (e: java.io.IOException) {
-                Jobs.line("dashboard could not start: ${e.message}")
+        multicastLock = runCatching {
+            getSystemService(WifiManager::class.java)
+                ?.createMulticastLock("homedroid:discovery")
+                ?.apply { setReferenceCounted(false); acquire() }
+        }.getOrNull()
+        dashboard = Dashboard(this).also { dash ->
+            var started = false
+            for (attempt in 1..3) {
+                try {
+                    dash.start()
+                    started = true
+                    break
+                } catch (e: java.io.IOException) {
+                    if (attempt == 3) {
+                        Jobs.line("dashboard could not start: ${e.message}")
+                    } else {
+                        runCatching { Thread.sleep(500L) }
+                    }
+                }
             }
+            if (!started) Jobs.line("dashboard will retry on next server restart")
         }
         current = this
         // IPCam comes back if it was armed when the server last stopped.
@@ -252,7 +275,7 @@ class ServerService : Service() {
             val appCtx = applicationContext
             worker.execute {
                 val count = BackgroundHelper.trimOtherBackgroundApps(appCtx)
-                if (count > 0) Jobs.line("background protection: asked Android to release $count idle background app(s), kept piDroid & Chrome")
+                if (count > 0) Jobs.line("background protection: asked Android to release $count idle background app(s), kept PiDroid & Chrome")
             }
         }
         worker.execute(::launch)
@@ -328,27 +351,55 @@ class ServerService : Service() {
         DockLauncher.unregister(this)
         stopping = true
         active = false
+        BackgroundHelper.cancelRestartAlarm(this)
         if (current === this) current = null
         installer.shutdownNow()
         scheduler.shutdownNow()
-        worker.execute(::shutdown)
         CameraService.stop(this)
         dashboard?.stop()
         val app = applicationContext
         Thread({ runCatching { StatusWidget.refresh(app) } }, "widget").start()
-        multicastLock?.release()
-        wifiLock?.release()
-        wakeLock?.release()
+        val mLock = multicastLock
+        val wiLock = wifiLock
+        val wLock = wakeLock
+        multicastLock = null
+        wifiLock = null
+        wakeLock = null
+        worker.execute {
+            try {
+                shutdown()
+            } finally {
+                runCatching { if (mLock?.isHeld == true) mLock.release() }
+                runCatching { if (wiLock?.isHeld == true) wiLock.release() }
+                runCatching { if (wLock?.isHeld == true) wLock.release() }
+            }
+        }
         super.onDestroy()
     }
 
     private fun launch() {
         if (stopping) return
-        try {
-            startSupervisor()
-        } catch (e: Exception) {
-            Jobs.line("Server startup failed: ${e.message ?: e.javaClass.simpleName}")
-            stopSelf()
+        val delays = longArrayOf(2_000L, 5_000L, 10_000L)
+        for (attempt in 0..delays.size) {
+            if (stopping) return
+            try {
+                startSupervisor()
+                return
+            } catch (e: Exception) {
+                val msg = e.message ?: e.javaClass.simpleName
+                if (attempt == delays.size) {
+                    Jobs.line("Server startup failed: $msg")
+                    stopSelf()
+                    return
+                }
+                Jobs.line("Server startup attempt ${attempt + 1} failed ($msg); retrying in ${delays[attempt] / 1000}s")
+                try {
+                    Thread.sleep(delays[attempt])
+                } catch (_: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    return
+                }
+            }
         }
     }
 
@@ -577,7 +628,7 @@ class ServerService : Service() {
             }
             val current = deploys.state(d, alpine).commit
             if (rc == 0 && head.length == 40 && head.toString() != current) {
-                installer.execute { runDeployJob(d.id, true) }
+                try { installer.execute { runDeployJob(d.id, true) } } catch (_: java.util.concurrent.RejectedExecutionException) {}
             }
         }
     }

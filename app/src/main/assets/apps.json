@@ -2682,5 +2682,312 @@
         "aavmf"
       ]
     }
+  },
+  {
+    "id": "aapanel",
+    "name": "aaPanel",
+    "description": "Web hosting control panel (official aapanel/aapanel:lib image) for managing websites, files, databases, and server settings on port 7800. Runs under proot without systemd or conflicting SSH on port 22. Websites persist in /www/wwwroot and panel login details are shown in Connection details.",
+    "port": 7800,
+    "size": "≈ 436 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "storage": {
+      "path": "/www/wwwroot",
+      "label": "Websites"
+    },
+    "images": {
+      "server": "aapanel/aapanel@sha256:389f9f14257b6c47f223d2dfea47ae9707573748a89f7072d5725d075c79d804"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "AAPANEL_PASSWORD": "{{secret}}"
+        },
+        "binds": [
+          [
+            "@storage",
+            "/www/wwwroot"
+          ],
+          [
+            "@data/aapanel",
+            "/var/lib/homedroid-aapanel"
+          ],
+          [
+            "@data/vhost",
+            "/www/server/panel/vhost"
+          ],
+          [
+            "@data/mysql",
+            "/www/server/data"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /var/lib/homedroid-aapanel /www/server/panel/data /www/server/panel/vhost /www/server/data /www/wwwroot /www/wwwlogs\n(umask 077; printf '%s\\n' \"$AAPANEL_PASSWORD\" > /var/lib/homedroid-aapanel/.homedroid-password)\nprintf '7800' > /www/server/panel/data/port.pl\nrm -f /www/server/panel/data/ssl.pl /www/server/panel/data/admin_path.pl\ncd /www/server/panel\nPY=/www/server/panel/pyenv/bin/python\n[ -x \"$PY\" ] || PY=python3\nif [ ! -f /var/lib/homedroid-aapanel/.initialized ]; then\n  \"$PY\" tools.py panel \"$AAPANEL_PASSWORD\" >/dev/null 2>&1 || true\n  touch /var/lib/homedroid-aapanel/.initialized\nfi\nexec \"$PY\" /www/server/panel/BT-Panel"
+        ]
+      }
+    ],
+    "connection": {
+      "username": "aapanel",
+      "passwordFile": "@data/aapanel/.homedroid-password"
+    },
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "mirotalk",
+    "name": "MiroTalk P2P",
+    "description": "Self-hosted WebRTC video calls, screen sharing, whiteboard, chat, and file sharing powered by MiroTalk P2P (Node.js 24 + Socket.IO). Automatically generates a persistent 64-character JWT secret, enables TRUST_PROXY for reverse proxies and Cloudflare Tunnel, and serves both HTTP and HTTPS on port 8107.",
+    "port": 8107,
+    "size": "≈ 175 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "mirotalk/p2p@sha256:f8eebd3f7d1139b2a000dc6d49ac1624deb1f89baeee1210c9ff3ef3071cb688"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "NODE_ENV": "production",
+          "PORT": "8107",
+          "TRUST_PROXY": "true",
+          "LOGS_COLORS": "false",
+          "CORS_ORIGIN": "*"
+        },
+        "binds": [
+          [
+            "@data/mirotalk",
+            "/data"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /data\nif [ ! -s /data/.jwt-key ]; then\n  (umask 077; head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \\n' > /data/.jwt-key)\nfi\nexport JWT_KEY=\"$(tr -d '\\r\\n' < /data/.jwt-key)\"\ncd /src\nexec node app/src/server.js"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "livekit",
+    "name": "LiveKit",
+    "description": "Open-source WebRTC SFU server for 1:1 and group voice/video calls, screen sharing, and live rooms (v1.14.1). Signaling listens on HTTP/WS port 7880 (TCP ICE 7881, UDP mux 7882). API key and secret are under Connection details; edit /var/lib/livekit/livekit.yaml to link coturn TURN relay for mobile/NAT calls.",
+    "port": 7880,
+    "openable": false,
+    "size": "≈ 20 MB",
+    "arches": [
+      "arm64",
+      "armv7",
+      "amd64"
+    ],
+    "install": "set -eu\nVER=1.14.1\nARCH=$(uname -m)\ncase \"$ARCH\" in\n  aarch64) LK_ARCH=arm64; SUM=b1c0e69aee187f43b31bf819abd269458a1d592cea10a6b2e7b839739740d21b ;;\n  armv7l|armv7) LK_ARCH=armv7; SUM=26f1e994dea165bf3bc15326df1be86dc510747ae7f58b714ab846496b5cbfde ;;\n  x86_64)  LK_ARCH=amd64; SUM=29343c0fec9fd0ef87e68fd339eb7aae4b8c9c22217db7b5695bb0290f91eb54 ;;\n  *) echo \"Unsupported architecture: $ARCH\"; exit 1 ;;\nesac\napk add --no-cache ca-certificates wget tar\nTMP=$(mktemp -d /tmp/livekit.XXXXXX)\ntrap 'rm -rf \"$TMP\"' EXIT\nURL=\"https://github.com/livekit/livekit/releases/download/v${VER}/livekit_${VER}_linux_${LK_ARCH}.tar.gz\"\nwget -q -O \"$TMP/livekit.tgz\" \"$URL\" || { echo \"Download failed: $URL\"; exit 1; }\necho \"$SUM  $TMP/livekit.tgz\" | sha256sum -c -\nrm -rf /opt/livekit.new /opt/livekit.old\nmkdir -p /opt/livekit.new /var/lib/livekit\ntar -xzf \"$TMP/livekit.tgz\" -C /opt/livekit.new livekit-server\nchmod 755 /opt/livekit.new/livekit-server\n[ -d /opt/livekit ] && mv /opt/livekit /opt/livekit.old || true\nmv /opt/livekit.new /opt/livekit\nrm -rf /opt/livekit.old\nprintf '%s\\n' \"$VER\" > /opt/livekit/.homedroid-build.new\nmv /opt/livekit/.homedroid-build.new /opt/livekit/.homedroid-build",
+    "uninstall": "rm -rf /opt/livekit",
+    "data": [
+      "/var/lib/livekit"
+    ],
+    "run": [
+      "/bin/sh",
+      "-ec",
+      "DATA=/var/lib/livekit\nmkdir -p \"$DATA\"\nif [ ! -s \"$DATA/.homedroid-password\" ]; then\n  (umask 077\n   sk=\"$(od -An -N32 -tx1 /dev/urandom | tr -d ' \\n')\"\n   [ \"${#sk}\" -eq 64 ]\n   printf '%s\\n' \"$sk\" > \"$DATA/.homedroid-password.new\"\n   mv \"$DATA/.homedroid-password.new\" \"$DATA/.homedroid-password\")\nfi\nSK=\"$(tr -d '\\r\\n' < \"$DATA/.homedroid-password\")\"\nif [ ! -s \"$DATA/livekit.yaml\" ]; then\n  (umask 077\n   cat > \"$DATA/livekit.yaml\" <<YAML\nport: 7880\nbind_addresses:\n  - \"0.0.0.0\"\nrtc:\n  tcp_port: 7881\n  udp_port: 7882\n  use_external_ip: false\nroom:\n  auto_create: true\n  empty_timeout: 300\nkeys:\n  pidroid: \"${SK}\"\nlogging:\n  level: info\nYAML\n  )\nfi\nexec /opt/livekit/livekit-server --config \"$DATA/livekit.yaml\""
+    ],
+    "env": {},
+    "connection": {
+      "username": "pidroid",
+      "passwordFile": "/var/lib/livekit/.homedroid-password"
+    },
+    "update": {
+      "kind": "stamp",
+      "file": "/opt/livekit/.homedroid-build",
+      "target": "1.14.1"
+    }
+  },
+  {
+    "id": "coturn",
+    "name": "coturn (TURN/STUN)",
+    "description": "Lightweight STUN and TURN media relay for WebRTC voice and video calls (LiveKit, MiroTalk, Matrix/Conduit) across mobile data and strict NATs. Listens on port 3478 (TCP/UDP) with relay ports 49152–49200. Credentials are under Connection details.",
+    "port": 3478,
+    "openable": false,
+    "size": "≈ 5 MB",
+    "install": "apk add --no-cache coturn\nmkdir -p /var/lib/coturn",
+    "uninstall": "apk del coturn",
+    "data": [
+      "/var/lib/coturn"
+    ],
+    "run": [
+      "/bin/sh",
+      "-ec",
+      "DATA=/var/lib/coturn\nmkdir -p \"$DATA\"\nif [ ! -s \"$DATA/.homedroid-password\" ]; then\n  (umask 077\n   pw=\"$(od -An -N16 -tx1 /dev/urandom | tr -d ' \\n')\"\n   [ \"${#pw}\" -eq 32 ]\n   printf '%s\\n' \"$pw\" > \"$DATA/.homedroid-password.new\"\n   mv \"$DATA/.homedroid-password.new\" \"$DATA/.homedroid-password\")\nfi\nPW=\"$(tr -d '\\r\\n' < \"$DATA/.homedroid-password\")\"\nif [ ! -s \"$DATA/turnserver.conf\" ]; then\n  (umask 077\n   cat > \"$DATA/turnserver.conf\" <<CONF\nlistening-port=3478\nlistening-ip=0.0.0.0\nmin-port=49152\nmax-port=49200\nfingerprint\nlt-cred-mech\nuser=turn:${PW}\nrealm=pidroid.local\nno-cli\nno-tls\nno-dtls\nlog-file=stdout\nsimple-log\nCONF\n  )\nfi\nexec /usr/bin/turnserver -c \"$DATA/turnserver.conf\""
+    ],
+    "env": {},
+    "connection": {
+      "username": "turn",
+      "passwordFile": "/var/lib/coturn/.homedroid-password"
+    },
+    "update": {
+      "kind": "apk",
+      "packages": [
+        "coturn"
+      ]
+    }
+  },
+  {
+    "id": "conduit",
+    "name": "Conduit (Matrix)",
+    "description": "Fast, lightweight Matrix E2EE messaging homeserver (Rust + RocksDB) for WhatsApp-style 1:1/group chats, voice notes, media uploads, read receipts, and typing indicators. Compatible with Element, Fluffychat, and SchildiChat. Use the registration token under Connection details to create accounts; federation stays off by default.",
+    "port": 6167,
+    "openable": true,
+    "size": "≈ 58 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "matrixconduit/matrix-conduit@sha256:6b97d131d9509e494912cf407d62e5ecda299aa1871c62ec55eaa76ba5392e4e"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "CONDUIT_SERVER_NAME": "localhost",
+          "CONDUIT_DATABASE_PATH": "/var/lib/matrix-conduit/",
+          "CONDUIT_DATABASE_BACKEND": "rocksdb",
+          "CONDUIT_PORT": "6167",
+          "CONDUIT_ADDRESS": "0.0.0.0",
+          "CONDUIT_MAX_REQUEST_SIZE": "52428800",
+          "CONDUIT_ALLOW_REGISTRATION": "true",
+          "CONDUIT_REGISTRATION_TOKEN": "{{secret}}",
+          "CONDUIT_ALLOW_FEDERATION": "false",
+          "CONDUIT_ALLOW_CHECK_FOR_UPDATES": "false"
+        },
+        "binds": [
+          [
+            "@data/conduit",
+            "/var/lib/matrix-conduit"
+          ]
+        ]
+      }
+    ],
+    "connection": {
+      "username": "registration_token",
+      "passwordFile": "@data/.secret"
+    },
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "prosody",
+    "name": "Prosody (XMPP)",
+    "description": "Lightweight Lua XMPP chat server supporting 1:1 and group chats, offline messages, Stream Management (XEP-0198) for mobile networks, HTTP file upload, WebSocket, and BOSH. Listens on C2S port 5222 and HTTP/WS port 5280; admin login (admin@localhost) is under Connection details. Put behind HTTPS/Tailscale for remote clients.",
+    "port": 5280,
+    "openable": false,
+    "size": "≈ 10 MB",
+    "install": "apk add --no-cache prosody\nmkdir -p /var/lib/prosody",
+    "uninstall": "apk del prosody",
+    "data": [
+      "/var/lib/prosody"
+    ],
+    "run": [
+      "/bin/sh",
+      "-ec",
+      "DATA=/var/lib/prosody\nmkdir -p \"$DATA\"\nif [ ! -s \"$DATA/.homedroid-password\" ]; then\n  (umask 077\n   pw=\"$(od -An -N16 -tx1 /dev/urandom | tr -d ' \\n')\"\n   [ \"${#pw}\" -eq 32 ]\n   printf '%s\\n' \"$pw\" > \"$DATA/.homedroid-password.new\"\n   mv \"$DATA/.homedroid-password.new\" \"$DATA/.homedroid-password\")\nfi\nif [ ! -s \"$DATA/prosody.cfg.lua\" ]; then\n  cat > \"$DATA/prosody.cfg.lua\" <<LUA\npidfile = \"/tmp/prosody.pid\"\ndaemonize = false\ndata_path = \"/var/lib/prosody\"\nlog = { \"*console\" }\nadmins = { \"admin@localhost\" }\nc2s_ports = { 5222 }\nhttp_ports = { 5280 }\nallow_registration = false\nc2s_require_encryption = false\nauthentication = \"internal_plain\"\nmodules_enabled = {\n  \"roster\"; \"saslauth\"; \"disco\"; \"carbons\"; \"pep\";\n  \"private\"; \"blocklist\"; \"vcard4\"; \"ping\"; \"register\";\n  \"admin_adhoc\"; \"websocket\"; \"bosh\"; \"smacks\"; \"mam\";\n}\nVirtualHost \"localhost\"\nLUA\nfi\nif [ ! -f \"$DATA/.admin-created\" ]; then\n  PW=\"$(tr -d '\\r\\n' < \"$DATA/.homedroid-password\")\"\n  prosodyctl --config \"$DATA/prosody.cfg.lua\" register admin localhost \"$PW\" >/dev/null 2>&1 || true\n  touch \"$DATA/.admin-created\"\nfi\nexec /usr/bin/prosody -F --config \"$DATA/prosody.cfg.lua\""
+    ],
+    "env": {},
+    "connection": {
+      "username": "admin@localhost",
+      "passwordFile": "/var/lib/prosody/.homedroid-password"
+    },
+    "update": {
+      "kind": "apk",
+      "packages": [
+        "prosody"
+      ]
+    }
+  },
+  {
+    "id": "rustfs",
+    "name": "RustFS (S3 Storage)",
+    "description": "Apache-2.0 S3-compatible object storage (drop-in MinIO replacement) for storing voice notes, photos, videos, stickers, and encrypted media attachments. Web console runs on port 9001 and S3 API on port 9000. Access key and secret key are under Connection details.",
+    "port": 9001,
+    "openable": true,
+    "size": "≈ 249 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "storage": {
+      "path": "/data",
+      "label": "Media & buckets"
+    },
+    "images": {
+      "server": "rustfs/rustfs@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "RUSTFS_ACCESS_KEY": "pidroid",
+          "RUSTFS_SECRET_KEY": "{{secret}}",
+          "RUSTFS_ADDRESS": ":9000",
+          "RUSTFS_CONSOLE_ADDRESS": ":9001",
+          "RUSTFS_CONSOLE_ENABLE": "true",
+          "RUSTFS_VOLUMES": "/data",
+          "RUSTFS_OBS_LOG_DIRECTORY": "/var/lib/homedroid-rustfs/logs"
+        },
+        "binds": [
+          [
+            "@storage",
+            "/data"
+          ],
+          [
+            "@data/rustfs",
+            "/var/lib/homedroid-rustfs"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /data /var/lib/homedroid-rustfs/logs\n(umask 077; printf '%s\\n' \"$RUSTFS_SECRET_KEY\" > /var/lib/homedroid-rustfs/.homedroid-password)\nexec /etc/rustfs/entrypoint.sh rustfs"
+        ]
+      }
+    ],
+    "connection": {
+      "username": "pidroid",
+      "passwordFile": "@data/rustfs/.homedroid-password"
+    },
+    "update": {
+      "kind": "oci"
+    }
   }
 ]

@@ -201,7 +201,7 @@ class DeployOps(private val ctx: Context, private val paths: Paths) {
     fun refreshBalancer() = synchronized(LOCK) {
         val balanced = deploys.all().filter { it.balance != null }
         val file = File(paths.caddyDir, Balancer.SNIPPET)
-        if (balanced.isEmpty() && !file.exists()) return
+        if (balanced.isEmpty() && !file.exists()) return@synchronized
         val others = peerDeploys()
         val sites = balanced.map { d ->
             Balancer.Site(d.id, d.balance!!, Balancer.upstreams(d.port, others.mapNotNull { (host, list) ->

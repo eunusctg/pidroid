@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="launcher_bg">#FF0D1117</color>
+    <color name="launcher_bg">#FF0B1425</color>
+    <color name="pidroid_navy">#FF0B1425</color>
+    <color name="pidroid_emerald">#FF2CE5B5</color>
+    <color name="pidroid_cyan">#FF38BDF8</color>
 </resources>

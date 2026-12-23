@@ -159,6 +159,11 @@ class Config(ctx: Context) {
         get() = prefs.getBoolean("update_notify_enabled", true)
         set(v) = prefs.edit().putBoolean("update_notify_enabled", v).apply()
 
+    /** True once the user completes (or skips through) the first-run animated onboarding and safety screen. */
+    var onboardingDone: Boolean
+        get() = prefs.getBoolean("onboarding_done", false)
+        set(v) = prefs.edit().putBoolean("onboarding_done", v).apply()
+
     /** When the last update notification check ran (epoch millis), 0 for never. */
     var lastNotifyCheckAt: Long
         get() = prefs.getLong("last_notify_check_at", 0L)

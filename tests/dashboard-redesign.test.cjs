@@ -425,7 +425,7 @@ test('pending loginSetup shows Set up login, hides Open on both LAN and loopback
   const absPending = {
     id: 'audiobookshelf', name: 'Audiobookshelf', description: 'desc', port: 13378, openable: true,
     kind: 'app', installed: true, enabled: true, state: 'running', services: ['audiobookshelf-server'],
-    notice: 'First-run setup required — port 13378 stays closed until you set up the admin login in piDroid.',
+    notice: 'First-run setup required — port 13378 stays closed until you set up the admin login in PiDroid.',
     resources: {ram: '115–125 MB', cpu: 'low', note: 'Direct playback uses little CPU.'},
     loginSetup: {pending: true, localOnly: true}, update: {status: 'current'},
   };
@@ -617,7 +617,7 @@ test('Tailscale settings list every installed app and save each app route', asyn
   assert.match(form.innerHTML, /<select name="route_jellyfin"><option value="off" selected>Off<\/option>/);
   assert.doesNotMatch(form.innerHTML, /route_immich/, 'a route needs an installed app');
   assert.doesNotMatch(form.innerHTML, /route_camera/, 'a route needs an app with a port');
-  assert.match(form.innerHTML, /piDroid restores these routes after every restart and update/);
+  assert.match(form.innerHTML, /PiDroid restores these routes after every restart and update/);
   // The optional login server (Headscale) is shown with its re-login warning and its saved value.
   assert.match(form.innerHTML, /<input name="loginServer" type="url" maxlength="255"/);
   assert.match(form.innerHTML, /Login server \(optional\)/);
@@ -958,9 +958,9 @@ test('the Tailscale card warns when another VPN app holds a tailnet address, in 
   };
   const out = make('en')({status: {state: 'NeedsLogin', authUrl: '', vpnConflict: {address: '100.90.80.70', key: 'conflictLoggedOut'}}});
   assert.match(out, /Another VPN app on this phone \(probably the Tailscale app\) is using tailnet address 100\.90\.80\.70/);
-  assert.match(out, /sign in to piDroid's Tailscale module/);
+  assert.match(out, /sign in to PiDroid's Tailscale module/);
   const loggedIn = make('en')({status: {state: 'Running', ips: ['100.101.102.103'], peers: 0, peersOnline: 0, vpnConflict: {address: '100.90.80.70', key: 'conflictLoggedIn'}}});
-  assert.match(loggedIn, /only reachable at piDroid's own Tailscale address/);
+  assert.match(loggedIn, /only reachable at PiDroid's own Tailscale address/);
   assert.doesNotMatch(make('en')({status: {state: 'Running', ips: [], peers: 0, peersOnline: 0}}), /Another VPN app/);
   for (const [locale, word] of [['pt-BR', 'Outro app de VPN'], ['ar', 'تطبيق VPN آخر'], ['ru', 'Другое VPN-приложение']]) {
     const html = make(locale)({status: {state: 'Running', ips: [], peers: 0, peersOnline: 0, vpnConflict: {address: '100.90.80.70', key: 'conflictLoggedIn'}}});
@@ -1075,7 +1075,7 @@ test('start order: the card names what a module waits for, and the dialog saves 
   const rows = JSON.parse(vm.runInContext(`JSON.stringify(startOrderRows(modules.apps[0], modules.apps))`, ctx));
   assert.deepEqual(rows.map(r => [r.id, r.fixed, r.blocked, r.on]), [['mosquitto', true, false, true], ['jellyfin', false, false, true], ['adguard', false, true, false]]);
   const pending = vm.runInContext(`startOrderEdit('homeassistant')`, ctx);
-  assert.match(form.innerHTML, /Set by piDroid/);
+  assert.match(form.innerHTML, /Set by PiDroid/);
   assert.match(form.innerHTML, /Already starts after this module/);
   assert.match(form.innerHTML, /name="after" value="adguard" disabled/);
   boxes.push({value: 'mosquitto', checked: true}, {value: 'jellyfin', checked: true});

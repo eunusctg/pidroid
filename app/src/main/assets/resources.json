@@ -334,5 +334,40 @@
     "ram": "25 MB idle + guest VM RAM",
     "cpu": "high",
     "note": "Uses TCG software emulation without root/KVM. Lightweight Linux ISOs run smoothly at 512 MB; Android-x86 and Windows are slower and use more CPU."
+  },
+  "aapanel": {
+    "ram": "120–260 MB",
+    "cpu": "medium",
+    "note": "Python BT-Panel daemon from the official aapanel:lib image; memory and CPU increase when installing or running LNMP/LAMP stacks inside the panel."
+  },
+  "mirotalk": {
+    "ram": "90–190 MB",
+    "cpu": "low",
+    "note": "Lightweight Node.js 24 signaling server for peer-to-peer WebRTC calls; video and audio streams travel directly between participants."
+  },
+  "livekit": {
+    "ram": "40–160 MB",
+    "cpu": "medium",
+    "note": "Single Go WebRTC SFU binary; idle memory is low and CPU rises with active voice/video rooms and participant count."
+  },
+  "coturn": {
+    "ram": "10–35 MB",
+    "cpu": "low",
+    "note": "Lightweight C TURN/STUN relay; CPU and bandwidth grow only when calls must be relayed across strict NATs."
+  },
+  "conduit": {
+    "ram": "35–110 MB",
+    "cpu": "low",
+    "note": "Rust Matrix homeserver with embedded RocksDB; stays light at idle even with persistent E2EE sync clients."
+  },
+  "prosody": {
+    "ram": "15–45 MB",
+    "cpu": "low",
+    "note": "Minimal Lua XMPP server; handles hundreds of idle mobile connections with very low RAM and CPU."
+  },
+  "rustfs": {
+    "ram": "80–240 MB",
+    "cpu": "medium",
+    "note": "Rust S3 object storage server; CPU spikes briefly during large media uploads or multipart transfers."
   }
 }

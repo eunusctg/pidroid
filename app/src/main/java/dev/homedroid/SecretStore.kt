@@ -118,7 +118,7 @@ class SecretStore(private val prefs: SharedPreferences, private val sealer: Secr
         private fun warn(message: String) {
             if (warned) return
             warned = true
-            Log.w("Homedroid", "Secrets stay unencrypted: $message")
+            Log.w("PiDroid", "Secrets stay unencrypted: $message")
             Jobs.line("Secrets: $message; they stay unencrypted on this phone")
         }
     }

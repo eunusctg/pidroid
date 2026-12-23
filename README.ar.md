@@ -1,30 +1,30 @@
-> **إشعار الترجمة:** هذه الترجمة العربية تخص Homedroid `v1.1.0`، وأُعدّت في 8 ديسمبر 2026. قد يتلقى README الإنجليزي تحديثات لاحقة؛ راجع [النسخة الإنجليزية](README.md) لأحدث المعلومات.
+> **إشعار الترجمة:** هذه الترجمة العربية تخص PiDroid `v1.1.0`، وأُعدّت في 8 ديسمبر 2026. قد يتلقى README الإنجليزي تحديثات لاحقة؛ راجع [النسخة الإنجليزية](README.md) لأحدث المعلومات.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/homedroid-logo-dark.svg">
-    <img src="docs/logo/homedroid-logo-light.svg" alt="Homedroid: حوّل هاتف أندرويد قديمًا إلى خادم منزلي" width="520">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/pidroid-logo-dark.svg">
+    <img src="docs/logo/pidroid-logo-light.svg" alt="PiDroid: حوّل هاتف أندرويد قديمًا إلى خادم منزلي" width="520">
   </picture>
 </p>
 
-# Homedroid: حوّل هاتفك القديم إلى خادم منزلي
+# PiDroid: حوّل هاتفك القديم إلى خادم منزلي
 
-[![Release](https://img.shields.io/github/v/release/sudiptacmd/homedroid?include_prereleases&label=release&color=2ea043)](https://github.com/sudiptacmd/homedroid/releases)
-[![Build](https://img.shields.io/github/actions/workflow/status/sudiptacmd/homedroid/build.yml?branch=main)](https://github.com/sudiptacmd/homedroid/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/sudiptacmd/homedroid?include_prereleases&label=release&color=2ea043)](https://github.com/eunusctg/pidroid/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/sudiptacmd/homedroid/build.yml?branch=main)](https://github.com/eunusctg/pidroid/actions/workflows/build.yml)
 [![GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-3ddc84)](LICENSE)
 ![Android 8+](https://img.shields.io/badge/Android-8%2B-3ddc84)
 ![No root](https://img.shields.io/badge/root-not%20needed-00e5ff)
 
 **[العربية](README.ar.md) | [English](README.md) | [繁體中文（台灣）](README.zh-TW.md)**
 
-**[الموقع الإلكتروني](https://homedroid.seltiv.com/)** **·** **[شروحات الفيديو](https://homedroid.seltiv.com/guides/)** **·** **[تنزيل 1.1.0](https://github.com/sudiptacmd/homedroid/releases/tag/v1.1.0)** **·** **[التطبيق المرافق للحاسوب](#homedroid-desktop)** **·** **[إرسال ملاحظات](https://github.com/sudiptacmd/homedroid/issues/new/choose)**
+**[الموقع الإلكتروني](https://homedroid.seltiv.com/)** **·** **[شروحات الفيديو](https://homedroid.seltiv.com/guides/)** **·** **[تنزيل 1.1.0](https://github.com/eunusctg/pidroid/releases/tag/v1.1.0)** **·** **[التطبيق المرافق للحاسوب](#homedroid-desktop)** **·** **[إرسال ملاحظات](https://github.com/eunusctg/pidroid/issues/new/choose)**
 
-ما زال الهاتف الموجود في درجك يحتوي على معالج وكاميرا وWi-Fi ومساحة تخزين. ويمكنه أن يفعل أكثر من مجرد الاحتفاظ بشحنة ضعيفة. **يحوّل Homedroid هاتف أندرويد قديمًا إلى خادم منزلي تستضيفه بنفسك**:
+ما زال الهاتف الموجود في درجك يحتوي على معالج وكاميرا وWi-Fi ومساحة تخزين. ويمكنه أن يفعل أكثر من مجرد الاحتفاظ بشحنة ضعيفة. **يحوّل PiDroid هاتف أندرويد قديمًا إلى خادم منزلي تستضيفه بنفسك**:
 Jellyfin، ووحدة تخزين شبكية NAS لأقراص USB وبطاقات microSD، ونسخ احتياطي للصور، وتطبيقات ويب، وذكاء اصطناعي محلي، وأتمتة منزلية. ثبّت ملف APK واحدًا، وشغّل الخادم، وافتح لوحة الويب. **من دون صلاحيات الجذر أو Termux.**
 
-ومنذ الإصدار **0.9.6**، أصبح الهاتف مفيدًا على المكتب أيضًا: ساعة في وضع الاستعداد، ولوحة أزرار MacroPads، وكاميرا ويب لاسلكية عبر Homedroid Desktop. برنامج حر من تطوير Sudipta Goswami.
+ومنذ الإصدار **0.9.6**، أصبح الهاتف مفيدًا على المكتب أيضًا: ساعة في وضع الاستعداد، ولوحة أزرار MacroPads، وكاميرا ويب لاسلكية عبر PiDroid Desktop. برنامج حر من تطوير Sudipta Goswami.
 
-## لمن صُمم Homedroid
+## لمن صُمم PiDroid
 
 * **خادم ملفات شخصي من دون حاسوب يعمل على مدار الساعة.** حوّل هاتف أندرويد قديمًا إلى وحدة تخزين شبكية منزلية NAS للمستندات والصور والنسخ الاحتياطية. يمكنك الوصول إلى ملفاتك عبر شبكتك المنزلية من دون تكلفة إبقاء حاسوب مكتبي قيد التشغيل طوال الوقت.
 
@@ -32,7 +32,7 @@ Jellyfin، ووحدة تخزين شبكية NAS لأقراص USB وبطاقات 
 
 * **أدوات تستضيفها الفرق الصغيرة بنفسها.** شغّل تطبيقات ويب داخلية خفيفة ولوحات معلومات للفريق وصفحات إنترانت لمشروعك الصغير على هاتف أندرويد احتياطي. ويمكن لفريقك فتحها في متصفح عبر شبكة المكتب.
 
-<img src="docs/screenshots/dashboard-overview-dark.png" width="1000" alt="لوحة ويب Homedroid 0.9.6: خادم منزلي على هاتف أندرويد قديم، وسمة Forest، وحالة الخادم ومؤشراته المباشرة">
+<img src="docs/screenshots/dashboard-overview-dark.png" width="1000" alt="لوحة ويب PiDroid 0.9.6: خادم منزلي على هاتف أندرويد قديم، وسمة Forest، وحالة الخادم ومؤشراته المباشرة">
 
 *لقطات شاشة الهاتف مأخوذة من محاكي، بينما لقطات لوحة التحكم مأخوذة من الواجهة الفعلية باستخدام بيانات API تجريبية، وليست نتائج اختبارات أداء على أجهزة حقيقية. آخر تحديث: 8 ديسمبر 2026.*
 
@@ -50,23 +50,23 @@ Jellyfin، ووحدة تخزين شبكية NAS لأقراص USB وبطاقات 
 
 يضيف الإصدار التجريبي **0.9.7** البحث إلى مكتبة تطبيقات أندرويد ووحدات Modules في لوحة التحكم، ويصحح قراءات حرارة CPU في الهواتف التي تسمّي مقياس شحن البطارية `soc`، ويكتشف مزيدًا من أقراص USB على أندرويد 11 والإصدارات الأحدث. راجع [ملاحظات الإصدار](docs/releases/v0.9.7-beta.md).
 
-يصلح الإصدار التجريبي **0.9.6.9** استضافة الويب على أجهزة أندرويد التي لا تستطيع حل `localhost` عند بدء Caddy ([#44](https://github.com/sudiptacmd/homedroid/issues/44)).
+يصلح الإصدار التجريبي **0.9.6.9** استضافة الويب على أجهزة أندرويد التي لا تستطيع حل `localhost` عند بدء Caddy ([#44](https://github.com/eunusctg/pidroid/issues/44)).
 
 يضيف الإصدار التجريبي **0.9.6.8** أربع وحدات من المجتمع: Vaultwarden (مدير كلمات مرور)، وSyncthing (مزامنة المجلدات)، وaria2 (عميل تورنت خفيف)، وأداة تجاوز Cloudflare لـ Prowlarr، مع تعزيز أمان مرشح العناوين وربط RPC فيها.
-يمنع الإصدار التجريبي **0.9.6.6** إعادة تشغيل الخوادم في حلقة على بعض هواتف أندرويد 11 و12 ([#31](https://github.com/sudiptacmd/homedroid/issues/31))، ويتيح للهواتف ذات 32 بت تثبيت التطبيقات مجددًا ([#28](https://github.com/sudiptacmd/homedroid/issues/28))، ويعرض أقراص USB في Files ([#24](https://github.com/sudiptacmd/homedroid/issues/24)).
-يصلح الإصدار التجريبي **0.9.6.5** تعطل الذكاء الاصطناعي المحلي على أندرويد 17 ([#27](https://github.com/sudiptacmd/homedroid/issues/27))، ويطلب كتابة "delete" قبل حذف مكتبة أحد التطبيقات. ولم يعد Homedroid Desktop يتجمد بعد إلغاء الاقتران، كما أصبحت كاميرته الافتراضية على Windows 11 تظهر في تطبيقات Windows.
-يعرض الإصدار التجريبي **0.9.6.4** ما إذا كان التطبيق المثبت لديه تحديث فعلًا (تمييز Update أو عرض Up to date أو Checking...)، ويضيف زر "Check for updates" وزر "Update all" اللذين يحدّثان التطبيقات التي يتوفر لها تحديث فقط، واحدًا تلو الآخر، في لوحة التحكم وتطبيق أندرويد ([#22](https://github.com/sudiptacmd/homedroid/pull/22)). كما يكمل إصلاح Tailscale للهواتف التي تحجب قائمة واجهات الشبكة ([#17](https://github.com/sudiptacmd/homedroid/issues/17)، [#20](https://github.com/sudiptacmd/homedroid/issues/20)): إذ ظل الإصدار 0.9.6.2 يتعطل على بعض هذه الهواتف. أضاف الإصدار التجريبي **0.9.6.2** أول حل بديل. وخفف الإصدار التجريبي **0.9.6.1** شريط تمرير الشريط الجانبي في لوحة التحكم، وحسّن الاستفادة من الشاشات العريضة. راجع **[سجل التغييرات](CHANGELOG.md)** للاطلاع على كل الإصدارات.
+يمنع الإصدار التجريبي **0.9.6.6** إعادة تشغيل الخوادم في حلقة على بعض هواتف أندرويد 11 و12 ([#31](https://github.com/eunusctg/pidroid/issues/31))، ويتيح للهواتف ذات 32 بت تثبيت التطبيقات مجددًا ([#28](https://github.com/eunusctg/pidroid/issues/28))، ويعرض أقراص USB في Files ([#24](https://github.com/eunusctg/pidroid/issues/24)).
+يصلح الإصدار التجريبي **0.9.6.5** تعطل الذكاء الاصطناعي المحلي على أندرويد 17 ([#27](https://github.com/eunusctg/pidroid/issues/27))، ويطلب كتابة "delete" قبل حذف مكتبة أحد التطبيقات. ولم يعد PiDroid Desktop يتجمد بعد إلغاء الاقتران، كما أصبحت كاميرته الافتراضية على Windows 11 تظهر في تطبيقات Windows.
+يعرض الإصدار التجريبي **0.9.6.4** ما إذا كان التطبيق المثبت لديه تحديث فعلًا (تمييز Update أو عرض Up to date أو Checking...)، ويضيف زر "Check for updates" وزر "Update all" اللذين يحدّثان التطبيقات التي يتوفر لها تحديث فقط، واحدًا تلو الآخر، في لوحة التحكم وتطبيق أندرويد ([#22](https://github.com/eunusctg/pidroid/pull/22)). كما يكمل إصلاح Tailscale للهواتف التي تحجب قائمة واجهات الشبكة ([#17](https://github.com/eunusctg/pidroid/issues/17)، [#20](https://github.com/eunusctg/pidroid/issues/20)): إذ ظل الإصدار 0.9.6.2 يتعطل على بعض هذه الهواتف. أضاف الإصدار التجريبي **0.9.6.2** أول حل بديل. وخفف الإصدار التجريبي **0.9.6.1** شريط تمرير الشريط الجانبي في لوحة التحكم، وحسّن الاستفادة من الشاشات العريضة. راجع **[سجل التغييرات](CHANGELOG.md)** للاطلاع على كل الإصدارات.
 
 ## التنزيل
 
-إصدار Homedroid هو **1.1.0**. يلزم أندرويد 8.0 أو أحدث. على أندرويد 7 أو الأقدم يفشل تثبيت APK برسالة «There was a problem parsing the package» لأن الهاتف أقدم من اللازم، وليس لأن الملف تالف. استخدم ARM64 لمعظم الهواتف الحديثة؛ إذ يحتاج Immich وllama.cpp المحلي إلى 64 بت. يتراوح حجم ملفات APK الخاصة بكل ABI بين 50 و60 MB تقريبًا، أما APK الشامل فأكبر. تُنزّل التطبيقات ونماذج الذكاء الاصطناعي على نحو منفصل.
+إصدار PiDroid هو **1.1.0**. يلزم أندرويد 8.0 أو أحدث. على أندرويد 7 أو الأقدم يفشل تثبيت APK برسالة «There was a problem parsing the package» لأن الهاتف أقدم من اللازم، وليس لأن الملف تالف. استخدم ARM64 لمعظم الهواتف الحديثة؛ إذ يحتاج Immich وllama.cpp المحلي إلى 64 بت. يتراوح حجم ملفات APK الخاصة بكل ABI بين 50 و60 MB تقريبًا، أما APK الشامل فأكبر. تُنزّل التطبيقات ونماذج الذكاء الاصطناعي على نحو منفصل.
 
 | الهاتف                                       | APK                                                                                                                                 |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| معظم الهواتف، ARM ‏64 بت                     | [homedroid-1.1.0-arm64-v8a.apk](https://github.com/sudiptacmd/homedroid/releases/download/v1.1.0/homedroid-1.1.0-arm64-v8a.apk)     |
-| هواتف ARM أقدم ذات 32 بت                     | [homedroid-1.1.0-armeabi-v7a.apk](https://github.com/sudiptacmd/homedroid/releases/download/v1.1.0/homedroid-1.1.0-armeabi-v7a.apk) |
-| محاكيات x86\_64 / أجهزة Chromebook المتوافقة | [homedroid-1.1.0-x86\_64.apk](https://github.com/sudiptacmd/homedroid/releases/download/v1.1.0/homedroid-1.1.0-x86_64.apk)          |
-| غير متأكد؛ تنزيل أكبر                        | [homedroid-1.1.0-universal.apk](https://github.com/sudiptacmd/homedroid/releases/download/v1.1.0/homedroid-1.1.0-universal.apk)     |
+| معظم الهواتف، ARM ‏64 بت                     | [homedroid-1.1.0-arm64-v8a.apk](https://github.com/eunusctg/pidroid/releases/download/v1.1.0/homedroid-1.1.0-arm64-v8a.apk)     |
+| هواتف ARM أقدم ذات 32 بت                     | [homedroid-1.1.0-armeabi-v7a.apk](https://github.com/eunusctg/pidroid/releases/download/v1.1.0/homedroid-1.1.0-armeabi-v7a.apk) |
+| محاكيات x86\_64 / أجهزة Chromebook المتوافقة | [homedroid-1.1.0-x86\_64.apk](https://github.com/eunusctg/pidroid/releases/download/v1.1.0/homedroid-1.1.0-x86_64.apk)          |
+| غير متأكد؛ تنزيل أكبر                        | [homedroid-1.1.0-universal.apk](https://github.com/eunusctg/pidroid/releases/download/v1.1.0/homedroid-1.1.0-universal.apk)     |
 
 افتح ملف APK على الهاتف واسمح بالتثبيت من المتصفح أو مدير الملفات، أو نفّذ:
 
@@ -74,33 +74,33 @@ Jellyfin، ووحدة تخزين شبكية NAS لأقراص USB وبطاقات 
 adb install homedroid-1.1.0-arm64-v8a.apk
 ```
 
-تحقق من ملفات APK المنزّلة باستخدام [SHA256SUMS](https://github.com/sudiptacmd/homedroid/releases/download/v1.1.0/SHA256SUMS).
+تحقق من ملفات APK المنزّلة باستخدام [SHA256SUMS](https://github.com/eunusctg/pidroid/releases/download/v1.1.0/SHA256SUMS).
 يمكن تثبيت الإصدارات الموقعة فوق الإصدارات السابقة الموقعة مع الاحتفاظ بتطبيقاتك وبياناتك.
-**تحديث Homedroid:** لوحة التحكم ← Settings ← App updates. قد يطلب أندرويد تأكيدًا على الهاتف. **تحديث تطبيقات الخادم المثبتة:** استخدم زر Update الخاص بها في Apps أو Modules.
+**تحديث PiDroid:** لوحة التحكم ← Settings ← App updates. قد يطلب أندرويد تأكيدًا على الهاتف. **تحديث تطبيقات الخادم المثبتة:** استخدم زر Update الخاص بها في Apps أو Modules.
 
-### تنزيلات Homedroid Desktop
+### تنزيلات PiDroid Desktop
 
 التطبيق المرافق ملف تنفيذي صغير مكتوب بلغة Rust، حجمه نحو 1 MB على Linux، ولا يحتاج إلى بيئة تشغيل لغوية منفصلة.
 فك ضغطه وشغّل `homedroid-desktop` (`homedroid-desktop.exe` على Windows). عند تشغيله بلا وسائط، يفتح صفحة تحكم محلية على `http://127.0.0.1:8891`.
 
 | الحاسوب                     | تنزيل الإصدار 0.9.6 أو الأحدث                                                                                                                                       |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Linux x86\_64               | [homedroid-desktop-v1.1.0-linux-x86\_64.tar.gz](https://github.com/sudiptacmd/homedroid/releases/download/v1.1.0/homedroid-desktop-v1.1.0-linux-x86_64.tar.gz)      |
-| Linux ARM64                 | [homedroid-desktop-v1.1.0-linux-aarch64.tar.gz](https://github.com/sudiptacmd/homedroid/releases/download/v1.1.0/homedroid-desktop-v1.1.0-linux-aarch64.tar.gz)     |
-| Windows x86\_64             | [homedroid-desktop-v1.1.0-windows-x86\_64.zip](https://github.com/sudiptacmd/homedroid/releases/download/v1.1.0/homedroid-desktop-v1.1.0-windows-x86_64.zip)        |
-| macOS Intel + Apple Silicon | [homedroid-desktop-v1.1.0-macos-universal.tar.gz](https://github.com/sudiptacmd/homedroid/releases/download/v1.1.0/homedroid-desktop-v1.1.0-macos-universal.tar.gz) |
+| Linux x86\_64               | [homedroid-desktop-v1.1.0-linux-x86\_64.tar.gz](https://github.com/eunusctg/pidroid/releases/download/v1.1.0/homedroid-desktop-v1.1.0-linux-x86_64.tar.gz)      |
+| Linux ARM64                 | [homedroid-desktop-v1.1.0-linux-aarch64.tar.gz](https://github.com/eunusctg/pidroid/releases/download/v1.1.0/homedroid-desktop-v1.1.0-linux-aarch64.tar.gz)     |
+| Windows x86\_64             | [homedroid-desktop-v1.1.0-windows-x86\_64.zip](https://github.com/eunusctg/pidroid/releases/download/v1.1.0/homedroid-desktop-v1.1.0-windows-x86_64.zip)        |
+| macOS Intel + Apple Silicon | [homedroid-desktop-v1.1.0-macos-universal.tar.gz](https://github.com/eunusctg/pidroid/releases/download/v1.1.0/homedroid-desktop-v1.1.0-macos-universal.tar.gz) |
 
-[كل الإصدارات](https://github.com/sudiptacmd/homedroid/releases) ·
+[كل الإصدارات](https://github.com/eunusctg/pidroid/releases) ·
 [إعداد Desktop والأذونات](desktop/README.md) ·
 [بروتوكول Desktop](docs/desktop-protocol.md)
 
 ## البدء
 
-1. ثبّت ملف APK وافتح Homedroid.
+1. ثبّت ملف APK وافتح PiDroid.
 2. اضغط **تشغيل الخادم**. انسخ عنوان لوحة التحكم، مثل `http://192.168.1.20:8800`.
    يعرض **تسجيل الدخول إلى لوحة التحكم** كلمة المرور.
 3. اتركه يعمل في الخلفية: **الإعدادات ← إعدادات البطارية ← السماح **. في أجهزة Samsung، أضف
-   Homedroid إلى *Never sleeping apps*. واتبع إرشادات التطبيق بشأن حدود العمليات في أندرويد 12 وما بعده.
+   PiDroid إلى *Never sleeping apps*. واتبع إرشادات التطبيق بشأن حدود العمليات في أندرويد 12 وما بعده.
 4. افتح العنوان في متصفح على الشبكة الموثوقة نفسها، أو اضغط **فتح لوحة التحكم**
    على الهاتف. ثبّت الوحدات التي تريدها.
 5. لاستخدام SSH، أضف مفتاحك العام (`~/.ssh/id_ed25519.pub`) ضمن **Settings → SSH public keys**.
@@ -198,14 +198,14 @@ Tunnel** مع اسم مضيف يشير إلى المنفذ المحلي للخد
 | n8n                                 | 400–650 MB                                  | متوسط | نحو 400 MB في الخمول؛ ويزداد أثناء تشغيل مسارات العمل وعُقد الشيفرة.                                                           |
 | Node-RED | 110–150 MB | منخفض | نحو 115 MB في وضع الخمول؛ ويرتفع مع التدفقات النشطة وعُقد اللوحة الإضافية. لا يمكن تثبيت العُقد التي تحتاج إلى بناء أصلي من اللوحة. |
 
-يستهلك Homedroid نفسه نحو 75 MB. وكقاعدة عامة، يشغّل هاتف بذاكرة RAM سعتها 3 GB خادم الملفات وJellyfin وqBittorrent وبعض الخدمات الصغيرة براحة. أما تشغيل مجموعة أتمتة الوسائط كاملة فيتطلب 4 GB، ويحتاج Immich أو نموذج ذكاء اصطناعي محلي إلى 6 GB أو أكثر. يغلق أندرويد تطبيقات الخلفية عندما تنخفض الذاكرة، لذا اترك هامشًا احتياطيًا.
+يستهلك PiDroid نفسه نحو 75 MB. وكقاعدة عامة، يشغّل هاتف بذاكرة RAM سعتها 3 GB خادم الملفات وJellyfin وqBittorrent وبعض الخدمات الصغيرة براحة. أما تشغيل مجموعة أتمتة الوسائط كاملة فيتطلب 4 GB، ويحتاج Immich أو نموذج ذكاء اصطناعي محلي إلى 6 GB أو أكثر. يغلق أندرويد تطبيقات الخلفية عندما تنخفض الذاكرة، لذا اترك هامشًا احتياطيًا.
 
 ## تطبيق الهاتف ولوحة التحكم
 
 <p>
-  <img src="docs/screenshots/phone-main.png" width="210" alt="واجهة Homedroid للهاتف بتصميم Material 3 تعرض مؤشرات الخادم">
-  <img src="docs/screenshots/phone-apps.png" width="210" alt="مكتبة تطبيقات Homedroid مع عناصر التحكم بالتثبيت والتحديث">
-  <img src="docs/screenshots/phone-settings.png" width="210" alt="إعدادات Homedroid بسمة OLED السوداء">
+  <img src="docs/screenshots/phone-main.png" width="210" alt="واجهة PiDroid للهاتف بتصميم Material 3 تعرض مؤشرات الخادم">
+  <img src="docs/screenshots/phone-apps.png" width="210" alt="مكتبة تطبيقات PiDroid مع عناصر التحكم بالتثبيت والتحديث">
+  <img src="docs/screenshots/phone-settings.png" width="210" alt="إعدادات PiDroid بسمة OLED السوداء">
 </p>
 
 يتبع تطبيق الهاتف ألوان الخلفية على أندرويد 12 وما بعده، أو يستخدم سمات فاتحة وداكنة وسوداء لـ OLED. ويمكن تحويل شاشة Overview الخاملة إلى ساعة خافتة متحركة. ويحمي قفل التطبيقات واجهة الهاتف برمز PIN أو القياسات الحيوية.
@@ -224,24 +224,24 @@ Tunnel** مع اسم مضيف يشير إلى المنفذ المحلي للخد
 يتبادل الهاتفان رسائل إعداد الاتصال. وتنقل WebRTC بيانات الملفات مباشرة بين المتصفحين عبر قناة موثوقة ومشفرة. عند استخدام عنوان HTTP عادي، لا يستطيع المتصفح التحقق من صفحة المشاركة أو هوية الجهاز الآخر. استخدم HTTP على شبكة تثق بها. ويمكنك أيضًا فتح الصفحة عبر وكيل عكسي موثوق بـ HTTPS أو عنوان Tailscale خاص بلوحة التحكم مع HTTPS. لنقل ملفات كبيرة على iPhone أو iPad، افتح عنوان HTTPS هذا في Safari على الجهازين وأبقِ الصفحتين مفتوحتين. يستقبل Safari الملفات في مساحة تخزين مؤقتة للمتصفح، ثم يتيح تنزيل كل ملف. احفظ ملفاتك قبل مسح التنزيلات. تحدد حصة التخزين في Safari والمساحة المتاحة على الجهاز الحجم الأقصى. ويمكن للمتصفحات التي لا تخزن الملفات على القرص استقبال ما يصل إلى 128 MiB لكل عملية نقل.
 
 <p>
-  <img src="docs/screenshots/dashboard-overview-light.png" width="440" alt="لوحة ويب Homedroid بتخطيط الشريط العلوي والسمة الفاتحة">
+  <img src="docs/screenshots/dashboard-overview-light.png" width="440" alt="لوحة ويب PiDroid بتخطيط الشريط العلوي والسمة الفاتحة">
   <img src="docs/screenshots/dashboard-customize.png" width="440" alt="لوحة تخصيص Dashboard للسمات والخطوط والتخطيطات">
 </p>
 
 تضم لوحة التحكم صفحات Domains وDatabases وMCP وMail وDesktop & MacroPads:
 
 <p>
-  <img src="docs/screenshots/dashboard-domains-dark.png" width="440" alt="صفحة Domains في Homedroid لإعداد النطاقات المخصصة والتحقق منها">
-  <img src="docs/screenshots/dashboard-desktop-dark.png" width="440" alt="صفحة Homedroid Desktop وMacroPads مع محرر لوحة الأزرار">
+  <img src="docs/screenshots/dashboard-domains-dark.png" width="440" alt="صفحة Domains في PiDroid لإعداد النطاقات المخصصة والتحقق منها">
+  <img src="docs/screenshots/dashboard-desktop-dark.png" width="440" alt="صفحة PiDroid Desktop وMacroPads مع محرر لوحة الأزرار">
 </p>
 
 [شاهد التسجيلات القصيرة الحالية للهاتف ولوحة التحكم](https://homedroid.seltiv.com/#tour).
-ما يزال [الشرح الأقدم للإصدار 0.9.4](https://github.com/sudiptacmd/homedroid/releases/download/v0.9.4-beta/homedroid-walkthrough.mp4)
+ما يزال [الشرح الأقدم للإصدار 0.9.4](https://github.com/eunusctg/pidroid/releases/download/v0.9.4-beta/homedroid-walkthrough.mp4)
 يعرض الوسائط والتخزين والذكاء الاصطناعي والعناقيد، لكن واجهته تسبق هذا الإصدار.
 
 ## وضع Dock
 
-<img src="docs/screenshots/phone-dock.png" width="900" alt="وضع Dock في Homedroid: ساعة استعداد لأندرويد مع بطاقات الخادم والبطارية والمعالج والذاكرة">
+<img src="docs/screenshots/phone-dock.png" width="900" alt="وضع Dock في PiDroid: ساعة استعداد لأندرويد مع بطاقات الخادم والبطارية والمعالج والذاكرة">
 
 يمكن أن يصبح هاتف الخادم ساعة أثناء شحنه. اختر واحدًا من خمسة أوجه وأضف بطاقات لحالة الخادم والبطارية وCPU والذاكرة والتخزين والشبكة ومدة التشغيل وTailscale أو المنبه التالي.
 استخدم الوضع الليلي الأحمر بجانب السرير، أو افتحه عند توصيل الشاحن، أو عيّنه شاشة توقف لأندرويد.
@@ -255,14 +255,14 @@ Tunnel** مع اسم مضيف يشير إلى المنفذ المحلي للخد
 
 افتح **Tools → MacroPads**. اضغط مطولًا على زر لتعيين مفتاح اختصار أو مفتاح وسائط أو نص أو تطبيق أو URL أو إجراء للماوس أو أمر. أنشئ ملفات تعريف وصفحات، وغيّر الأيقونات والألوان، أو اربط إجراءات سطح المكتب في تسلسلات. تتراوح الشبكات من 2×2 إلى 6×8. يتيح استيراد/تصدير JSON نسخ لوحة الأزرار احتياطيًا. أعد تنسيقها بلون خلفية أو تدرج أو صورة، وخطك الخاص، وزوايا المفاتيح وتوهجها، مع 88 أيقونة أو صورك الخاصة.
 
-اضغط أيقونة الحاسوب لإقران Homedroid Desktop برمز من ستة أرقام. صلاحية الرموز خمس دقائق؛ ويمكنك إقران ما يصل إلى ثمانية حواسيب. يظل التطبيق المرافق متصلًا ويؤكد تنفيذ كل إجراء.
+اضغط أيقونة الحاسوب لإقران PiDroid Desktop برمز من ستة أرقام. صلاحية الرموز خمس دقائق؛ ويمكنك إقران ما يصل إلى ثمانية حواسيب. يظل التطبيق المرافق متصلًا ويؤكد تنفيذ كل إجراء.
 **تُرفض الأوامر إلى أن تفعّل Allow commands على الحاسوب.** يمكن لأزرار HTTP في الهاتف استدعاء خطافات Home Assistant؛ والمثال معطّل إلى أن تهيئه.
 
 لون زر التبديل هو مؤشر محلي فقط، ولا يعكس حالة كتم الصوت أو التشغيل الفعلية على الحاسوب.
 قد تحتاج إلى تعديل الاختصارات الأولية لتناسب نظام التشغيل والتطبيقات لديك.
 [دليل تحرير MacroPads وإقرانها وإجراءاتها](docs/guides/macropads.md).
 
-## Homedroid Desktop
+## PiDroid Desktop
 
 استخدم هاتف أندرويد القديم ككاميرا ويب لاسلكية وشغّل إجراءات MacroPads من التطبيق المرافق نفسه.
 يتصل الحاسوب بمنفذ الهاتف 8800. أجرِ الاقتران على شبكة LAN موثوقة أو استخدم Tailscale؛ فـ HTTP العادي لا يشفّر الرموز أو الفيديو.
@@ -277,7 +277,7 @@ homedroid-desktop status
 * **Linux:** تتيح v4l2loopback لتطبيقات الحاسوب استخدام كاميرا الويب. ومن دون الوحدة، تظل المعاينة والبث عبر الشبكة متاحين. تستخدم MacroPads ‏XTEST على X11 أو uinput على Wayland؛ ويتطلب uinput أذونات للجهاز.
 
 * **Windows 11:** كاميرا افتراضية (تجريبية). أبقِ DLL بجوار الملف التنفيذي ونفّذ
-  `homedroid-desktop.exe install-camera` مرة واحدة بصلاحيات المسؤول. ستظهر "Homedroid Camera" بعد ذلك لتطبيقات Windows، وتوفر NV12 وYUY2 وRGB32 بدقة 1280x720 و30 fps. اختُبرت على Windows 11 عبر WinRT وMedia Foundation وDirectShow؛ ولم تُختبر بعد في Teams أو Zoom نفسيهما.
+  `homedroid-desktop.exe install-camera` مرة واحدة بصلاحيات المسؤول. ستظهر "PiDroid Camera" بعد ذلك لتطبيقات Windows، وتوفر NV12 وYUY2 وRGB32 بدقة 1280x720 و30 fps. اختُبرت على Windows 11 عبر WinRT وMedia Foundation وDirectShow؛ ولم تُختبر بعد في Teams أو Zoom نفسيهما.
 
 * **macOS وWindows 10:** أضف `http://127.0.0.1:8891/stream` إلى OBS وابدأ OBS Virtual Camera.
   لا تتضمن الحزمة امتداد كاميرا موقّعًا لـ macOS. يتطلب الإدخال في macOS إذن Accessibility، وما يزال تجريبيًا وغير مختبر على أجهزة فعلية.
@@ -291,7 +291,7 @@ homedroid-desktop status
 صِل قرص USB OTG أو أدخل بطاقة microSD. يعرض **Files** وحدة التخزين بجوار مساحة الهاتف:
 ارفع المجلدات، وابث الوسائط، واعرض الصور وملفات PDF، ونزّل المجلدات بصيغة ZIP. يتيح SFTP الوصول إلى وحدات التخزين المتاحة ضمن `/storage/<volume-id>` لاستخدامها مع sshfs أو rclone أو WinSCP أو Cyberduck.
 
-اختر موقع تخزين لكل تطبيق. يمكن وضع الوسائط على مساحة قابلة للإزالة؛ أما الإعدادات وقواعد البيانات فتبقى في الذاكرة الداخلية لأن الأقراص القابلة للإزالة غالبًا ما تستخدم FAT32 أو exFAT. في أندرويد 11 وما بعده، يتيح منح إذن All files access ظهور مجلد `Homedroid/<name>`. وفي أندرويد 10، تُحذف المجلدات المملوكة للتطبيق على التخزين القابل للإزالة عند إلغاء تثبيت Homedroid. يوضح منتقي الملفات هذا القيد.
+اختر موقع تخزين لكل تطبيق. يمكن وضع الوسائط على مساحة قابلة للإزالة؛ أما الإعدادات وقواعد البيانات فتبقى في الذاكرة الداخلية لأن الأقراص القابلة للإزالة غالبًا ما تستخدم FAT32 أو exFAT. في أندرويد 11 وما بعده، يتيح منح إذن All files access ظهور مجلد `PiDroid/<name>`. وفي أندرويد 10، تُحذف المجلدات المملوكة للتطبيق على التخزين القابل للإزالة عند إلغاء تثبيت PiDroid. يوضح منتقي الملفات هذا القيد.
 لا يستطيع FAT32 حفظ ملفات يتجاوز حجمها 4 GB. إذا اختفى قرص، تنتظره التطبيقات بدلًا من الكتابة في موقع غير متوقع.
 
 ثبّت **Syncthing** من Modules لمزامنة المجلدات مباشرة بين الهاتف وحواسيبك أو هواتفك الأخرى عبر اتصالات ندّية مشفرة، من دون حساب سحابي. افتح واجهة الويب على المنفذ 8384 باستخدام بيانات تسجيل الدخول المولّدة الظاهرة في بطاقة Syncthing، وأقرن الأجهزة عبر **Actions → Show ID**. تكون المجلدات الجديدة ضمن **Synced folders** افتراضيًا (ويمكن نقلها إلى بطاقة SD أو قرص USB، مع تجاهل الأذونات على FAT32/exFAT)؛ وتستخدم حركة المزامنة المنفذ 22000، بينما يستخدم الاكتشاف المحلي UDP 21027.
@@ -301,27 +301,27 @@ Settings → General → Public address**. إلى أن تعيّنه، يستخد
 
 ## Minecraft Java Edition
 
-ثبّت **Minecraft (Paper)** على هاتف 64 بت لتشغيل خادم Java Edition. اختر أي إصدار Paper (`1.17.1` أو أحدث؛ يثبّت Homedroid Java 17 أو 21 أو 25 تلقائيًا)، واقبل [اتفاقية EULA الخاصة بـ Minecraft](https://aka.ms/MinecraftEULA) من بطاقة الوحدة (أو عيّن `eula=true` في مجلد **Minecraft** ضمن Files)، ثم اتصل بعنوان الهاتف عبر منفذ TCP 25565 من عميل Java Edition متوافق. تبقى العوالم و`server.properties` كما هي عند تغيير الإصدارات. إعدادات الذاكرة وحد اللاعبين والمصادقة عبر الإنترنت واسم الخادم موجودة في بطاقة الوحدة؛ وقيمة Java heap الافتراضية هي 1 GB.
+ثبّت **Minecraft (Paper)** على هاتف 64 بت لتشغيل خادم Java Edition. اختر أي إصدار Paper (`1.17.1` أو أحدث؛ يثبّت PiDroid Java 17 أو 21 أو 25 تلقائيًا)، واقبل [اتفاقية EULA الخاصة بـ Minecraft](https://aka.ms/MinecraftEULA) من بطاقة الوحدة (أو عيّن `eula=true` في مجلد **Minecraft** ضمن Files)، ثم اتصل بعنوان الهاتف عبر منفذ TCP 25565 من عميل Java Edition متوافق. تبقى العوالم و`server.properties` كما هي عند تغيير الإصدارات. إعدادات الذاكرة وحد اللاعبين والمصادقة عبر الإنترنت واسم الخادم موجودة في بطاقة الوحدة؛ وقيمة Java heap الافتراضية هي 1 GB.
 
 ## أتمتة سير العمل (n8n)
 
-ثبّت **n8n** على هاتف 64 بت لإنشاء مسارات عمل مرئية تربط webhooks وواجهات API والجداول الزمنية. ينشئ Homedroid حساب المالك قبل فتح المنفذ 5678: احصل على بيانات الدخول الأولية (`admin@homedroid.local` وكلمة المرور المولّدة) من **Connection details** في بطاقة n8n (أو **Manage** في تطبيق الهاتف)، ثم غيّرها ضمن **Settings → Personal** بعد تسجيل الدخول. استخدم n8n على شبكة موثوقة، أو أتح الوصول إليه عبر HTTPS من خلال **Domains** أو نفق لاستخدام webhooks العامة وعمليات استدعاء OAuth.
+ثبّت **n8n** على هاتف 64 بت لإنشاء مسارات عمل مرئية تربط webhooks وواجهات API والجداول الزمنية. ينشئ PiDroid حساب المالك قبل فتح المنفذ 5678: احصل على بيانات الدخول الأولية (`admin@homedroid.local` وكلمة المرور المولّدة) من **Connection details** في بطاقة n8n (أو **Manage** في تطبيق الهاتف)، ثم غيّرها ضمن **Settings → Personal** بعد تسجيل الدخول. استخدم n8n على شبكة موثوقة، أو أتح الوصول إليه عبر HTTPS من خلال **Domains** أو نفق لاستخدام webhooks العامة وعمليات استدعاء OAuth.
 
 ## الأتمتة بالتدفقات (Node-RED)
 
-ثبّت **Node-RED** على هاتف 64 بت لربط MQTT وHTTP والـ webhooks والجداول الزمنية والأجهزة في محرر تدفقات عبر المتصفح على المنفذ 1880. يستطيع المحرر تشغيل شيفرة على الهاتف، لذلك ينشئ Homedroid تسجيل دخول `admin` قبل فتح المنفذ: كلمة المرور المولّدة موجودة في **Connection details** على بطاقة Node-RED (أو **Manage** في تطبيق الهاتف). تبقى التدفقات وبيانات الاعتماد وعُقد اللوحة في بيانات الوحدة بعد إعادة التشغيل والتحديث، ويُكتب `settings.js` مرة واحدة فقط فلا يُستبدل أبدًا. لاستخدام **Eclipse Mosquitto** أضف وسيط MQTT على `127.0.0.1:18830` باسم المستخدم وكلمة المرور من بطاقة Mosquitto. لا تتضمن الصورة مترجمًا، لذا لا يمكن تثبيت عُقد تحتاج إلى بناء أصلي (مثل `serialport`).
+ثبّت **Node-RED** على هاتف 64 بت لربط MQTT وHTTP والـ webhooks والجداول الزمنية والأجهزة في محرر تدفقات عبر المتصفح على المنفذ 1880. يستطيع المحرر تشغيل شيفرة على الهاتف، لذلك ينشئ PiDroid تسجيل دخول `admin` قبل فتح المنفذ: كلمة المرور المولّدة موجودة في **Connection details** على بطاقة Node-RED (أو **Manage** في تطبيق الهاتف). تبقى التدفقات وبيانات الاعتماد وعُقد اللوحة في بيانات الوحدة بعد إعادة التشغيل والتحديث، ويُكتب `settings.js` مرة واحدة فقط فلا يُستبدل أبدًا. لاستخدام **Eclipse Mosquitto** أضف وسيط MQTT على `127.0.0.1:18830` باسم المستخدم وكلمة المرور من بطاقة Mosquitto. لا تتضمن الصورة مترجمًا، لذا لا يمكن تثبيت عُقد تحتاج إلى بناء أصلي (مثل `serialport`).
 
 ## Jellyfin وImmich وأتمتة المنزل
 
-يشترك Jellyfin وqBittorrent في مجلد Media. وتظهر التنزيلات المكتملة في مكتبة Downloads في Jellyfin. أضف **Prowlarr وRadarr وSonarr وJellyseerr** ليشغّل الهاتف منظومة \*arr كاملة: اطلب فيلمًا أو مسلسلًا، وسيُعثر عليه ويُنزل وتُعاد تسميته وأرشفته في مكتبة Movies أو Shows في Jellyfin. يربط Homedroid التطبيقات بعضها ببعض وبـ qBittorrent وJellyfin نيابةً عنك. راجع [دليل أتمتة الوسائط](docs/guides/media-automation.md). وتجد [أدناه](#indexers-behind-a-cloudflare-check) شرحًا للفهرّاسات التي تواجه فحص Cloudflare.
+يشترك Jellyfin وqBittorrent في مجلد Media. وتظهر التنزيلات المكتملة في مكتبة Downloads في Jellyfin. أضف **Prowlarr وRadarr وSonarr وJellyseerr** ليشغّل الهاتف منظومة \*arr كاملة: اطلب فيلمًا أو مسلسلًا، وسيُعثر عليه ويُنزل وتُعاد تسميته وأرشفته في مكتبة Movies أو Shows في Jellyfin. يربط PiDroid التطبيقات بعضها ببعض وبـ qBittorrent وJellyfin نيابةً عنك. راجع [دليل أتمتة الوسائط](docs/guides/media-automation.md). وتجد [أدناه](#indexers-behind-a-cloudflare-check) شرحًا للفهرّاسات التي تواجه فحص Cloudflare.
 
-للكتب الصوتية والبودكاست، ثبّت **Audiobookshelf** من Modules على جهاز 64 بت. يظل المنفذ **13378** مغلقًا، كما يظل استخدام النطاقات المخصصة محجوبًا، إلى أن تنشئ حساب المسؤول الأول عبر **Set up login** في بطاقة Audiobookshelf بلوحة Homedroid أو تطبيق الهاتف؛ بعد ذلك يصبح Audiobookshelf متاحًا على المنفذ **13378** عبر شبكتك. في لوحة Homedroid، افتح **Files → Audiobook library** وارفع كتبك إلى `Audiobooks`، مع مجلد منفصل لكل كتاب. في Audiobookshelf، أنشئ مكتبة كتب صوتية تشير إلى `/media/Audiobooks` ومكتبة بودكاست تشير إلى `/media/Podcasts` إذا احتجت إليها. أضف خلاصات البودكاست أو استوردها من لوحة Audiobookshelf. تبقى إعدادات الحساب وموضع الاستماع والبيانات الوصفية محفوظة مع الوحدة عبر عمليات إعادة التشغيل والتحديث. راجع [وثائق Audiobookshelf](https://www.audiobookshelf.org/docs/) لإعداد المكتبات وتطبيقات الهاتف.
+للكتب الصوتية والبودكاست، ثبّت **Audiobookshelf** من Modules على جهاز 64 بت. يظل المنفذ **13378** مغلقًا، كما يظل استخدام النطاقات المخصصة محجوبًا، إلى أن تنشئ حساب المسؤول الأول عبر **Set up login** في بطاقة Audiobookshelf بلوحة PiDroid أو تطبيق الهاتف؛ بعد ذلك يصبح Audiobookshelf متاحًا على المنفذ **13378** عبر شبكتك. في لوحة PiDroid، افتح **Files → Audiobook library** وارفع كتبك إلى `Audiobooks`، مع مجلد منفصل لكل كتاب. في Audiobookshelf، أنشئ مكتبة كتب صوتية تشير إلى `/media/Audiobooks` ومكتبة بودكاست تشير إلى `/media/Podcasts` إذا احتجت إليها. أضف خلاصات البودكاست أو استوردها من لوحة Audiobookshelf. تبقى إعدادات الحساب وموضع الاستماع والبيانات الوصفية محفوظة مع الوحدة عبر عمليات إعادة التشغيل والتحديث. راجع [وثائق Audiobookshelf](https://www.audiobookshelf.org/docs/) لإعداد المكتبات وتطبيقات الهاتف.
 
 **التحويل العتادي للوسائط يقتصر على الترميز:** يستخدم H.264 وHEVC برنامج الترميز MediaCodec في الهاتف حيثما كان مدعومًا. أما فك الترميز وتغيير القياس وحرق الترجمة وتحويل درجات HDR اللونية فتظل برمجية. اختبر هاتفك مع مقاطع الفيديو الفعلية قبل الاعتماد عليه لمشاهدة فيلم.
 
 ينسخ Immich الصور ومقاطع الفيديو احتياطيًا، مع تعطيل تعلّم الآلة (الوجوه والبحث الذكي).
 يدعم Home Assistant تكاملات الشبكة والخدمات السحابية؛ ولا يستطيع تطبيق Linux الوصول إلى أجهزة راديو Zigbee/Z-Wave المتصلة عبر USB أو Bluetooth. ويوفر IPCam العرض المباشر واللقطات والمقاطع التي تُفعّلها الحركة.
-يثبّت Homedroid **Home Assistant Core** (بيئة Python داخل Alpine). أما Home Assistant OS وSupervised وContainer فتحتاج إلى آلة افتراضية أو Docker أو Supervisor، وهي أمور لا يستطيع تطبيق أندرويد بلا صلاحيات الجذر تشغيلها؛ لذلك لا تتوفر الإضافات. يعرض Home Assistant إشعار إصلاح يفيد بأن طريقة التثبيت غير مدعومة عند استخدام Core؛ لكن ذلك لا يمنعه من العمل، ويبقي زر **Update** الخاص بالوحدة نسخته محدّثة.
+يثبّت PiDroid **Home Assistant Core** (بيئة Python داخل Alpine). أما Home Assistant OS وSupervised وContainer فتحتاج إلى آلة افتراضية أو Docker أو Supervisor، وهي أمور لا يستطيع تطبيق أندرويد بلا صلاحيات الجذر تشغيلها؛ لذلك لا تتوفر الإضافات. يعرض Home Assistant إشعار إصلاح يفيد بأن طريقة التثبيت غير مدعومة عند استخدام Core؛ لكن ذلك لا يمنعه من العمل، ويبقي زر **Update** الخاص بالوحدة نسخته محدّثة.
 يجب تفعيل الوصول إلى الكاميرا والميكروفون من الهاتف، وكذلك تفعيله مجددًا بعد إعادة التشغيل.
 
 ثبّت **Eclipse Mosquitto** من Modules لمراسلة أجهزة المنزل الذكي. افتح **Connection details** في بطاقته أو **Manage** في تطبيق الهاتف للحصول على اسم المستخدم وكلمة المرور المولّدة. في تكامل MQTT في Home Assistant أو أي عميل MQTT آخر، استخدم عنوان LAN للهاتف أو عنوان Tailscale والمنفذ `18830`. يتطلب الوسيط المصادقة ويحتفظ بالرسائل الدائمة عبر عمليات إعادة التشغيل.
@@ -332,12 +332,12 @@ Settings → General → Public address**. إلى أن تعيّنه، يستخد
 تعرض بعض الفهارس صفحة Cloudflare بعنوان "checking your browser". فعّل **Cloudflare solver** من Modules:
 إذ يجتاز الفحص باستخدام WebView الخاص بالهاتف، ويربطه لك بـ Prowlarr بوصفه وكيل FlareSolverr.
 
-* يضيف Homedroid وسم `flaresolverr` إلى كل فهرس في Prowlarr مرة واحدة، لأن Prowlarr لا يستخدم الوكيل إلا للفهرس ذي الوسم، وفقط عندما يعرض الموقع فحصًا بالفعل.
+* يضيف PiDroid وسم `flaresolverr` إلى كل فهرس في Prowlarr مرة واحدة، لأن Prowlarr لا يستخدم الوكيل إلا للفهرس ذي الوسم، وفقط عندما يعرض الموقع فحصًا بالفعل.
 
 * يُضاف الوسم إلى أي فهرس تضيفه لاحقًا خلال نحو 15 ثانية. أما الفهرس الذي تزيل وسمه فيبقى على حاله.
 
 > [!IMPORTANT]
-> **هل تضيف فهرسًا جديدًا يواجه فحص Cloudflare؟** يختبره Prowlarr قبل أن يتمكن Homedroid من إضافة الوسم، لذلك يُرفض أول **Save** برسالة "blocked by CloudFlare Protection". يمكنك:
+> **هل تضيف فهرسًا جديدًا يواجه فحص Cloudflare؟** يختبره Prowlarr قبل أن يتمكن PiDroid من إضافة الوسم، لذلك يُرفض أول **Save** برسالة "blocked by CloudFlare Protection". يمكنك:
 >
 > 1. الضغط على **Save** مرة ثانية من دون تغيير أي شيء (فيُحفظ عندها)، والانتظار نحو 15 ثانية ثم الضغط على **Test**؛ أو
 > 2. كتابة `flaresolverr` في حقل **Tags** بالنموذج قبل أول Save، وعندها ينجح الاختبار الأول.
@@ -347,9 +347,9 @@ Settings → General → Public address**. إلى أن تعيّنه، يستخد
 
 ## الاستضافة والنشر من GitHub
 
-<img src="docs/screenshots/dashboard-deploys-dark.png" width="900" alt="لوحة نشر Homedroid مع مسار بناء وعمليات التشغيل الأخيرة">
+<img src="docs/screenshots/dashboard-deploys-dark.png" width="900" alt="لوحة نشر PiDroid مع مسار بناء وعمليات التشغيل الأخيرة">
 
-زوّد Homedroid بعنوان مستودع وفرع ومنفذ. اضبط أوامر البناء والبدء ومتغيرات البيئة عند الحاجة؛ وتتلقى التطبيقات `$PORT`. إذا فشل البناء، تبقى النسخة السابقة قيد التشغيل.
+زوّد PiDroid بعنوان مستودع وفرع ومنفذ. اضبط أوامر البناء والبدء ومتغيرات البيئة عند الحاجة؛ وتتلقى التطبيقات `$PORT`. إذا فشل البناء، تبقى النسخة السابقة قيد التشغيل.
 يتحقق النشر التلقائي من الفرع كل خمس دقائق. وتدعم الواجهة الخلفية لبيئة التشغيل Node.js وPython وGo وPHP وBun وDeno والمواقع الثابتة.
 
 تتضمن لوحة التحكم أيضًا صفحات للنطاقات التي تم التحقق منها ومسارات URL وDNS الديناميكي عبر DuckDNS/Cloudflare وقواعد الجدار الناري وسجلات الطلبات. انشر من أرشيفات ZIP/tar أو عبر CI باستخدام رموز خاصة بكل عملية نشر. تعمل الخطافات مع GitHub Actions وGitLab وCircleCI؛ وتستخدم خطافات GitHub عند الدفع التحقق من التوقيع.
@@ -369,13 +369,13 @@ Settings → General → Public address**. إلى أن تعيّنه، يستخد
 **قواعد البيانات:** تسرد صفحة **Databases** ملفات SQLite التي تحتفظ بها تطبيقاتك، وترسم المخطط مع مفاتيحه الخارجية، وتعرض الصفوف وتوفر وحدة تحكم SQL. القراءة هي الوضع الافتراضي؛ أما الكتابة فتتطلب تأكيدًا صريحًا، وتُرفض أثناء تشغيل التطبيق المالك للقاعدة. وبجوارها مخزن مستندات JSON ضمن **Documents**.
 
 <p>
-  <img src="docs/screenshots/dashboard-databases-dark.png" width="440" alt="صفحة Databases في Homedroid مع مخطط SQLite للجداول والمفاتيح الخارجية">
-  <img src="docs/screenshots/dashboard-mcp-dark.png" width="440" alt="صفحة MCP في Homedroid مع عناوين الخادم والرمز ومفتاح السماح بالكتابة لمساعدات الذكاء الاصطناعي">
+  <img src="docs/screenshots/dashboard-databases-dark.png" width="440" alt="صفحة Databases في PiDroid مع مخطط SQLite للجداول والمفاتيح الخارجية">
+  <img src="docs/screenshots/dashboard-mcp-dark.png" width="440" alt="صفحة MCP في PiDroid مع عناوين الخادم والرمز ومفتاح السماح بالكتابة لمساعدات الذكاء الاصطناعي">
 </p>
 
 ## خادم بريدك الخاص
 
-<img src="docs/screenshots/dashboard-mail-dark.png" width="900" alt="صفحة Mail في Homedroid لخادم بريد Stalwart على هاتف أندرويد قديم، مع سجلات DNS لنسخها">
+<img src="docs/screenshots/dashboard-mail-dark.png" width="900" alt="صفحة Mail في PiDroid لخادم بريد Stalwart على هاتف أندرويد قديم، مع سجلات DNS لنسخها">
 
 ثبّت **Mail server (Stalwart)** من Modules، ثم افتح **Mail** في لوحة التحكم. يسألك معالج الإعداد عن نطاقك واسم المضيف وكيفية وصول البريد إلى الهاتف. بعد ذلك يعرض سجلات DNS ‏(MX وSPF وDKIM وDMARC) مع أزرار نسخ، وفحوص الحالة وصناديق البريد وإعدادات IMAP/SMTP لتطبيقات البريد على الهاتف والحاسوب. قد تواجه الهواتف ذات ذاكرة RAM بسعة 2 GB أو أقل صعوبة؛ إذ يحتاج Stalwart إلى ذاكرة أكثر من معظم التطبيقات هنا.
 
@@ -392,9 +392,9 @@ Settings → General → Public address**. إلى أن تعيّنه، يستخد
 ## خدمات الشبكة وعناقيد الهواتف
 
 يستجيب **AdGuard Home** على **1053** لأن تطبيقات أندرويد التي لا تملك صلاحيات الجذر لا تستطيع ربط المنفذ 53.
-يمرر Tailscale في Homedroid منفذ DNS رقم 53 في tailnet إليه. عيّن الهاتف خادم أسماء مخصصًا وفعّل Override DNS servers في Tailscale، أو استخدم موجّهًا يدعم منفذ DNS علويًا. واجهة AdGuard على المنفذ 3000.
+يمرر Tailscale في PiDroid منفذ DNS رقم 53 في tailnet إليه. عيّن الهاتف خادم أسماء مخصصًا وفعّل Override DNS servers في Tailscale، أو استخدم موجّهًا يدعم منفذ DNS علويًا. واجهة AdGuard على المنفذ 3000.
 
-**Battery guard** مخصص لهاتف يبقى موصولًا بالشاحن دائمًا، وهو ما يسبب تآكل البطاريات وانتفاخها. لا يستطيع أندرويد إيقاف الشحن من دون صلاحيات الجذر، لذا صِل الشاحن بقابس ذكي وزوّد Homedroid بعنواني الويب اللذين يتحكمان بتبديله (مثل Shelly أو Tasmota أو webhook من Home Assistant). أثناء عمل الخادم، يطلب الهاتف من القابس إيقاف التشغيل عند بلوغ المستوى الأعلى (80% افتراضيًا) وإعادة تشغيله عند المستوى الأدنى (30%). لا يتصل Homedroid إلا بهذين العنوانين ولا يتبع عمليات إعادة التوجيه. قد يتضمن العنوانان رمزًا سريًا، لذا يظلان على الهاتف: لا تعرض لوحة التحكم سوى اسم المضيف، ولتغيير العنوان يجب إدخاله مجددًا. إذا لم يستجب القابس للطلب، يعاد الطلب كل دقيقتين حتى يستجيب. وقد تستمر البطارية في النفاد إذا تعذر الوصول إلى القابس أثناء إيقافه، لذا يُفضّل قابس على شبكتك. تتبع الصفحة لغة المتصفح (الإنجليزية والبرتغالية البرازيلية والعربية).
+**Battery guard** مخصص لهاتف يبقى موصولًا بالشاحن دائمًا، وهو ما يسبب تآكل البطاريات وانتفاخها. لا يستطيع أندرويد إيقاف الشحن من دون صلاحيات الجذر، لذا صِل الشاحن بقابس ذكي وزوّد PiDroid بعنواني الويب اللذين يتحكمان بتبديله (مثل Shelly أو Tasmota أو webhook من Home Assistant). أثناء عمل الخادم، يطلب الهاتف من القابس إيقاف التشغيل عند بلوغ المستوى الأعلى (80% افتراضيًا) وإعادة تشغيله عند المستوى الأدنى (30%). لا يتصل PiDroid إلا بهذين العنوانين ولا يتبع عمليات إعادة التوجيه. قد يتضمن العنوانان رمزًا سريًا، لذا يظلان على الهاتف: لا تعرض لوحة التحكم سوى اسم المضيف، ولتغيير العنوان يجب إدخاله مجددًا. إذا لم يستجب القابس للطلب، يعاد الطلب كل دقيقتين حتى يستجيب. وقد تستمر البطارية في النفاد إذا تعذر الوصول إلى القابس أثناء إيقافه، لذا يُفضّل قابس على شبكتك. تتبع الصفحة لغة المتصفح (الإنجليزية والبرتغالية البرازيلية والعربية).
 
 يتيح **IR blaster** للهاتف المزوّد بمرسل أشعة تحت حمراء إرسال رموز IR إلى أجهزة التلفاز والمكيّفات وغيرها، مثلًا من أتمتة في Home Assistant. وهو متوقف افتراضيًا ويظهر متاحًا فقط عندما يعلن الهاتف عن وجود مرسل، وإلا تذكر بطاقته أن الهاتف لا يحتوي على مرسل أشعة تحت حمراء. يستخدم `ConsumerIrManager` في أندرويد فقط (إذن `TRANSMIT_IR` العادي): بلا جذر وبلا أي اتصال شبكي خاص به. أرسل `POST /api/ir/transmit` مع `Authorization: Bearer <كلمة مرور لوحة التحكم>` وجسم JSON إما `{"frequency": 38000, "pattern": [9000, 4500, 560, 560]}` أو `{"pronto": "0000 006D …"}`. جرى اختباره بالاختبارات الآلية والمحاكي فقط، ولم يُجرَّب على مرسل أشعة تحت حمراء حقيقي.
 
@@ -411,30 +411,30 @@ Settings → General → Public address**. إلى أن تعيّنه، يستخد
 
 * تعمل تطبيقات Linux باستخدام proot. وتترتب كلفة إضافية على العمليات كثيفة استدعاءات النظام، مثل تثبيت الحزم وقواعد البيانات. وهذا ليس بديلًا عن الوصول الكامل إلى عتاد Linux.
 
-* يعكس CPU في لوحة التحكم حمل عمليات Homedroid. أما الحرارة فتعرض حرارة البطارية والحالة الحرارية، إضافة إلى حرارة CPU حيثما يتيحها الهاتف.
+* يعكس CPU في لوحة التحكم حمل عمليات PiDroid. أما الحرارة فتعرض حرارة البطارية والحالة الحرارية، إضافة إلى حرارة CPU حيثما يتيحها الهاتف.
 
-* قد توقف موفّرات البطارية الخوادم. اتبع إرشادات الإعداد، وراقب الحرارة تحت الحمل، واستخدم بطارية سليمة. لا يستطيع Homedroid إضافة ميزة تحديد الشحن من دون صلاحيات الجذر.
+* قد توقف موفّرات البطارية الخوادم. اتبع إرشادات الإعداد، وراقب الحرارة تحت الحمل، واستخدم بطارية سليمة. لا يستطيع PiDroid إضافة ميزة تحديد الشحن من دون صلاحيات الجذر.
 
 * اتصال HTTP المحلي غير مشفر. استخدم Tailscale أو Cloudflare Tunnel للوصول عن بُعد.
 
-* يعمل الوصول عن بُعد داخل userspace: يستخدم Tailscale الخيار `--tun=userspace-networking`، فلا يحتاج إلى root ولا إلى شريحة VPN ولا إلى جهاز TUN. ولا يستطيع ZeroTier العمل بالطريقة نفسها، لأنه يعرض الشبكة كواجهة TUN/TAP، وأندرويد لا يمنح جهاز TUN إلا لتطبيق يشغل شريحة VPN عبر `VpnService`، وهو ما لا يفعله Homedroid. كذلك لم تعد Alpine تحزم `zerotier-one` بعد الإصدار 3.17، ويشغّل Homedroid الإصدار 3.25. استخدم Tailscale أو Cloudflare Tunnel.
+* يعمل الوصول عن بُعد داخل userspace: يستخدم Tailscale الخيار `--tun=userspace-networking`، فلا يحتاج إلى root ولا إلى شريحة VPN ولا إلى جهاز TUN. ولا يستطيع ZeroTier العمل بالطريقة نفسها، لأنه يعرض الشبكة كواجهة TUN/TAP، وأندرويد لا يمنح جهاز TUN إلا لتطبيق يشغل شريحة VPN عبر `VpnService`، وهو ما لا يفعله PiDroid. كذلك لم تعد Alpine تحزم `zerotier-one` بعد الإصدار 3.17، ويشغّل PiDroid الإصدار 3.25. استخدم Tailscale أو Cloudflare Tunnel.
 
 يفيد الهاتف للملفات والوسائط والخدمات الصغيرة. أما Raspberry Pi فهو أنسب لـ GPIO وأجهزة الراديو المتصلة عبر USB ونظام Linux غير المقيّد.
 [الهاتف القديم مقارنةً بـ Raspberry Pi](https://homedroid.seltiv.com/compare/).
 
 ## آلية العمل
 
-لا يسمح أندرويد بتشغيل الملفات التنفيذية المنزّلة من مساحة تخزين التطبيق. تُضمّن الخوادم الأصلية لـ Homedroid كملفات `lib*.so` لكي يستخرجها أندرويد إلى مسار مكتبات النظام الأصلية القابلة للتنفيذ.
+لا يسمح أندرويد بتشغيل الملفات التنفيذية المنزّلة من مساحة تخزين التطبيق. تُضمّن الخوادم الأصلية لـ PiDroid كملفات `lib*.so` لكي يستخرجها أندرويد إلى مسار مكتبات النظام الأصلية القابلة للتنفيذ.
 تعمل تطبيقات Linux في Alpine ضمن proot. وتُفك صور الحاويات وتعمل عملياتها ضمن proot؛ ولا يوجد Docker daemon.
 
 في Jellyfin، يحوّل shim لـ FFmpeg مسار الترميز العتادي إلى نسخة FFmpeg مبنية لأندرويد باستخدام MediaCodec. أما بقية العمليات فتستخدم نسخة FFmpeg الخاصة بـ Jellyfin. توجد التصحيحات ونصوص البناء في
 [`native/`](native/). ويتولى المشرف إدارة مجموعات العمليات كيلا تترك عملية إيقاف proot خوادمها الفرعية قيد التشغيل.
 
-<img src="docs/architecture.svg" width="900" alt="بنية Homedroid: تطبيق أندرويد والخدمات الأصلية وتطبيقات Alpine ولوحة ويب">
+<img src="docs/architecture.svg" width="900" alt="بنية PiDroid: تطبيق أندرويد والخدمات الأصلية وتطبيقات Alpine ولوحة ويب">
 
 ## الأمان
 
-**لا توجد قياسات استخدام عن بُعد.** لا يتضمن Homedroid تحليلات أو تتبعًا أو تقارير أعطال أو حسابات، ولا يرسل أي معلومات عنك أو عن هاتفك أو ملفاتك إلى أي جهة. لا يتصل بالإنترنت إلا للميزات التي تستخدمها: تنزيل التطبيقات ونماذج الذكاء الاصطناعي، ونفقك الخاص، وTailscale أو DNS الديناميكي، والإشعارات التي تعدّها، والتحقق من قائمة إصدارات GitHub العامة بحثًا عن تحديثات (طلب عادي بلا أي معرّف). كما يعطّل تقارير الاستخدام في Radarr وSonarr وProwlarr وSyncthing.
+**لا توجد قياسات استخدام عن بُعد.** لا يتضمن PiDroid تحليلات أو تتبعًا أو تقارير أعطال أو حسابات، ولا يرسل أي معلومات عنك أو عن هاتفك أو ملفاتك إلى أي جهة. لا يتصل بالإنترنت إلا للميزات التي تستخدمها: تنزيل التطبيقات ونماذج الذكاء الاصطناعي، ونفقك الخاص، وTailscale أو DNS الديناميكي، والإشعارات التي تعدّها، والتحقق من قائمة إصدارات GitHub العامة بحثًا عن تحديثات (طلب عادي بلا أي معرّف). كما يعطّل تقارير الاستخدام في Radarr وSonarr وProwlarr وSyncthing.
 
 لا يقبل SSH إلا المفاتيح العامة. وللوحة التحكم كلمة مرور مولّدة وجلسات HttpOnly/SameSite تنتهي صلاحيتها.
 وتتيح كلمة المرور نفسها فتح طرفية الويب، لذا تعامل معها كما تتعامل مع مفتاح SSH. تُحدّد معدلات محاولات المصادقة؛ ويؤدي تغيير كلمة المرور إلى إبطال الجلسات.
@@ -482,24 +482,24 @@ cargo test
 
 أنفع مساهمة هي تجربة التطبيق على هاتف وإبلاغنا بما حدث. اذكر الطراز وإصدار أندرويد وسجل الخدمة. يقيس [`tools/bench.py`](tools/bench.py) أداء جهازك؛ ولا يُعد معدل النقل على المحاكي دليلًا على أداء Wi-Fi الفعلي.
 
-* 💬 [اطرح سؤالًا](https://github.com/sudiptacmd/homedroid/discussions/categories/q-a) أو شارك في [GitHub Discussions](https://github.com/sudiptacmd/homedroid/discussions).
+* 💬 [اطرح سؤالًا](https://github.com/eunusctg/pidroid/discussions/categories/q-a) أو شارك في [GitHub Discussions](https://github.com/eunusctg/pidroid/discussions).
 
-* 🐛 [الإبلاغ عن خطأ](https://github.com/sudiptacmd/homedroid/issues/new?template=bug_report.yml).
+* 🐛 [الإبلاغ عن خطأ](https://github.com/eunusctg/pidroid/issues/new?template=bug_report.yml).
 
-* 📱 [مشاركة معلومات هاتفك](https://github.com/sudiptacmd/homedroid/discussions/categories/phones-benchmarks).
+* 📱 [مشاركة معلومات هاتفك](https://github.com/eunusctg/pidroid/discussions/categories/phones-benchmarks).
 
-* 📦 [طلب وحدة جديدة](https://github.com/sudiptacmd/homedroid/discussions/categories/module-requests)، أو صوّت لطلب موجود.
+* 📦 [طلب وحدة جديدة](https://github.com/eunusctg/pidroid/discussions/categories/module-requests)، أو صوّت لطلب موجود.
 
-* 💡 [اقتراح ميزة](https://github.com/sudiptacmd/homedroid/issues/new?template=feature_request.yml).
+* 💡 [اقتراح ميزة](https://github.com/eunusctg/pidroid/issues/new?template=feature_request.yml).
 
-* 🌍 [ساعد في الترجمة](https://github.com/sudiptacmd/homedroid/discussions/categories/translations).
+* 🌍 [ساعد في الترجمة](https://github.com/eunusctg/pidroid/discussions/categories/translations).
 
 * 🛠️ أضف تطبيقات إلى [`apps.json`](app/src/main/assets/apps.json)، أو أصلح خطأً، أو حسّن الوثائق.
   ابدأ بقراءة [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## الشكر والترخيص
 
-طوّره **Sudipta Goswami** والمساهمون. Homedroid وHomedroid Desktop برمجيات حرة بموجب
+طوّره **Sudipta Goswami** والمساهمون. PiDroid وHomedroid Desktop برمجيات حرة بموجب
 [رخصة GNU العمومية العامة الإصدار 3.0](LICENSE). تحتفظ المكونات المضمّنة بتراخيصها الخاصة؛ راجع [THIRD\_PARTY.md](THIRD_PARTY.md). يستخدم الشرح الإعلامي الأقدم أفلامًا مفتوحة من Blender
 Foundation (*Sintel* و*Big Buck Bunny* و*Elephants Dream* و*Tears of Steel*)،
 © Blender Foundation، [CC BY](https://creativecommons.org/licenses/by/3.0/).

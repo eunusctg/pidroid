@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "piDroid"
+rootProject.name = "PiDroid"
 
 include(":app")
