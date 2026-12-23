@@ -369,5 +369,80 @@
     "ram": "80–240 MB",
     "cpu": "medium",
     "note": "Rust S3 object storage server; CPU spikes briefly during large media uploads or multipart transfers."
+  },
+  "synapse": {
+    "ram": "240–520 MB",
+    "cpu": "medium",
+    "note": "Python/Twisted Matrix homeserver with SQLite; uses more RAM than Conduit, especially with bridges or large encrypted rooms."
+  },
+  "dendrite": {
+    "ram": "65–180 MB",
+    "cpu": "low",
+    "note": "Go monolith Matrix homeserver with SQLite; lighter than Synapse for small personal servers."
+  },
+  "element-web": {
+    "ram": "15–40 MB",
+    "cpu": "low",
+    "note": "Static Element web client served by nginx; almost all encryption and sync work runs in the visitor's browser."
+  },
+  "matrix-wellknown": {
+    "ram": "12–24 MB",
+    "cpu": "low",
+    "note": "Minimal Python HTTP server serving /.well-known/matrix/* JSON and a configuration page."
+  },
+  "lk-jwt-service": {
+    "ram": "12–35 MB",
+    "cpu": "low",
+    "note": "Static Go/Rust LiveKit JWT token issuer for MatrixRTC voice and video calls."
+  },
+  "matrix-auth-service": {
+    "ram": "90–210 MB",
+    "cpu": "low",
+    "note": "Rust OAuth 2.0/OIDC auth service with PostgreSQL 17 sidecar; stays light between logins."
+  },
+  "sygnal": {
+    "ram": "45–95 MB",
+    "cpu": "low",
+    "note": "Lightweight Python Matrix push gateway; CPU spikes only during notification bursts."
+  },
+  "sydent": {
+    "ram": "40–85 MB",
+    "cpu": "low",
+    "note": "Lightweight Python Matrix identity server backed by SQLite."
+  },
+  "matrix-hookshot": {
+    "ram": "95–200 MB",
+    "cpu": "low",
+    "note": "Node.js webhook, feed, GitHub, GitLab, and Jira bridge for Matrix rooms."
+  },
+  "matrix-appservice-irc": {
+    "ram": "85–190 MB",
+    "cpu": "low",
+    "note": "Node.js IRC bridge backed by embedded NeDB; RAM grows with active IRC channels and puppets."
+  },
+  "mjolnir": {
+    "ram": "70–150 MB",
+    "cpu": "low",
+    "note": "Node.js Matrix moderation and ban-list bot; idle CPU stays near zero."
+  },
+  "matrix-uvs": {
+    "ram": "45–100 MB",
+    "cpu": "low",
+    "note": "Node.js OpenID verification microservice for Matrix widgets and bots."
+  },
+  "mautrix-whatsapp": {
+    "ram": "45–110 MB",
+    "cpu": "low",
+    "note": "Go/whatsmeow WhatsApp bridge with SQLite; stays lean at idle for personal accounts."
+  },
+  "mautrix-telegram": {
+    "ram": "45–120 MB",
+    "cpu": "low",
+    "note": "Go/gotd Telegram bridge with SQLite; RAM rises slightly when syncing media-heavy channels."
+  },
+  "mautrix-signal": {
+    "ram": "55–140 MB",
+    "cpu": "low",
+    "note": "Go Signal bridge with SQLite; low idle footprint with periodic key/session activity."
   }
 }

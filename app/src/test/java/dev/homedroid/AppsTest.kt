@@ -8,12 +8,41 @@ class AppsTest {
     @Test fun parsesRealCatalogWithValidUpdateSpecs() {
         val file = listOf(File("src/main/assets/apps.json"), File("app/src/main/assets/apps.json")).first(File::isFile)
         val catalog = Apps.parse(file.readText())
-        assertEquals(62, catalog.size)
+        assertEquals(77, catalog.size)
 
         val byId = catalog.associateBy { it.id }
-        listOf("mybb", "smf", "woocommerce", "opencart", "flarum", "teldrive", "qemu", "aapanel", "mirotalk", "livekit", "coturn", "conduit", "prosody", "rustfs").forEach { id ->
+        listOf(
+            "mybb", "smf", "woocommerce", "opencart", "flarum", "teldrive", "qemu",
+            "aapanel", "mirotalk", "livekit", "coturn", "conduit", "prosody", "rustfs",
+            "synapse", "dendrite", "element-web", "matrix-wellknown", "lk-jwt-service",
+            "matrix-auth-service", "sygnal", "sydent", "matrix-hookshot",
+            "matrix-appservice-irc", "mjolnir", "matrix-uvs",
+            "mautrix-whatsapp", "mautrix-telegram", "mautrix-signal",
+        ).forEach { id ->
             assertTrue("Missing catalog app $id", byId.containsKey(id))
         }
+        assertEquals(8008, byId.getValue("synapse").port)
+        assertTrue(byId.getValue("synapse").openable)
+        assertEquals("oci", byId.getValue("synapse").update.kind)
+        assertEquals(8009, byId.getValue("dendrite").port)
+        assertEquals(8108, byId.getValue("element-web").port)
+        assertTrue(byId.getValue("element-web").openable)
+        assertEquals(8109, byId.getValue("matrix-wellknown").port)
+        assertEquals("apk", byId.getValue("matrix-wellknown").update.kind)
+        assertEquals(8110, byId.getValue("lk-jwt-service").port)
+        assertEquals("stamp", byId.getValue("lk-jwt-service").update.kind)
+        assertEquals("0.11.0", byId.getValue("lk-jwt-service").update.target)
+        assertEquals(8111, byId.getValue("matrix-auth-service").port)
+        assertEquals(listOf("db", "server"), byId.getValue("matrix-auth-service").services.map { it.name })
+        assertEquals(5000, byId.getValue("sygnal").port)
+        assertEquals(8090, byId.getValue("sydent").port)
+        assertEquals(9993, byId.getValue("matrix-hookshot").port)
+        assertEquals(9999, byId.getValue("matrix-appservice-irc").port)
+        assertEquals(8112, byId.getValue("mjolnir").port)
+        assertEquals(8113, byId.getValue("matrix-uvs").port)
+        assertEquals(29318, byId.getValue("mautrix-whatsapp").port)
+        assertEquals(29317, byId.getValue("mautrix-telegram").port)
+        assertEquals(29328, byId.getValue("mautrix-signal").port)
         val teldrive = byId.getValue("teldrive")
         assertEquals(8105, teldrive.port)
         assertEquals("stamp", teldrive.update.kind)

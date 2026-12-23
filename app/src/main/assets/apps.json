@@ -2709,7 +2709,12 @@
         "name": "server",
         "image": "server",
         "env": {
-          "AAPANEL_PASSWORD": "{{secret}}"
+          "AAPANEL_PASSWORD": "{{secret}}",
+          "PYTHONUNBUFFERED": "1",
+          "PYTHONIOENCODING": "utf-8",
+          "LC_ALL": "C.UTF-8",
+          "LANG": "C.UTF-8",
+          "TMPDIR": "/tmp"
         },
         "binds": [
           [
@@ -2732,7 +2737,7 @@
         "run": [
           "/bin/sh",
           "-ec",
-          "mkdir -p /var/lib/homedroid-aapanel /www/server/panel/data /www/server/panel/vhost /www/server/data /www/wwwroot /www/wwwlogs\n(umask 077; printf '%s\\n' \"$AAPANEL_PASSWORD\" > /var/lib/homedroid-aapanel/.homedroid-password)\nprintf '7800' > /www/server/panel/data/port.pl\nrm -f /www/server/panel/data/ssl.pl /www/server/panel/data/admin_path.pl\ncd /www/server/panel\nPY=/www/server/panel/pyenv/bin/python\n[ -x \"$PY\" ] || PY=python3\nif [ ! -f /var/lib/homedroid-aapanel/.initialized ]; then\n  \"$PY\" tools.py panel \"$AAPANEL_PASSWORD\" >/dev/null 2>&1 || true\n  touch /var/lib/homedroid-aapanel/.initialized\nfi\nexec \"$PY\" /www/server/panel/BT-Panel"
+          "mkdir -p /tmp /var/tmp /var/lib/homedroid-aapanel /www/server/panel/data /www/server/panel/vhost /www/server/panel/logs /www/server/data /www/wwwroot /www/wwwlogs\nchmod 1777 /tmp /var/tmp 2>/dev/null || true\n(umask 077; printf '%s\\n' \"$AAPANEL_PASSWORD\" > /var/lib/homedroid-aapanel/.homedroid-password)\nprintf '7800' > /www/server/panel/data/port.pl\nrm -f /www/server/panel/data/ssl.pl /www/server/panel/data/admin_path.pl /www/server/panel/data/ipv6.pl /www/server/panel/data/debug.pl /www/server/panel/data/restart.pl /www/server/panel/logs/panel.pid /www/server/panel/logs/task.pid\ncd /www/server/panel\nPY=\"\"\nfor cand in /www/server/panel/pyenv/bin/python /www/server/panel/pyenv/bin/python3 /usr/bin/python3 /usr/local/bin/python3 /usr/bin/python; do\n  if [ -x \"$cand\" ] && \"$cand\" -c \"import sys\" >/dev/null 2>&1; then\n    PY=\"$cand\"\n    break\n  fi\ndone\nif [ -z \"$PY\" ]; then\n  echo \"[aapanel] ERROR: No working Python interpreter found.\" >&2\n  exit 127\nfi\nexport PATH=\"/www/server/panel/pyenv/bin:$PATH\"\nexport PYTHONPATH=\"/www/server/panel:/www/server/panel/class:/www/server/panel/class_v2\"\nexport PYTHONUNBUFFERED=1\nexport PYTHONIOENCODING=utf-8\nexport TMPDIR=/tmp\nif [ ! -f /var/lib/homedroid-aapanel/.initialized ]; then\n  \"$PY\" /www/server/panel/tools.py panel \"$AAPANEL_PASSWORD\" 2>&1 || true\n  touch /var/lib/homedroid-aapanel/.initialized\nfi\nif [ -f /www/server/panel/runconfig.py ]; then\n  sed -i 's/^[[:space:]]*daemon[[:space:]]*=.*/daemon = False/' /www/server/panel/runconfig.py || true\n  sed -i 's/^[[:space:]]*pidfile[[:space:]]*=.*/pidfile = None/' /www/server/panel/runconfig.py || true\nfi\ncat > /tmp/pidroid-aapanel-run.py <<'PYEOF'\nimport os, sys, traceback\n\nPANEL = \"/www/server/panel\"\nos.chdir(PANEL)\nfor p in (PANEL, os.path.join(PANEL, \"class\"), os.path.join(PANEL, \"class_v2\")):\n    if os.path.isdir(p) and p not in sys.path:\n        sys.path.insert(0, p)\n\nport = 7800\ntry:\n    with open(os.path.join(PANEL, \"data\", \"port.pl\"), \"r\", encoding=\"utf-8\") as f:\n        raw = f.read().strip()\n        if raw.isdigit():\n            port = int(raw)\nexcept Exception:\n    pass\n\n# Patch gevent before importing BTPanel when available (mirrors official BT-Panel, no fork/daemon).\nuse_gevent = False\ntry:\n    from gevent import monkey\n    monkey.patch_all()\n    use_gevent = True\nexcept Exception as exc:\n    print(f\"[aapanel] gevent unavailable, will use threaded Flask server: {exc}\", file=sys.stderr, flush=True)\n\ndef dump_panel_error():\n    err_log = os.path.join(PANEL, \"logs\", \"error.log\")\n    if os.path.isfile(err_log):\n        try:\n            with open(err_log, \"r\", encoding=\"utf-8\", errors=\"replace\") as f:\n                tail = f.readlines()[-40:]\n            if tail:\n                print(\"[aapanel] --- tail logs/error.log ---\", file=sys.stderr, flush=True)\n                sys.stderr.writelines(tail)\n                sys.stderr.flush()\n        except Exception:\n            pass\n\ntry:\n    import BTPanel\n    app = BTPanel.app\nexcept BaseException:\n    print(\"[aapanel] ERROR importing BTPanel.app:\", file=sys.stderr, flush=True)\n    traceback.print_exc()\n    dump_panel_error()\n    sys.exit(2)\n\n# Run strictly in-process in the foreground (never daemonize or fork workers under proot).\nif use_gevent:\n    try:\n        from gevent.pywsgi import WSGIServer\n        handler = None\n        try:\n            from geventwebsocket.handler import WebSocketHandler\n            handler = WebSocketHandler\n            print(f\"[aapanel] Starting gevent WebSocket server on 0.0.0.0:{port}\", flush=True)\n        except Exception as exc:\n            print(f\"[aapanel] WebSocketHandler unavailable ({exc}); starting plain gevent WSGI on 0.0.0.0:{port}\", flush=True)\n        kwargs = {\"log\": None, \"error_log\": sys.stderr}\n        if handler is not None:\n            kwargs[\"handler_class\"] = handler\n        server = WSGIServer((\"0.0.0.0\", port), app, **kwargs)\n        server.serve_forever()\n        sys.exit(0)\n    except Exception as exc:\n        print(f\"[aapanel] gevent WSGIServer failed ({exc}); falling back to threaded Flask server\", file=sys.stderr, flush=True)\n        traceback.print_exc()\n\nprint(f\"[aapanel] Starting Flask threaded server on 0.0.0.0:{port}\", flush=True)\napp.run(host=\"0.0.0.0\", port=port, threaded=True, use_reloader=False, debug=False)\nPYEOF\necho \"[aapanel] Launching with $PY\"\nexec \"$PY\" /tmp/pidroid-aapanel-run.py"
         ]
       }
     ],
@@ -2874,6 +2879,7 @@
         "name": "server",
         "image": "server",
         "env": {
+          "CONDUIT_CONFIG": "",
           "CONDUIT_SERVER_NAME": "localhost",
           "CONDUIT_DATABASE_PATH": "/var/lib/matrix-conduit/",
           "CONDUIT_DATABASE_BACKEND": "rocksdb",
@@ -2883,13 +2889,21 @@
           "CONDUIT_ALLOW_REGISTRATION": "true",
           "CONDUIT_REGISTRATION_TOKEN": "{{secret}}",
           "CONDUIT_ALLOW_FEDERATION": "false",
-          "CONDUIT_ALLOW_CHECK_FOR_UPDATES": "false"
+          "CONDUIT_TRUSTED_SERVERS": "[]",
+          "CONDUIT_ALLOW_CHECK_FOR_UPDATES": "false",
+          "CONDUIT_ROCKSDB_LOG_LEVEL": "warn",
+          "CONDUIT_LOG": "warn,state_res=warn"
         },
         "binds": [
           [
             "@data/conduit",
             "/var/lib/matrix-conduit"
           ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /var/lib/matrix-conduit\nrm -f /var/lib/matrix-conduit/LOCK\nfor bin in \"$(command -v conduit 2>/dev/null || true)\" /usr/local/bin/conduit /usr/bin/conduit /srv/conduit/conduit /conduit; do\n  if [ -n \"$bin\" ] && [ -x \"$bin\" ]; then\n    exec \"$bin\"\n  fi\ndone\necho \"conduit binary not found\" >&2\nexit 127"
         ]
       }
     ],
@@ -2986,6 +3000,638 @@
       "username": "pidroid",
       "passwordFile": "@data/rustfs/.homedroid-password"
     },
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "synapse",
+    "name": "Synapse (Matrix)",
+    "description": "Official Element-HQ Synapse Matrix homeserver (Python/Twisted + Rust) using SQLite out of the box. Supports E2EE messaging, spaces, voice/video via MatrixRTC, admin APIs, and appservice bridges (WhatsApp, Telegram, Signal, IRC, Hookshot). Port 8008; registration shared secret is under Connection details. Heavier than Conduit — use Conduit for minimal RAM.",
+    "port": 8008,
+    "openable": true,
+    "size": "≈ 160 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "ghcr.io/element-hq/synapse:v1.167.1"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "SYNAPSE_SERVER_NAME": "localhost",
+          "SYNAPSE_SECRET": "{{secret}}",
+          "SYNAPSE_CONFIG_PATH": "/data/homeserver.yaml",
+          "PYTHONUNBUFFERED": "1"
+        },
+        "binds": [
+          [
+            "@data/synapse",
+            "/data"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /data /data/media_store /data/appservices\n(umask 077; printf '%s\\n' \"$SYNAPSE_SECRET\" > /data/.homedroid-password)\nPY=$(command -v python3 || command -v python || echo /usr/local/bin/python)\nSERVER=\"${SYNAPSE_SERVER_NAME:-localhost}\"\nif [ ! -s /data/homeserver.yaml ]; then\n  \"$PY\" -m synapse.app.homeserver --server-name \"$SERVER\" --config-path /data/homeserver.yaml --generate-config --report-stats=no >/dev/null 2>&1 || true\n  if [ ! -s /data/homeserver.yaml ]; then\n    cat > /data/homeserver.yaml <<YAML\nserver_name: \"${SERVER}\"\npid_file: /tmp/synapse.pid\nlisteners:\n  - port: 8008\n    tls: false\n    type: http\n    x_forwarded: true\n    bind_addresses: ['0.0.0.0']\n    resources:\n      - names: [client, federation]\n        compress: false\ndatabase:\n  name: sqlite3\n  args:\n    database: /data/homeserver.db\nlog_config: /data/log.config\nmedia_store_path: /data/media_store\nregistration_shared_secret: \"${SYNAPSE_SECRET}\"\nenable_registration: false\nenable_registration_without_verification: false\nreport_stats: false\nsuppress_key_server_warning: true\nfederation_domain_whitelist: []\nallow_public_rooms_over_federation: false\nsigning_key_path: /data/${SERVER}.signing.key\ntrusted_key_servers: []\napp_service_config_files: []\nYAML\n  else\n    \"$PY\" - <<'PYEOF'\nimport os, re\np = '/data/homeserver.yaml'\ntxt = open(p).read()\nsec = os.environ.get('SYNAPSE_SECRET', '')\nif 'bind_addresses:' in txt:\n    txt = re.sub(r'bind_addresses:.*', \"bind_addresses: ['0.0.0.0']\", txt)\nif 'registration_shared_secret:' in txt:\n    txt = re.sub(r'registration_shared_secret:.*', f'registration_shared_secret: \"{sec}\"', txt)\nelse:\n    txt += f'\\nregistration_shared_secret: \"{sec}\"\\n'\nfor k, v in [('suppress_key_server_warning', 'true'), ('report_stats', 'false'), ('federation_domain_whitelist', '[]'), ('trusted_key_servers', '[]'), ('pid_file', '/tmp/synapse.pid')]:\n    if not re.search(rf'^{k}:', txt, re.M):\n        txt += f'\\n{k}: {v}\\n'\nopen(p, 'w').write(txt)\nPYEOF\n  fi\nfi\nif [ ! -s /data/log.config ]; then\n  cat > /data/log.config <<'LOG'\nversion: 1\nformatters:\n  precise:\n    format: '%(asctime)s - %(name)s - %(lineno)d - %(levelname)s - %(message)s'\nhandlers:\n  console:\n    class: logging.StreamHandler\n    formatter: precise\nloggers:\n  synapse.storage.SQL:\n    level: WARNING\nroot:\n  level: INFO\n  handlers: [console]\ndisable_existing_loggers: false\nLOG\nfi\nrm -f /tmp/synapse.pid /data/homeserver.pid\nexec \"$PY\" -m synapse.app.homeserver --config-path /data/homeserver.yaml"
+        ]
+      }
+    ],
+    "connection": {
+      "username": "registration_shared_secret",
+      "passwordFile": "@data/synapse/.homedroid-password"
+    },
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "dendrite",
+    "name": "Dendrite (Matrix)",
+    "description": "Second-generation Matrix homeserver written in Go (monolith mode with SQLite). Lighter than Synapse while supporting E2EE rooms and standard Matrix clients. Port 8009; registration secret is under Connection details. Note: upstream Dendrite is in maintenance mode — prefer Conduit for new lightweight setups or Synapse for bridges.",
+    "port": 8009,
+    "openable": true,
+    "size": "≈ 45 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "ghcr.io/element-hq/dendrite-monolith:v0.15.2"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "DENDRITE_SECRET": "{{secret}}"
+        },
+        "binds": [
+          [
+            "@data/dendrite",
+            "/data"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /data/db /data/media /data/jetstream /data/search\n(umask 077; printf '%s\\n' \"$DENDRITE_SECRET\" > /data/.homedroid-password)\nif [ ! -s /data/matrix_key.pem ]; then\n  for kbin in \"$(command -v generate-keys 2>/dev/null || true)\" /usr/bin/generate-keys /generate-keys; do\n    if [ -n \"$kbin\" ] && [ -x \"$kbin\" ]; then \"$kbin\" -private-key /data/matrix_key.pem >/dev/null 2>&1 && break; fi\n  done\nfi\nif [ ! -s /data/dendrite.yaml ]; then\n  GEN=$(command -v generate-config || echo /usr/bin/generate-config)\n  if [ -x \"$GEN\" ]; then\n    \"$GEN\" -dir /data/db -server localhost > /data/dendrite.yaml\n    sed -i 's|private_key:.*|private_key: /data/matrix_key.pem|' /data/dendrite.yaml || true\n    sed -i 's|disable_federation:.*|disable_federation: true|' /data/dendrite.yaml || true\n    sed -i 's|registration_shared_secret:.*|registration_shared_secret: \"'\"$DENDRITE_SECRET\"'\"|' /data/dendrite.yaml || true\n    sed -i 's|base_path: /var/dendrite/media|base_path: /data/media|' /data/dendrite.yaml || true\n    sed -i 's|storage_path: /var/dendrite/jetstream|storage_path: /data/jetstream|' /data/dendrite.yaml || true\n    sed -i 's|index_path: /var/dendrite/searchindex|index_path: /data/search|' /data/dendrite.yaml || true\n  else\n    echo 'generate-config not found' >&2; exit 127\n  fi\nfi\nfor bin in \"$(command -v dendrite 2>/dev/null || true)\" /usr/bin/dendrite /usr/local/bin/dendrite /dendrite; do\n  if [ -n \"$bin\" ] && [ -x \"$bin\" ]; then\n    exec \"$bin\" --config /data/dendrite.yaml --http-bind-address 0.0.0.0:8009\n  fi\ndone\necho 'dendrite binary not found' >&2; exit 127"
+        ]
+      }
+    ],
+    "connection": {
+      "username": "registration_shared_secret",
+      "passwordFile": "@data/dendrite/.homedroid-password"
+    },
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "element-web",
+    "name": "Element Web",
+    "description": "Official Element browser client for Matrix (Synapse, Conduit, or Dendrite). Serves a full E2EE chat UI on port 8108 configured to connect to your local homeserver by default; edit /data/config.json to point at a custom domain or enable MatrixRTC (LiveKit JWT on port 8110).",
+    "port": 8108,
+    "openable": true,
+    "size": "≈ 55 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "ghcr.io/element-hq/element-web:v1.12.38"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "ELEMENT_WEB_PORT": "8108"
+        },
+        "binds": [
+          [
+            "@data/element-web",
+            "/data"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /data /tmp/nginx /var/cache/nginx /var/log/nginx /run\nif [ ! -s /data/config.json ]; then\n  cat > /data/config.json <<'JSON'\n{\n  \"default_server_config\": {\n    \"m.homeserver\": {\n      \"base_url\": \"http://127.0.0.1:8008\",\n      \"server_name\": \"localhost\"\n    }\n  },\n  \"brand\": \"Element\",\n  \"disable_custom_urls\": false,\n  \"disable_guests\": true,\n  \"show_labs_settings\": true,\n  \"element_call\": {\n    \"url\": \"https://call.element.io\",\n    \"use_exclusively\": false\n  }\n}\nJSON\nfi\nln -sfn /data/config.json /app/config.json 2>/dev/null || cp /data/config.json /app/config.json\nfor f in /etc/nginx/conf.d/default.conf /etc/nginx/http.d/default.conf; do\n  if [ -f \"$f\" ]; then\n    sed -i 's/listen[[:space:]]*80;/listen 8108;/g; s/listen[[:space:]]*\\[::\\]:80;/listen [::]:8108;/g; s/listen[[:space:]]*\\[::\\]:8108;//g' \"$f\" || true\n  fi\ndone\nif [ -f /etc/nginx/nginx.conf ]; then\n  sed -i 's|/var/run/nginx.pid|/tmp/nginx.pid|g; s|/run/nginx.pid|/tmp/nginx.pid|g' /etc/nginx/nginx.conf || true\nfi\nexec nginx -g 'daemon off;'"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "matrix-wellknown",
+    "name": "Matrix Discovery (.well-known)",
+    "description": "Lightweight helper serving /.well-known/matrix/client, /.well-known/matrix/server, and a web page on port 8109 to configure your Matrix domain, homeserver URL (Synapse 8008 / Conduit 6167 / Dendrite 8009), federation port, and MatrixRTC LiveKit JWT URL — plus a copyable Caddyfile block.",
+    "port": 8109,
+    "openable": true,
+    "size": "≈ 12 MB",
+    "install": "apk add --no-cache python3\nmkdir -p /var/lib/matrix-wellknown",
+    "uninstall": "rm -rf /var/lib/matrix-wellknown",
+    "data": [
+      "/var/lib/matrix-wellknown"
+    ],
+    "env": {},
+    "run": [
+      "/bin/sh",
+      "-ec",
+      "mkdir -p /var/lib/matrix-wellknown\ncat > /var/lib/matrix-wellknown/server.py <<'PYEOF'\nimport html, json, os, urllib.parse\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\n\nCFG = '/var/lib/matrix-wellknown/config.json'\nDEFAULTS = {\n    'domain': 'matrix.example.com',\n    'homeserver_url': 'https://matrix.example.com',\n    'homeserver_port': 8008,\n    'federation_port': 443,\n    'rtc_url': 'https://matrix.example.com/livekit/jwt',\n    'element_url': 'https://chat.example.com'\n}\ndef load():\n    try:\n        d = json.load(open(CFG))\n        out = dict(DEFAULTS); out.update(d); return out\n    except Exception:\n        return dict(DEFAULTS)\n\ndef save(d):\n    out = dict(DEFAULTS)\n    for k in DEFAULTS:\n        if k in d:\n            out[k] = int(d[k]) if k.endswith('_port') else str(d[k]).strip()\n    open(CFG, 'w').write(json.dumps(out, indent=2))\n    return out\n\nclass H(BaseHTTPRequestHandler):\n    def _json(self, code, obj):\n        b = json.dumps(obj, indent=2).encode()\n        self.send_response(code)\n        self.send_header('Content-Type', 'application/json')\n        self.send_header('Access-Control-Allow-Origin', '*')\n        self.send_header('Content-Length', str(len(b)))\n        self.end_headers(); self.wfile.write(b)\n    def do_GET(self):\n        c = load()\n        path = urllib.parse.urlsplit(self.path).path\n        if path == '/.well-known/matrix/client':\n            obj = {'m.homeserver': {'base_url': c['homeserver_url']}}\n            if c['rtc_url']:\n                obj['org.matrix.msc4143.rtc_foci'] = [{'type': 'livekit', 'livekit_service_url': c['rtc_url']}]\n            return self._json(200, obj)\n        if path == '/.well-known/matrix/server':\n            return self._json(200, {'m.server': f\"{c['domain']}:{c['federation_port']}\"})\n        if path == '/api/config':\n            return self._json(200, c)\n        caddy = (\n            f\"{c['domain']} {{\\n\"\n            f\"  handle /.well-known/matrix/* {{\\n    reverse_proxy 127.0.0.1:8109\\n  }}\\n\"\n            f\"  handle /livekit/jwt/* {{\\n    reverse_proxy 127.0.0.1:8110\\n  }}\\n\"\n            f\"  handle /livekit/sfu/* {{\\n    uri strip_prefix /livekit/sfu\\n    reverse_proxy 127.0.0.1:7880\\n  }}\\n\"\n            f\"  handle {{\\n    reverse_proxy 127.0.0.1:{c['homeserver_port']}\\n  }}\\n}}\"\n        )\n        e = {k: html.escape(str(v)) for k, v in c.items()}\n        page = f'''<!doctype html><html><head><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Matrix Discovery</title>\n<style>body{{font-family:system-ui,sans-serif;max-width:680px;margin:2rem auto;padding:0 1rem;background:#0f172a;color:#e2e8f0}}input{{width:100%;padding:.55rem;margin:.25rem 0 .85rem;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#f8fafc;box-sizing:border-box}}button{{padding:.6rem 1.2rem;border-radius:8px;border:0;background:#10b981;color:#052e16;font-weight:700;cursor:pointer}}pre{{background:#020617;padding:1rem;border-radius:10px;overflow:auto;font-size:.85rem;border:1px solid #1e293b}}a{{color:#38bdf8}}</style></head><body>\n<h1>Matrix .well-known Discovery</h1>\n<p>Endpoints: <a href=\"/.well-known/matrix/client\">/.well-known/matrix/client</a> &middot; <a href=\"/.well-known/matrix/server\">/.well-known/matrix/server</a></p>\n<form method=post action=\"/save\">\n<label>Server domain<input name=domain value=\"{e['domain']}\"></label>\n<label>Public homeserver URL<input name=homeserver_url value=\"{e['homeserver_url']}\"></label>\n<label>Local homeserver port (8008 Synapse / 6167 Conduit / 8009 Dendrite)<input name=homeserver_port type=number value=\"{e['homeserver_port']}\"></label>\n<label>Federation port (443 or 8448)<input name=federation_port type=number value=\"{e['federation_port']}\"></label>\n<label>MatrixRTC LiveKit JWT URL (blank to omit)<input name=rtc_url value=\"{e['rtc_url']}\"></label>\n<button type=submit>Save &amp; Update</button></form>\n<h3>Caddyfile Snippet</h3><pre>{html.escape(caddy)}</pre></body></html>'''.encode()\n        self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8')\n        self.send_header('Content-Length', str(len(page))); self.end_headers(); self.wfile.write(page)\n    def do_POST(self):\n        n = int(self.headers.get('Content-Length') or 0)\n        raw = self.rfile.read(n).decode('utf-8', 'replace')\n        path = urllib.parse.urlsplit(self.path).path\n        if path == '/api/config':\n            return self._json(200, save(json.loads(raw or '{}')))\n        if path == '/save':\n            vals = {k: v[0] for k, v in urllib.parse.parse_qs(raw, keep_blank_values=True).items()}\n            save(vals)\n            self.send_response(303); self.send_header('Location', '/'); self.end_headers(); return\n        self.send_response(404); self.end_headers()\n    def log_message(self, *a): pass\n\nThreadingHTTPServer(('0.0.0.0', 8109), H).serve_forever()\nPYEOF\nexec python3 /var/lib/matrix-wellknown/server.py"
+    ],
+    "update": {
+      "kind": "apk",
+      "packages": [
+        "python3"
+      ]
+    }
+  },
+  {
+    "id": "lk-jwt-service",
+    "name": "MatrixRTC (LiveKit JWT)",
+    "description": "Official Element-HQ MatrixRTC authorization service (v0.11.0) issuing LiveKit JWT tokens so Matrix/Element Call rooms use PiDroid's LiveKit SFU (port 7880) and coturn (port 3478). Auto-generates its appservice registration.yaml at /var/lib/lk-jwt-service/registration.yaml and reuses LiveKit's secret if installed. Requires Synapse >= 1.167.0 for appservice mode.",
+    "port": 8110,
+    "openable": false,
+    "size": "≈ 18 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "install": "set -eu\nVER=0.11.0\nARCH=$(uname -m)\ncase \"$ARCH\" in\n  aarch64|arm64) LK_ARCH=arm64; SUM=2883984a197271253e950ba58c63a85e9cf8162e5af944acd573d993b1662527 ;;\n  x86_64|amd64)  LK_ARCH=amd64; SUM=7347209558d077322b40a4ae2c73d8e0d9ba9cb8f84bcdacae3b0dc1e897ec05 ;;\n  *) echo \"Unsupported architecture: $ARCH\"; exit 1 ;;\nesac\napk add --no-cache ca-certificates wget\nTMP=$(mktemp -d /tmp/lkjwt.XXXXXX)\ntrap 'rm -rf \"$TMP\"' EXIT\nURL=\"https://github.com/element-hq/lk-jwt-service/releases/download/v${VER}/lk-jwt-service_linux_${LK_ARCH}\"\nwget -q -O \"$TMP/lk-jwt-service\" \"$URL\" || { echo \"Download failed: $URL\"; exit 1; }\necho \"$SUM  $TMP/lk-jwt-service\" | sha256sum -c -\nrm -rf /opt/lk-jwt-service.new /opt/lk-jwt-service.old\nmkdir -p /opt/lk-jwt-service.new /var/lib/lk-jwt-service\nmv \"$TMP/lk-jwt-service\" /opt/lk-jwt-service.new/lk-jwt-service\nchmod 755 /opt/lk-jwt-service.new/lk-jwt-service\n[ -d /opt/lk-jwt-service ] && mv /opt/lk-jwt-service /opt/lk-jwt-service.old || true\nmv /opt/lk-jwt-service.new /opt/lk-jwt-service\nrm -rf /opt/lk-jwt-service.old\nprintf '%s\\n' \"$VER\" > /opt/lk-jwt-service/.homedroid-build.new\nmv /opt/lk-jwt-service/.homedroid-build.new /opt/lk-jwt-service/.homedroid-build",
+    "uninstall": "rm -rf /opt/lk-jwt-service",
+    "data": [
+      "/var/lib/lk-jwt-service"
+    ],
+    "env": {},
+    "run": [
+      "/bin/sh",
+      "-ec",
+      "DATA=/var/lib/lk-jwt-service\nmkdir -p \"$DATA\"\nif [ ! -s \"$DATA/.homedroid-password\" ]; then\n  if [ -s /var/lib/livekit/.homedroid-password ]; then\n    cp /var/lib/livekit/.homedroid-password \"$DATA/.homedroid-password\"\n  else\n    (umask 077; od -An -N32 -tx1 /dev/urandom | tr -d ' \\n' > \"$DATA/.homedroid-password\")\n  fi\n  chmod 600 \"$DATA/.homedroid-password\"\nfi\nif [ ! -s \"$DATA/registration.yaml\" ]; then\n  AS=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \\n')\n  HS=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \\n')\n  (umask 077; cat > \"$DATA/registration.yaml\" <<YAML\nid: lk_jwt_service\nurl: http://127.0.0.1:8110\nas_token: ${AS}\nhs_token: ${HS}\nsender_localpart: _livekit_jwt\nnamespaces:\n  users: []\nYAML\n  )\nfi\nexport LIVEKIT_JWT_BIND=\"${LIVEKIT_JWT_BIND:-0.0.0.0:8110}\"\nexport LIVEKIT_URL=\"${LIVEKIT_URL:-ws://127.0.0.1:7880}\"\nexport LIVEKIT_KEY=\"${LIVEKIT_KEY:-pidroid}\"\nexport LIVEKIT_SECRET_FROM_FILE=\"$DATA/.homedroid-password\"\nexport LIVEKIT_HS_SERVER_NAME=\"${LIVEKIT_HS_SERVER_NAME:-localhost}\"\nexport LIVEKIT_AS_REGISTRATION_FILE=\"$DATA/registration.yaml\"\n[ -f \"$DATA/config.env\" ] && . \"$DATA/config.env\" || true\nexec /opt/lk-jwt-service/lk-jwt-service"
+    ],
+    "connection": {
+      "username": "pidroid",
+      "passwordFile": "/var/lib/lk-jwt-service/.homedroid-password"
+    },
+    "update": {
+      "kind": "stamp",
+      "file": "/opt/lk-jwt-service/.homedroid-build",
+      "target": "0.11.0"
+    }
+  },
+  {
+    "id": "matrix-auth-service",
+    "name": "Matrix Auth Service (MAS)",
+    "description": "Official Element-HQ OAuth 2.0 / OpenID Connect identity provider for Synapse and Matrix homeservers, with a built-in PostgreSQL 17 sidecar (127.0.0.1:5436). Listens on port 8111; edit /data/config.yaml to link your Synapse server and public HTTPS issuer URL.",
+    "port": 8111,
+    "openable": true,
+    "size": "≈ 130 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "ghcr.io/element-hq/matrix-authentication-service:1.31.1-debug"
+    },
+    "install": "apk add --no-cache postgresql17 postgresql17-client su-exec",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "db",
+        "sysvipc": true,
+        "env": {
+          "POSTGRES_PASSWORD": "{{secret}}"
+        },
+        "binds": [
+          [
+            "@data/db",
+            "/var/lib/mas-db"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "PGDATA=/var/lib/mas-db\nSOCK=/run/mas-postgres\nrm -rf \"$SOCK\"\nmkdir -p \"$PGDATA\" \"$SOCK\"\nchown -R postgres:postgres \"$PGDATA\" \"$SOCK\"\nchmod 700 \"$PGDATA\" \"$SOCK\"\n(umask 077; printf '%s\\n' \"$POSTGRES_PASSWORD\" > \"$PGDATA/.homedroid-password\")\nif [ ! -s \"$PGDATA/PG_VERSION\" ]; then\n  pw=$(mktemp /tmp/mas-pgpw.XXXXXX); chmod 600 \"$pw\"\n  printf '%s\\n' \"$POSTGRES_PASSWORD\" > \"$pw\"\n  chown postgres:postgres \"$pw\"\n  su-exec postgres initdb -D \"$PGDATA\" -U mas --pwfile=\"$pw\" --auth-host=scram-sha-256 --auth-local=scram-sha-256 --encoding=UTF8 >/dev/null\n  rm -f \"$pw\"\n  su-exec postgres pg_ctl -D \"$PGDATA\" -o \"-c listen_addresses=127.0.0.1 -c port=5436 -c dynamic_shared_memory_type=mmap -c unix_socket_directories=$SOCK -c shared_buffers=32MB -c max_connections=30\" -w start >/dev/null\n  PGPASSWORD=\"$POSTGRES_PASSWORD\" psql -h 127.0.0.1 -p 5436 -U mas -d postgres -c \"CREATE DATABASE mas;\" >/dev/null\n  su-exec postgres pg_ctl -D \"$PGDATA\" -m fast -w stop >/dev/null\nfi\nexec su-exec postgres postgres -D \"$PGDATA\" -c listen_addresses=127.0.0.1 -c port=5436 -c dynamic_shared_memory_type=mmap -c unix_socket_directories=\"$SOCK\" -c shared_buffers=32MB -c max_connections=30"
+        ]
+      },
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "POSTGRES_PASSWORD": "{{secret}}",
+          "MAS_SYNAPSE_SECRET": "{{secret}}"
+        },
+        "binds": [
+          [
+            "@data/mas",
+            "/data"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /data\nMAS=$(command -v mas-cli || echo /usr/local/bin/mas-cli)\nif [ ! -s /data/config.yaml ]; then\n  \"$MAS\" config generate > /data/config.generated.yaml\n  awk 'BEGIN{skip=0} /^(http|database|matrix):/{skip=1;next} /^[^[:space:]#]/{skip=0} !skip{print}' /data/config.generated.yaml > /data/config.yaml\n  rm -f /data/config.generated.yaml\n  cat >> /data/config.yaml <<YAML\n\nhttp:\n  public_base: http://127.0.0.1:8111/\n  issuer: http://127.0.0.1:8111/\n  listeners:\n    - name: web\n      resources:\n        - name: discovery\n        - name: human\n        - name: oauth\n        - name: compat\n        - name: graphql\n        - name: assets\n      binds:\n        - address: \"0.0.0.0:8111\"\n      proxy_protocol: false\ndatabase:\n  uri: postgresql://mas:${POSTGRES_PASSWORD}@127.0.0.1:5436/mas?sslmode=disable\n  max_connections: 10\nmatrix:\n  kind: synapse\n  homeserver: localhost\n  endpoint: http://127.0.0.1:8008\n  secret: \"${MAS_SYNAPSE_SECRET}\"\nYAML\nfi\ni=0; until nc -z 127.0.0.1 5436 >/dev/null 2>&1 || [ $i -ge 30 ]; do i=$((i+1)); sleep 1; done\n\"$MAS\" database migrate --config /data/config.yaml\nexec \"$MAS\" server --config /data/config.yaml"
+        ]
+      }
+    ],
+    "connection": {
+      "username": "mas",
+      "passwordFile": "@data/db/.homedroid-password"
+    },
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "sygnal",
+    "name": "Sygnal (Push Gateway)",
+    "description": "Official Element-HQ / Matrix reference push gateway (v0.17.0) for relaying mobile notifications to FCM (Android) and APNs (iOS). Listens on port 5000; add your app keys in /sygnal/sygnal.yaml.",
+    "port": 5000,
+    "openable": false,
+    "size": "≈ 65 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "matrixdotorg/sygnal:v0.17.0"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "SYGNAL_CONF": "/sygnal/sygnal.yaml",
+          "PYTHONUNBUFFERED": "1"
+        },
+        "binds": [
+          [
+            "@data/sygnal",
+            "/sygnal"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /sygnal\nif [ ! -s /sygnal/sygnal.yaml ]; then\n  cat > /sygnal/sygnal.yaml <<'YAML'\nhttp:\n  port: 5000\n  bind_addresses: ['0.0.0.0']\n  x_forwarded_for: true\nlog:\n  setup:\n    version: 1\n    formatters:\n      normal:\n        format: '%(asctime)s [%(levelname)s] %(name)s: %(message)s'\n    handlers:\n      console:\n        class: logging.StreamHandler\n        formatter: normal\n    root:\n      level: INFO\n      handlers: [console]\napps: {}\nYAML\nfi\nPY=$(command -v python3 || command -v python)\nexec \"$PY\" -m sygnal.sygnal"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "sydent",
+    "name": "Sydent (Identity Server)",
+    "description": "Official matrix-org reference Matrix Identity Server (v2.6.1) for email/phone third-party ID discovery using SQLite. Listens on HTTP port 8090; customize SMTP/SMS settings in /data/sydent.conf.",
+    "port": 8090,
+    "openable": false,
+    "size": "≈ 70 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "matrixdotorg/sydent:v2.6.1"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "SYDENT_SERVER_NAME": "localhost",
+          "SYDENT_CONF_PATH": "/data/sydent.conf",
+          "SYDENT_DB_PATH": "/data/sydent.db",
+          "SYDENT_PID_FILE": "/tmp/sydent.pid",
+          "PYTHONUNBUFFERED": "1"
+        },
+        "binds": [
+          [
+            "@data/sydent",
+            "/data"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /data\nif [ ! -s /data/sydent.conf ]; then\n  cat > /data/sydent.conf <<'INI'\n[general]\nserver.name = localhost\ndb.file = /data/sydent.db\npidfile.path = /tmp/sydent.pid\nterms.path = /data/terms.yaml\n[http]\nclientapi.http.bind_address = 0.0.0.0\nclientapi.http.port = 8090\nreplication.https.enabled = false\nINI\nfi\nrm -f /tmp/sydent.pid\nPY=$(command -v python3 || command -v python)\nexec \"$PY\" -m sydent.sydent"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "matrix-hookshot",
+    "name": "Matrix Hookshot",
+    "description": "Official matrix-org multi-purpose bridge (v7.7.0) connecting Matrix rooms to GitHub, GitLab, Jira, RSS/Atom feeds, Figma, and generic webhooks. Appservice listens on 9993, webhooks on 9005, widgets on 9006. Auto-generates /data/config.yml and /data/registration.yml — link registration.yml in Synapse to activate.",
+    "port": 9993,
+    "openable": false,
+    "size": "≈ 120 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "ghcr.io/matrix-org/matrix-hookshot:7.7.0"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "binds": [
+          [
+            "@data/matrix-hookshot",
+            "/data"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /data\nif [ ! -s /data/registration.yml ]; then\n  AS=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \\n')\n  HS=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \\n')\n  (umask 077; cat > /data/registration.yml <<YAML\nid: matrix-hookshot\nas_token: ${AS}\nhs_token: ${HS}\nnamespaces:\n  rooms: []\n  users:\n    - regex: '@_hookshot_.*:localhost'\n      exclusive: true\nurl: http://127.0.0.1:9993\nsender_localpart: hookshot\nrate_limited: false\nYAML\n  )\nfi\nif [ ! -s /data/config.yml ]; then\n  cat > /data/config.yml <<'YAML'\nbridge:\n  domain: localhost\n  url: http://127.0.0.1:8008\n  port: 9993\n  bindAddress: 0.0.0.0\nlogging:\n  level: info\n  colorize: false\ngeneric:\n  enabled: true\n  urlPrefix: http://127.0.0.1:9005/webhook\nfeeds:\n  enabled: true\nlisteners:\n  - port: 9005\n    bindAddress: 0.0.0.0\n    resources:\n      - webhooks\n  - port: 9006\n    bindAddress: 0.0.0.0\n    resources:\n      - widgets\nYAML\nfi\ntrap 'exit 0' TERM INT\nif [ ! -f /data/.enabled ]; then\n  echo '[matrix-hookshot] Starter files generated at /data/config.yml and /data/registration.yml. Register with your Matrix homeserver and create /data/.enabled to start bridging.' >&2\n  while [ ! -f /data/.enabled ]; do sleep 20 & wait $!; done\nfi\ncd /bin/matrix-hookshot 2>/dev/null || cd /app 2>/dev/null || cd /\nexec node app/App/BridgeApp.js /data/config.yml /data/registration.yml"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "matrix-appservice-irc",
+    "name": "Matrix IRC Bridge",
+    "description": "Official matrix-org Matrix-to-IRC appservice bridge (v4.0.1) with embedded NeDB storage (no PostgreSQL needed). Generates /data/config.yaml and /data/appservice-registration-irc.yaml; link with Synapse/Conduit and touch /data/.enabled to activate bridging on port 9999.",
+    "port": 9999,
+    "openable": false,
+    "size": "≈ 95 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "matrixdotorg/matrix-appservice-irc:4.0.1"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "binds": [
+          [
+            "@data/matrix-appservice-irc",
+            "/data"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /data/database\nif [ ! -s /data/appservice-registration-irc.yaml ]; then\n  AS=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \\n')\n  HS=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \\n')\n  (umask 077; cat > /data/appservice-registration-irc.yaml <<YAML\nid: irc_bridge\nas_token: ${AS}\nhs_token: ${HS}\nnamespaces:\n  users:\n    - exclusive: true\n      regex: '@irc_.*:localhost'\n  aliases:\n    - exclusive: true\n      regex: '#irc_.*:localhost'\nurl: http://127.0.0.1:9999\nsender_localpart: irc_bot\nrate_limited: false\nprotocols:\n  - irc\nYAML\n  )\nfi\nif [ ! -s /data/config.yaml ]; then\n  cat > /data/config.yaml <<'YAML'\nhomeserver:\n  url: http://127.0.0.1:8008\n  domain: localhost\ndatabase:\n  engine: nedb\n  connectionString: /data/database\nircService:\n  servers:\n    irc.libera.chat:\n      name: Libera.Chat\n      port: 6697\n      ssl: true\n      dynamicChannels:\n        enabled: false\n      botConfig:\n        enabled: false\nYAML\nfi\ntrap 'exit 0' TERM INT\nif [ ! -f /data/.enabled ]; then\n  echo '[matrix-appservice-irc] Starter files generated at /data/config.yaml and /data/appservice-registration-irc.yaml. Register with your Matrix homeserver and create /data/.enabled to start bridging.' >&2\n  while [ ! -f /data/.enabled ]; do sleep 20 & wait $!; done\nfi\ncd /usr/app 2>/dev/null || cd /app 2>/dev/null || cd /\nexec node app.js -c /data/config.yaml -f /data/appservice-registration-irc.yaml -p 9999"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "mjolnir",
+    "name": "Mjölnir (Moderation Bot)",
+    "description": "Official matrix-org moderation & anti-spam bot (v2.0.2) for managing ban lists, room protection, and abuse mitigation. Edit /data/config/production.yaml with your bot accessToken and managementRoom to activate.",
+    "port": 8112,
+    "openable": false,
+    "size": "≈ 80 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "matrixdotorg/mjolnir:v2.0.2"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "binds": [
+          [
+            "@data/mjolnir",
+            "/data"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /data/config\nif [ ! -s /data/config/production.yaml ]; then\n  cat > /data/config/production.yaml <<'YAML'\nhomeserverUrl: \"http://127.0.0.1:8008\"\nrawHomeserverUrl: \"http://127.0.0.1:8008\"\naccessToken: \"YOUR_ACCESS_TOKEN_HERE\"\npantalaimon:\n  use: false\ndataPath: \"/data\"\nautojoinOnlyIfManager: true\nmanagementRoom: \"!replace_with_room_id:localhost\"\nlogLevel: \"INFO\"\nYAML\nfi\ntrap 'exit 0' TERM INT\nif grep -q 'YOUR_ACCESS_TOKEN_HERE' /data/config/production.yaml; then\n  echo '[mjolnir] Edit /data/config/production.yaml with your bot accessToken and managementRoom to start Mjolnir.' >&2\n  while grep -q 'YOUR_ACCESS_TOKEN_HERE' /data/config/production.yaml; do sleep 20 & wait $!; done\nfi\nfor bin in \"$(command -v mjolnir 2>/dev/null || true)\" /usr/local/bin/mjolnir; do\n  if [ -n \"$bin\" ] && [ -x \"$bin\" ]; then exec \"$bin\" bot --mjolnir-config /data/config/production.yaml; fi\ndone\ncd /app 2>/dev/null || cd /\nexec node lib/index.js --mjolnir-config /data/config/production.yaml"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "matrix-uvs",
+    "name": "Matrix User Verification",
+    "description": "Official matrix-org OpenID token verification service (v4.0.1) used by Matrix widgets, bots, and bridges to verify user identity against Synapse/Conduit. Listens on port 8113; auth token is stored in /data/config.yaml.",
+    "port": 8113,
+    "openable": false,
+    "size": "≈ 55 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "matrixdotorg/matrix-user-verification-service:v4.0.1"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "UVS_HOMESERVER_URL": "http://127.0.0.1:8008",
+          "UVS_OPENID_VERIFY_SERVER_NAME": "localhost",
+          "UVS_LISTEN_PORT": "8113",
+          "UVS_LISTEN_ADDRESS": "0.0.0.0",
+          "UVS_AUTH_TOKEN": "{{secret}}"
+        },
+        "binds": [
+          [
+            "@data/matrix-uvs",
+            "/data"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /data\n(umask 077; printf '%s\\n' \"$UVS_AUTH_TOKEN\" > /data/.homedroid-password)\ncd /app 2>/dev/null || cd /usr/src/app 2>/dev/null || cd /\nif [ -f dist/index.js ]; then exec node dist/index.js; fi\nif [ -f build/index.js ]; then exec node build/index.js; fi\nexec node index.js"
+        ]
+      }
+    ],
+    "connection": {
+      "username": "bearer_token",
+      "passwordFile": "@data/matrix-uvs/.homedroid-password"
+    },
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "mautrix-whatsapp",
+    "name": "Mautrix WhatsApp",
+    "description": "Go/whatsmeow WhatsApp ↔ Matrix bridge (v0.2612.0) with SQLite. Auto-generates /data/config.yaml and /data/registration.yaml on first boot; register with Synapse/Conduit and create /data/.enabled to start bridging (port 29318).",
+    "port": 29318,
+    "openable": false,
+    "size": "≈ 65 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "dock.mau.dev/mautrix/whatsapp:v0.2612.0"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "binds": [
+          [
+            "@data/mautrix-whatsapp",
+            "/data"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /data\nBIN=/usr/bin/mautrix-whatsapp\nif [ ! -s /data/config.yaml ]; then\n  \"$BIN\" -e -c /data/config.yaml >/dev/null 2>&1 || true\nfi\nif [ -s /data/config.yaml ] && [ ! -s /data/registration.yaml ]; then\n  sed -i 's|address: https://example.com|address: http://127.0.0.1:8008|' /data/config.yaml 2>/dev/null || true\n  sed -i 's|domain: example.com|domain: localhost|' /data/config.yaml 2>/dev/null || true\n  sed -i 's|port: 29318|port: 29318|' /data/config.yaml 2>/dev/null || true\n  sed -i 's|type: postgres|type: sqlite3-fk-wal|' /data/config.yaml 2>/dev/null || true\n  sed -i 's|uri: postgres://.*|uri: file:/data/mautrix-whatsapp.db?_txlock=immediate|' /data/config.yaml 2>/dev/null || true\n  \"$BIN\" -g -c /data/config.yaml -r /data/registration.yaml >/dev/null 2>&1 || true\nfi\ntrap 'exit 0' TERM INT\nif [ ! -f /data/.enabled ]; then\n  echo '[mautrix-whatsapp] Config & registration generated in /data/. Link registration.yaml in Synapse/Conduit and create /data/.enabled to start bridging.' >&2\n  while [ ! -f /data/.enabled ]; do sleep 20 & wait $!; done\nfi\nexec \"$BIN\" -c /data/config.yaml -r /data/registration.yaml"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "mautrix-telegram",
+    "name": "Mautrix Telegram",
+    "description": "Go/gotd Telegram ↔ Matrix bridge (v0.2608.0) with SQLite. Auto-generates /data/config.yaml and /data/registration.yaml on first boot; add Telegram api_id/api_hash, register with Synapse/Conduit, and create /data/.enabled to start bridging (port 29317).",
+    "port": 29317,
+    "openable": false,
+    "size": "≈ 65 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "dock.mau.dev/mautrix/telegram:v0.2608.0"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "binds": [
+          [
+            "@data/mautrix-telegram",
+            "/data"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /data\nBIN=/usr/bin/mautrix-telegram\nif [ ! -s /data/config.yaml ]; then\n  \"$BIN\" -e -c /data/config.yaml >/dev/null 2>&1 || true\nfi\nif [ -s /data/config.yaml ] && [ ! -s /data/registration.yaml ]; then\n  sed -i 's|address: https://example.com|address: http://127.0.0.1:8008|' /data/config.yaml 2>/dev/null || true\n  sed -i 's|domain: example.com|domain: localhost|' /data/config.yaml 2>/dev/null || true\n  sed -i 's|type: postgres|type: sqlite3-fk-wal|' /data/config.yaml 2>/dev/null || true\n  sed -i 's|uri: postgres://.*|uri: file:/data/mautrix-telegram.db?_txlock=immediate|' /data/config.yaml 2>/dev/null || true\n  \"$BIN\" -g -c /data/config.yaml -r /data/registration.yaml >/dev/null 2>&1 || true\nfi\ntrap 'exit 0' TERM INT\nif [ ! -f /data/.enabled ]; then\n  echo '[mautrix-telegram] Config & registration generated in /data/. Set Telegram api_id/api_hash, link registration.yaml in Synapse/Conduit, and create /data/.enabled to start bridging.' >&2\n  while [ ! -f /data/.enabled ]; do sleep 20 & wait $!; done\nfi\nexec \"$BIN\" -c /data/config.yaml -r /data/registration.yaml"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "mautrix-signal",
+    "name": "Mautrix Signal",
+    "description": "Go Signal ↔ Matrix bridge (v0.2612.0) with SQLite. Auto-generates /data/config.yaml and /data/registration.yaml on first boot; register with Synapse/Conduit and create /data/.enabled to start bridging (port 29328).",
+    "port": 29328,
+    "openable": false,
+    "size": "≈ 85 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "dock.mau.dev/mautrix/signal:v0.2612.0"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "binds": [
+          [
+            "@data/mautrix-signal",
+            "/data"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /data\nBIN=/usr/bin/mautrix-signal\nif [ ! -s /data/config.yaml ]; then\n  \"$BIN\" -e -c /data/config.yaml >/dev/null 2>&1 || true\nfi\nif [ -s /data/config.yaml ] && [ ! -s /data/registration.yaml ]; then\n  sed -i 's|address: https://example.com|address: http://127.0.0.1:8008|' /data/config.yaml 2>/dev/null || true\n  sed -i 's|domain: example.com|domain: localhost|' /data/config.yaml 2>/dev/null || true\n  sed -i 's|type: postgres|type: sqlite3-fk-wal|' /data/config.yaml 2>/dev/null || true\n  sed -i 's|uri: postgres://.*|uri: file:/data/mautrix-signal.db?_txlock=immediate|' /data/config.yaml 2>/dev/null || true\n  \"$BIN\" -g -c /data/config.yaml -r /data/registration.yaml >/dev/null 2>&1 || true\nfi\ntrap 'exit 0' TERM INT\nif [ ! -f /data/.enabled ]; then\n  echo '[mautrix-signal] Config & registration generated in /data/. Link registration.yaml in Synapse/Conduit and create /data/.enabled to start bridging.' >&2\n  while [ ! -f /data/.enabled ]; do sleep 20 & wait $!; done\nfi\nexec \"$BIN\" -c /data/config.yaml -r /data/registration.yaml"
+        ]
+      }
+    ],
     "update": {
       "kind": "oci"
     }
