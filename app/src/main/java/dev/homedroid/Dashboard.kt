@@ -43,6 +43,7 @@ class Dashboard(private val ctx: Context) {
     private val mcp = Mcp(ctx, cfg, files, ai) { route(it) }
     private val firewall: Firewall = Firewall(ctx) { domains.apply() ?: webHosting.apply() }
     private val domains: Domains = Domains(ctx, paths, deploys, apps) { firewall.rules }
+    private val ssl = SslManager(ctx, paths) { domains.listHosts() }
     private val webHosting: WebHosting = WebHosting(ctx, paths, cfg, alpine, { firewall.rules }, domains.accessLog, { domains.syncGatesNow() }, { domains.listHosts() })
     private val ddns = Ddns(ctx)
     private val backups = Backups(ctx)
@@ -58,6 +59,7 @@ class Dashboard(private val ctx: Context) {
         routines.start()
         batteryGuard.start()
         domains.start()
+        ssl.start()
         webHosting.start()
         ddns.start()
         portForwards.start()
@@ -251,6 +253,7 @@ class Dashboard(private val ctx: Context) {
             seg.firstOrNull() == "ddns" -> ddns.handle(r, seg.drop(1))
             seg.firstOrNull() == "backups" -> backups.handle(r, seg.drop(1))
             seg.firstOrNull() == "domains" -> domains.handle(r, seg.drop(1))
+            seg.firstOrNull() == "ssl" -> ssl.handle(r, seg.drop(1))
             seg.firstOrNull() == "webhosting" -> webHosting.handle(r, seg.drop(1))
             seg.firstOrNull() == "firewall" -> firewall.handle(r, seg.drop(1))
             seg.firstOrNull() == "port-forwards" -> portForwards.handle(r, seg.drop(1), peer != null)

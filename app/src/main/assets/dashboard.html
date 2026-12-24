@@ -1622,6 +1622,8 @@ main > section:not([hidden]), .grid > .card { animation: cardRise .32s cubic-bez
           <button class="btn primary" type="button" data-act="customize">Customize…</button></div>
         <div class="row"><span class="hint">Colour mode</span><div class="seg" role="group" aria-label="Colour mode"><button type="button" data-act="themeMode" data-mode="system">System</button><button type="button" data-act="themeMode" data-mode="light">Light</button><button type="button" data-act="themeMode" data-mode="dark">Dark</button></div></div>
       </div>
+      <h2>SSL certificates</h2>
+      <div class="card pad ipcam-stack" id="sslBox"><div class="skeleton" style="width:45%"></div></div>
       <h2>App updates</h2>
       <div class="card pad ipcam-stack" id="updateBox"><div class="skeleton" style="width:40%"></div></div>
       <h2 id="diagTitle">Diagnostics</h2>
@@ -13441,6 +13443,7 @@ const settingsDirty = new Set();
 $('#settingsForm').oninput = e => { if (e.target.id) settingsDirty.add(e.target.id); };
 async function renderSettings() {
   renderUpdate();
+  renderSsl();
   if (settingsLoaded) return;
   try {
     const data = await api('settings');
@@ -14063,6 +14066,291 @@ setRole('admin');
 // The show-password buttons come from the section below, which runs after this one.
 document.addEventListener('DOMContentLoaded', () => ['#viewerCurrent', '#viewerNew'].forEach(id => addPasswordToggle($(id))));
 // ---- End viewer access -----------------------------------------------------------------
+
+// ---- SSL Certificate Manager -----------------------------------------------------------
+let sslState = {certs: [], summary: null, defaults: {}, applyError: null, certsDir: '', managedConfig: '', caddyRunning: false};
+const SSL_MODE_LABEL = {'self-signed': 'Self-signed', letsencrypt: "Let’s Encrypt", imported: 'Imported'};
+const SSL_STATUS_BADGE = {valid: 'running', expiring: 'starting', pending: 'starting', expired: 'stopped', error: 'stopped'};
+const SSL_STATUS_LABEL = {valid: 'Valid', expiring: 'Expiring soon', pending: 'Pending', expired: 'Expired', error: 'Error'};
+
+async function renderSsl() {
+  const box = $('#sslBox');
+  if (!box) return;
+  if (typeof userRole !== 'undefined' && userRole === 'viewer') {
+    setHTML(box, '<div class="hint">Certificate management requires an admin login.</div>');
+    return;
+  }
+  try {
+    sslState = await api('ssl');
+  } catch (e) {
+    return setHTML(box, `<div class="notice">${icon('alert')}<span>${esc(e.message)}</span></div>`);
+  }
+  const s = sslState.summary || {total: 0, valid: 0, expiring: 0, expired: 0, pending: 0, error: 0};
+  const certs = sslState.certs || [];
+  const summaryChips = s.total
+    ? `<span class="chip">${s.total} total</span>` +
+      (s.valid ? `<span class="badge running">${s.valid} valid</span>` : '') +
+      (s.expiring ? `<span class="badge starting">${s.expiring} expiring</span>` : '') +
+      (s.pending ? `<span class="badge starting">${s.pending} pending</span>` : '') +
+      ((s.expired + s.error) ? `<span class="badge stopped">${s.expired + s.error} issue${(s.expired + s.error) === 1 ? '' : 's'}</span>` : '')
+    : '<span class="chip">0 certificates</span>';
+  const cards = certs.length ? `<div class="grid">${certs.map(sslCard).join('')}</div>`
+    : `<div class="hint">No SSL certificates yet. Generate a local X.509 v3 self-signed certificate (with SANs for browsers and phones) or configure Let’s Encrypt for a public domain.</div>`;
+  setHTML(box, `
+    <div class="row" style="flex-wrap:wrap;gap:8px 12px">
+      <div class="grow">
+        <div class="ipcam-title">Local Let’s Encrypt &amp; self-signed certificates</div>
+        <div class="hint">Private keys are stored with owner-only 0600 permissions inside app storage${sslState.certsDir ? `: <span class="mono">${esc(sslState.certsDir)}</span>` : ''}.</div>
+      </div>
+      <div class="row" style="gap:6px;flex-wrap:wrap">
+        <button type="button" class="btn primary sm" data-act="sslSelfSigned">${icon('plus')}Self-signed</button>
+        <button type="button" class="btn sm" data-act="sslLetsEncrypt">${icon('shield')}Let’s Encrypt</button>
+        <button type="button" class="btn sm" data-act="sslImport">${icon('upload')}Import PEM</button>
+        <button type="button" class="btn ghost sm icon" data-act="sslRefresh" title="Refresh" aria-label="Refresh certificates">${icon('sync')}</button>
+      </div>
+    </div>
+    <div class="chips" style="margin-top:4px">${summaryChips}</div>
+    ${sslState.applyError ? `<div class="notice">${icon('alert')}<span><b>Caddy rejected SSL config:</b> ${esc(sslState.applyError)}</span></div>` : ''}
+    ${cards}`);
+}
+
+function sslCard(c) {
+  const info = c.info || null;
+  const st = c.status || 'pending';
+  const daysText = info ? (info.daysRemaining < 0 ? 'Expired' : `${info.daysRemaining}d left`) : (c.mode === 'letsencrypt' ? 'Awaiting issuance' : 'Missing file');
+  const expText = info?.notAfter ? ` · expires ${dateFmt.format(info.notAfter)}` : '';
+  const sans = (info?.sans?.length ? info.sans : (c.domains || [])).slice(0, 4);
+  return `<div class="card pad stack" style="gap:8px;background:var(--surface-2,var(--panel))">
+    <div class="row" style="gap:8px">
+      <div class="grow ellipsis"><b class="mono" translate="no" title="${esc(c.primaryDomain)}">${esc(c.primaryDomain)}</b></div>
+      <span class="badge ${SSL_STATUS_BADGE[st] || 'plain'}">${esc(SSL_STATUS_LABEL[st] || st)}</span>
+    </div>
+    <div class="chips">
+      <span class="chip">${esc(SSL_MODE_LABEL[c.mode] || c.mode)}</span>
+      <span class="chip">${esc(c.keyAlgorithm || 'EC')}${c.isCa ? ' · Root CA' : ''}</span>
+      ${c.mode === 'letsencrypt' ? `<span class="chip">${esc(c.challenge || 'http-01')}${c.staging ? ' · staging' : ''}</span>` : ''}
+      ${c.bindCaddy ? `<span class="chip">Caddy :${esc(c.sslPort)} → :${esc(c.targetPort)}</span>` : ''}
+    </div>
+    <div class="hint">${esc(daysText)}${esc(expText)}</div>
+    ${sans.length ? `<div class="hint ellipsis" title="${esc((info?.sans || c.domains || []).join(', '))}">SANs: <span class="mono">${esc(sans.join(', '))}</span>${(info?.sans || c.domains || []).length > 4 ? '…' : ''}</div>` : ''}
+    ${info?.fingerprint ? `<div class="hint ellipsis" title="${esc(info.fingerprint)}">SHA-256: <span class="mono">${esc(info.fingerprint.slice(0, 29))}…</span></div>` : ''}
+    ${c.commandHint ? `<details><summary class="hint" style="cursor:pointer">DNS-01 command guide</summary><pre class="releasenotes" style="margin-top:6px;white-space:pre-wrap">${esc(c.commandHint)}</pre></details>` : ''}
+    ${c.lastError ? `<div class="notice">${icon('alert')}<span>${esc(c.lastError)}</span></div>` : ''}
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:2px">
+      ${(c.mode === 'self-signed' || c.mode === 'letsencrypt') ? `<button type="button" class="btn sm" data-act="sslRenew" data-id="${esc(c.id)}">${icon('sync')}Renew</button>` : ''}
+      <button type="button" class="btn sm" data-act="sslBind" data-id="${esc(c.id)}">${icon('globe')}${c.bindCaddy ? 'Caddy' : 'Bind'}</button>
+      ${c.hasCertFile ? `<button type="button" class="btn ghost sm icon" data-act="sslDownload" data-id="${esc(c.id)}" title="Download public .crt" aria-label="Download certificate">${icon('download')}</button>` : ''}
+      ${info?.fingerprint ? `<button type="button" class="btn ghost sm icon" data-act="sslCopyFp" data-fp="${esc(info.fingerprint)}" title="Copy SHA-256 fingerprint" aria-label="Copy SHA-256 fingerprint">${icon('copy')}</button>` : ''}
+      <div class="grow"></div>
+      <button type="button" class="btn ghost sm icon danger" data-act="sslDelete" data-id="${esc(c.id)}" data-host="${esc(c.primaryDomain)}" title="Delete" aria-label="Delete ${esc(c.primaryDomain)}">${icon('trash')}</button>
+    </div>
+  </div>`;
+}
+
+function sslSelfSignedDialog() {
+  const defs = sslState.defaults || {};
+  const defDomains = (defs.suggestedDomains || ['homedroid.local', 'localhost']).slice(0, 3).join(', ');
+  const defIps = (defs.suggestedIps || ['127.0.0.1']).join(', ');
+  const webPort = connectionSettings?.webPort || 8080;
+  formDialog({
+    title: 'Generate self-signed SSL certificate',
+    confirm: 'Generate certificate',
+    wide: true,
+    body: `
+      <label class="field">Domains (comma-separated)
+        <input name="domains" required value="${esc(defDomains)}" placeholder="homedroid.local, localhost" spellcheck="false" autocomplete="off">
+        <span class="hint">Wildcards like <span class="mono">*.home.local</span> are supported when not bound directly in Caddy.</span>
+      </label>
+      <label class="field">SAN IP addresses (optional)
+        <input name="sanIps" value="${esc(defIps)}" placeholder="127.0.0.1, 192.168.1.50" spellcheck="false" autocomplete="off">
+        <span class="hint">Include your phone’s LAN IP so browsers match HTTPS connections by IP.</span>
+      </label>
+      <div class="ai-row">
+        <label class="field">Validity (days)
+          <input name="validityDays" type="number" min="1" max="3650" value="${defs.validityDays || 365}" required>
+          <span class="hint">365 or 825 days recommended for macOS/iOS/Android browsers.</span>
+        </label>
+        <label class="field">Key algorithm
+          <select name="keyAlgorithm"><option value="EC" selected>EC P-256 (fast, modern)</option><option value="RSA">RSA 2048-bit (legacy compatible)</option></select>
+        </label>
+      </div>
+      <label class="check"><input name="isCa" type="checkbox" style="width:auto"> Mark as local Root CA (allows trusting across devices)</label>
+      <label class="check"><input name="bindCaddy" type="checkbox" style="width:auto"> Serve HTTPS with Caddy reverse proxy</label>
+      <div class="ai-row">
+        <label class="field">Caddy HTTPS port<input name="sslPort" type="number" min="1024" max="65535" value="${defs.sslPort || 8443}"></label>
+        <label class="field">Target local port<input name="targetPort" type="number" min="1" max="65535" value="${webPort}"></label>
+      </div>`,
+    submit: async form => {
+      await api('ssl/self-signed', {method: 'POST', body: {
+        domains: form.elements.domains.value,
+        sanIps: form.elements.sanIps.value,
+        validityDays: Number(form.elements.validityDays.value),
+        keyAlgorithm: form.elements.keyAlgorithm.value,
+        isCa: form.elements.isCa.checked,
+        bindCaddy: form.elements.bindCaddy.checked,
+        sslPort: Number(form.elements.sslPort.value || 8443),
+        targetPort: Number(form.elements.targetPort.value || webPort),
+      }});
+      toast('Self-signed certificate generated');
+      await renderSsl();
+    },
+  });
+}
+
+function sslLetsEncryptDialog() {
+  const defs = sslState.defaults || {};
+  const webPort = connectionSettings?.webPort || 8080;
+  formDialog({
+    title: 'Configure Let’s Encrypt certificate',
+    confirm: 'Save configuration',
+    wide: true,
+    body: `
+      <div class="notice info">${icon('info')}<span>On unrooted Android, HTTP-01 via Caddy needs your router to forward public port 80 and 443 to this phone’s unprivileged ports. For wildcard certs or blocked port 80, choose <b>DNS-01</b> to get a ready command guide and import the resulting PEM files.</span></div>
+      <label class="field">Public domain(s)
+        <input name="domains" required placeholder="app.example.com" spellcheck="false" autocomplete="off">
+        <span class="hint">Public FQDN required (wildcards allowed in DNS-01 mode).</span>
+      </label>
+      <label class="field">Contact email
+        <input name="email" type="email" required placeholder="admin@example.com" autocomplete="email">
+      </label>
+      <div class="ai-row">
+        <label class="field">Challenge method
+          <select name="challenge">
+            <option value="http-01" selected>HTTP-01 (Caddy ACME)</option>
+            <option value="dns-01">DNS-01 (Command guide + import)</option>
+          </select>
+        </label>
+        <label class="field">DNS provider (for DNS-01)
+          <select name="dnsProvider">
+            <option value="cloudflare">Cloudflare</option>
+            <option value="duckdns">DuckDNS</option>
+            <option value="manual">Manual TXT record</option>
+          </select>
+        </label>
+      </div>
+      <label class="check"><input name="staging" type="checkbox" style="width:auto" checked> Use Let’s Encrypt staging CA first (avoids rate limits)</label>
+      <label class="check"><input name="bindCaddy" type="checkbox" style="width:auto" checked> Bind Caddy HTTPS reverse proxy (HTTP-01)</label>
+      <div class="ai-row">
+        <label class="field">Caddy HTTPS port<input name="sslPort" type="number" min="1024" max="65535" value="${defs.sslPort || 8443}"></label>
+        <label class="field">Target local port<input name="targetPort" type="number" min="1" max="65535" value="${webPort}"></label>
+      </div>`,
+    submit: async form => {
+      await api('ssl/letsencrypt', {method: 'POST', body: {
+        domains: form.elements.domains.value,
+        email: form.elements.email.value,
+        challenge: form.elements.challenge.value,
+        dnsProvider: form.elements.dnsProvider.value,
+        staging: form.elements.staging.checked,
+        bindCaddy: form.elements.bindCaddy.checked,
+        sslPort: Number(form.elements.sslPort.value || 8443),
+        targetPort: Number(form.elements.targetPort.value || webPort),
+      }});
+      toast('Let’s Encrypt configuration saved');
+      await renderSsl();
+    },
+  });
+}
+
+function sslImportDialog() {
+  const webPort = connectionSettings?.webPort || 8080;
+  formDialog({
+    title: 'Import PEM certificate',
+    confirm: 'Import certificate',
+    wide: true,
+    body: `
+      <label class="field">Domain label (optional)
+        <input name="domain" placeholder="Auto-detected from certificate SAN / CN" spellcheck="false" autocomplete="off">
+      </label>
+      <label class="field">Certificate chain PEM
+        <textarea name="certPem" class="mono" rows="5" required placeholder="-----BEGIN CERTIFICATE-----&#10;...&#10;-----END CERTIFICATE-----"></textarea>
+      </label>
+      <label class="field">Private key PEM
+        <textarea name="keyPem" class="mono" rows="5" required placeholder="-----BEGIN PRIVATE KEY-----&#10;...&#10;-----END PRIVATE KEY-----"></textarea>
+        <span class="hint">Stored with owner-only 0600 permissions. PKCS#8 keys are verified against the certificate before saving.</span>
+      </label>
+      <label class="check"><input name="bindCaddy" type="checkbox" style="width:auto"> Serve HTTPS with Caddy reverse proxy</label>
+      <div class="ai-row">
+        <label class="field">Caddy HTTPS port<input name="sslPort" type="number" min="1024" max="65535" value="${sslState.defaults?.sslPort || 8443}"></label>
+        <label class="field">Target local port<input name="targetPort" type="number" min="1" max="65535" value="${webPort}"></label>
+      </div>`,
+    submit: async form => {
+      await api('ssl/import', {method: 'POST', body: {
+        domain: form.elements.domain.value,
+        certPem: form.elements.certPem.value,
+        keyPem: form.elements.keyPem.value,
+        bindCaddy: form.elements.bindCaddy.checked,
+        sslPort: Number(form.elements.sslPort.value || 8443),
+        targetPort: Number(form.elements.targetPort.value || webPort),
+      }});
+      toast('Certificate imported');
+      await renderSsl();
+    },
+  });
+}
+
+function sslBindDialog(c) {
+  formDialog({
+    title: `Caddy HTTPS binding — ${c.primaryDomain}`,
+    confirm: 'Save binding',
+    body: `
+      <label class="check"><input name="bindCaddy" type="checkbox" style="width:auto" ${c.bindCaddy ? 'checked' : ''}> Serve this certificate over HTTPS with Caddy</label>
+      <div class="ai-row">
+        <label class="field">Caddy HTTPS port<input name="sslPort" type="number" min="1024" max="65535" value="${c.sslPort || 8443}"></label>
+        <label class="field">Target local port<input name="targetPort" type="number" min="1" max="65535" value="${c.targetPort || 8080}"></label>
+      </div>
+      <div class="hint">Changes are written to <span class="mono">Caddyfile.d/homedroid-ssl.caddy</span> and validated before reloading Caddy.</div>`,
+    submit: async form => {
+      await api(`ssl/${encodeURIComponent(c.id)}/bind`, {method: 'POST', body: {
+        bindCaddy: form.elements.bindCaddy.checked,
+        sslPort: Number(form.elements.sslPort.value || 8443),
+        targetPort: Number(form.elements.targetPort.value || 8080),
+      }});
+      toast('Caddy HTTPS binding updated');
+      await renderSsl();
+    },
+  });
+}
+
+Object.assign(ACT, {
+  sslRefresh: () => renderSsl(),
+  sslSelfSigned: () => sslSelfSignedDialog(),
+  sslLetsEncrypt: () => sslLetsEncryptDialog(),
+  sslImport: () => sslImportDialog(),
+  sslBind: b => { const c = (sslState.certs || []).find(x => x.id === b.dataset.id); if (c) sslBindDialog(c); },
+  async sslRenew(b) {
+    try {
+      await api(`ssl/${encodeURIComponent(b.dataset.id)}/renew`, {method: 'POST'});
+      toast('Certificate renewed');
+      await renderSsl();
+    } catch (e) { toast(e.message, true); }
+  },
+  async sslDownload(b) {
+    try {
+      const id = b.dataset.id;
+      const res = await fetch(apiBase() + `ssl/${encodeURIComponent(id)}/cert`, {headers: {'X-Homedroid-Request': '1'}});
+      if (!res.ok) throw new Error(await res.text() || 'Download failed');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = Object.assign(document.createElement('a'), {href: url, download: `${id}.crt`});
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) { toast(e.message, true); }
+  },
+  async sslCopyFp(b) {
+    try { await navigator.clipboard.writeText(b.dataset.fp || ''); toast('SHA-256 fingerprint copied'); }
+    catch { toast('Could not copy fingerprint', true); }
+  },
+  async sslDelete(b) {
+    if (await ask({title: `Delete ${b.dataset.host}?`, text: 'Removes the certificate and private key from this phone and unbinds it from Caddy if enabled.', confirm: 'Delete', danger: true})) {
+      try {
+        await api(`ssl/${encodeURIComponent(b.dataset.id)}`, {method: 'DELETE'});
+        toast('Certificate deleted');
+        await renderSsl();
+      } catch (e) { toast(e.message, true); }
+    }
+  },
+});
+// ---- End SSL Certificate Manager -------------------------------------------------------
 
 // ---- Password toggle -------------------------------------------------------------------
 // A real <button> beside a password field so a keyboard, D-pad or TV remote can reveal it

@@ -896,6 +896,132 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       }
       fail(404, 'No such endpoint');
     }
+    if (s[0] === 'ssl') {
+      p.sslCerts ||= [
+        {
+          id: 'homedroid-local',
+          mode: 'self-signed',
+          primaryDomain: 'homedroid.local',
+          domains: ['homedroid.local', 'localhost'],
+          sanIps: ['127.0.0.1', p.ips?.[0] || '192.168.1.50'],
+          keyAlgorithm: 'EC',
+          validityDays: 365,
+          isCa: false,
+          email: '',
+          challenge: 'http-01',
+          dnsProvider: '',
+          staging: false,
+          bindCaddy: true,
+          sslPort: 8443,
+          targetPort: 8080,
+          createdAt: Date.now() - 86400000 * 5,
+          updatedAt: Date.now() - 86400000 * 5,
+          lastError: null,
+          status: 'valid',
+          hasCertFile: true,
+          hasKeyFile: true,
+          info: {
+            subject: 'CN=homedroid.local,O=Homedroid Local SSL',
+            issuer: 'CN=homedroid.local,O=Homedroid Local SSL',
+            commonName: 'homedroid.local',
+            selfSigned: true,
+            sans: ['homedroid.local', 'localhost', '127.0.0.1'],
+            serialHex: '01A2B3C4D5E6F7',
+            fingerprint: 'AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99',
+            notBefore: Date.now() - 86400000 * 5,
+            notAfter: Date.now() + 86400000 * 360,
+            daysRemaining: 360,
+            keyAlgorithm: 'EC',
+            isCa: false,
+            certStatus: 'valid',
+          },
+        },
+      ];
+      const sslSummary = list => list.reduce((acc, c) => { acc.total++; acc[c.status] = (acc[c.status] || 0) + 1; return acc; }, {total: 0, valid: 0, expiring: 0, expired: 0, pending: 0, error: 0});
+      if (method === 'GET' && s.length === 1) {
+        return send(res, {
+          certs: p.sslCerts,
+          summary: sslSummary(p.sslCerts),
+          certsDir: '/data/user/0/dev.homedroid/files/certs',
+          managedConfig: '/data/user/0/dev.homedroid/files/etc/Caddyfile.d/homedroid-ssl.caddy',
+          applyError: null,
+          caddyRunning: true,
+          defaults: {sslPort: 8443, validityDays: 365, keyAlgorithm: 'EC', suggestedIps: ['127.0.0.1', ...(p.ips || [])], suggestedDomains: ['localhost', 'homedroid.local']},
+        });
+      }
+      if (method === 'POST' && s[1] === 'self-signed' && s.length === 2) {
+        const domains = String(b.domains || '').split(/[\s,]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
+        if (!domains.length) fail(400, 'Enter at least one domain name');
+        const id = domains[0].replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'cert-' + F.hex(4);
+        const days = Number(b.validityDays || 365);
+        const now = Date.now();
+        const item = {
+          id, mode: 'self-signed', primaryDomain: domains[0], domains,
+          sanIps: String(b.sanIps || '').split(/[\s,]+/).filter(Boolean),
+          keyAlgorithm: (b.keyAlgorithm || 'EC').toUpperCase(), validityDays: days, isCa: !!b.isCa,
+          email: '', challenge: 'http-01', dnsProvider: '', staging: false,
+          bindCaddy: !!b.bindCaddy, sslPort: Number(b.sslPort || 8443), targetPort: Number(b.targetPort || 8080),
+          createdAt: now, updatedAt: now, lastError: null, status: days <= 30 ? 'expiring' : 'valid',
+          hasCertFile: true, hasKeyFile: true,
+          info: {subject: `CN=${domains[0]}`, issuer: `CN=${domains[0]}`, commonName: domains[0], selfSigned: true, sans: domains, serialHex: F.hex(12).toUpperCase(), fingerprint: '11:22:33:44:55:66', notBefore: now, notAfter: now + days * 86400000, daysRemaining: days, keyAlgorithm: (b.keyAlgorithm || 'EC').toUpperCase(), isCa: !!b.isCa, certStatus: days <= 30 ? 'expiring' : 'valid'},
+        };
+        p.sslCerts = p.sslCerts.filter(x => x.id !== id).concat(item);
+        return send(res, item);
+      }
+      if (method === 'POST' && s[1] === 'letsencrypt' && s.length === 2) {
+        const domains = String(b.domains || '').split(/[\s,]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
+        if (!domains.length || domains[0] === 'localhost' || !domains[0].includes('.')) fail(400, 'Enter valid public domain names');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.email || ''))) fail(400, 'Enter a valid email address');
+        const id = domains[0].replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'le-' + F.hex(4);
+        const now = Date.now();
+        const item = {
+          id, mode: 'letsencrypt', primaryDomain: domains[0], domains, sanIps: [], keyAlgorithm: 'EC', validityDays: 90, isCa: false,
+          email: String(b.email).trim().toLowerCase(), challenge: b.challenge || 'http-01', dnsProvider: b.dnsProvider || '', staging: !!b.staging,
+          bindCaddy: b.challenge !== 'dns-01' && b.bindCaddy !== false, sslPort: Number(b.sslPort || 8443), targetPort: Number(b.targetPort || 8080),
+          createdAt: now, updatedAt: now, lastError: null, status: 'pending', hasCertFile: false, hasKeyFile: false, info: null,
+          ...(b.challenge === 'dns-01' ? {commandHint: `certbot certonly --manual --preferred-challenges dns -d ${domains[0]} --email ${b.email}`} : {}),
+        };
+        p.sslCerts = p.sslCerts.filter(x => x.id !== id).concat(item);
+        return send(res, item);
+      }
+      if (method === 'POST' && s[1] === 'import' && s.length === 2) {
+        if (!String(b.certPem || '').includes('BEGIN CERTIFICATE') || !String(b.keyPem || '').includes('PRIVATE KEY')) fail(400, 'Provide valid PEM certificate and private key');
+        const primary = String(b.domain || 'imported.local').trim().toLowerCase();
+        const id = primary.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'imp-' + F.hex(4);
+        const now = Date.now();
+        const item = {
+          id, mode: 'imported', primaryDomain: primary, domains: [primary], sanIps: [], keyAlgorithm: 'EC', validityDays: 90, isCa: false,
+          email: '', challenge: 'http-01', dnsProvider: '', staging: false, bindCaddy: !!b.bindCaddy, sslPort: Number(b.sslPort || 8443), targetPort: Number(b.targetPort || 8080),
+          createdAt: now, updatedAt: now, lastError: null, status: 'valid', hasCertFile: true, hasKeyFile: true,
+          info: {subject: `CN=${primary}`, issuer: 'CN=Imported CA', commonName: primary, selfSigned: false, sans: [primary], serialHex: F.hex(12).toUpperCase(), fingerprint: 'AA:11:BB:22', notBefore: now, notAfter: now + 90 * 86400000, daysRemaining: 90, keyAlgorithm: 'EC', isCa: false, certStatus: 'valid'},
+        };
+        p.sslCerts = p.sslCerts.filter(x => x.id !== id).concat(item);
+        return send(res, item);
+      }
+      if (method === 'GET' && s.length === 3 && s[2] === 'cert') {
+        const c = need(p.sslCerts.find(x => x.id === s[1]), 'No such certificate');
+        return send(res, Buffer.from(`-----BEGIN CERTIFICATE-----\nMOCK-${c.id}\n-----END CERTIFICATE-----\n`), 200, {'Content-Type': 'application/x-x509-ca-cert', 'Content-Disposition': `attachment; filename="${c.id}.crt"`});
+      }
+      if (method === 'POST' && s.length === 3 && s[2] === 'renew') {
+        const c = need(p.sslCerts.find(x => x.id === s[1]), 'No such certificate');
+        c.updatedAt = Date.now();
+        return send(res, c);
+      }
+      if (method === 'POST' && s.length === 3 && s[2] === 'bind') {
+        const c = need(p.sslCerts.find(x => x.id === s[1]), 'No such certificate');
+        c.bindCaddy = !!b.bindCaddy;
+        if (b.sslPort) c.sslPort = Number(b.sslPort);
+        if (b.targetPort) c.targetPort = Number(b.targetPort);
+        return send(res, c);
+      }
+      if ((method === 'DELETE' && s.length === 2) || (method === 'POST' && s.length === 3 && s[2] === 'delete')) {
+        const prev = p.sslCerts.length;
+        p.sslCerts = p.sslCerts.filter(x => x.id !== s[1]);
+        if (p.sslCerts.length === prev) fail(404, 'No such certificate');
+        return send(res, ok);
+      }
+      fail(404, 'No such SSL endpoint');
+    }
     if (s[0] === 'wol') {
       if (!p.wolEnabled) fail(409, 'Enable Wake on LAN first');
       if (method === 'GET' && s.length === 1) return send(res, F.wolJson(p));

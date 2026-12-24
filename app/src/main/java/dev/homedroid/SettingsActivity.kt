@@ -33,6 +33,7 @@ class SettingsActivity : MobileActivity() {
     private lateinit var repeater: MobileUi.SwitchRow
     private lateinit var repeaterInfo: MobileUi.ListRow
     private lateinit var dns: MobileUi.ListRow
+    private lateinit var sslCerts: MobileUi.ListRow
     private lateinit var mcp: MobileUi.SwitchRow
     private lateinit var mcpWrite: MobileUi.SwitchRow
     private lateinit var mcpToken: MobileUi.ListRow
@@ -137,6 +138,8 @@ class SettingsActivity : MobileActivity() {
         services.item(tunnel.view)
         dns = design.listRow(Icon.Server, getString(R.string.settings_dns), getString(R.string.settings_dns_body)) { editDns() }
         services.item(dns.view)
+        sslCerts = design.listRow(Icon.Lock, getString(R.string.settings_ssl_certs), getString(R.string.settings_ssl_certs_body)) { sslSheet() }
+        services.item(sslCerts.view)
         services.item(design.listRow(Icon.Tune, getString(R.string.settings_all_modules), getString(R.string.settings_all_modules_body), Trailing.External) {
             DashboardActivity.open(this, "modules")
         }.view)
@@ -300,6 +303,11 @@ class SettingsActivity : MobileActivity() {
         repeaterInfo.setVisible(cfg.repeaterEnabled)
         tunnel.setValue(if (cfg.tunnelToken.isNotEmpty()) getString(R.string.settings_tunnel_connected) else getString(R.string.settings_tunnel_off))
         dns.setValue(cfg.appsDns.ifEmpty { getString(R.string.settings_automatic) })
+        val certCount = runCatching { SslManager(this, Paths(this)).listJson().getJSONArray("certs").length() }.getOrDefault(0)
+        sslCerts.setValue(
+            if (certCount == 0) getString(R.string.settings_ssl_count_none)
+            else resources.getQuantityString(R.plurals.settings_ssl_count, certCount, certCount)
+        )
 
         mcp.set(cfg.mcpEnabled, animate = false)
         val ip = Device.localIps().firstOrNull()
@@ -520,6 +528,264 @@ class SettingsActivity : MobileActivity() {
         }
         save
     }
+
+    // --- SSL certificates -------------------------------------------------------------------
+
+    private fun sslSheet() {
+        val manager = SslManager(this, Paths(this))
+        val data = manager.listJson()
+        val certs = data.getJSONArray("certs")
+        val s = design.sheet(getString(R.string.settings_ssl_certs), getString(R.string.ssl_sheet_body))
+
+        val actions = FlowLayout(this, design.dp(Space.SM), design.dp(Space.XS))
+        actions.addView(design.chip(getString(R.string.ssl_new_self_signed), Icon.Plus) {
+            sslSelfSignedSheet()
+        })
+        actions.addView(design.chip(getString(R.string.ssl_new_letsencrypt), Icon.Shield) {
+            sslLetsEncryptSheet()
+        })
+        actions.addView(design.chip(getString(R.string.ssl_import_pem), Icon.Key) {
+            sslImportSheet()
+        })
+        s.body.addView(actions, design.lp(top = Space.XS))
+
+        if (certs.length() == 0) {
+            s.body.addView(design.text(getString(R.string.ssl_empty), TypeStyle.BodyMedium, p.onSurfaceVariant),
+                design.lp(top = Space.MD))
+        } else {
+            for (i in 0 until certs.length()) {
+                val c = certs.getJSONObject(i)
+                val id = c.getString("id")
+                val domain = c.getString("primaryDomain")
+                val mode = c.getString("mode")
+                val status = c.getString("status")
+                val info = c.optJSONObject("info")
+                val card = design.column().apply {
+                    background = design.shape(p.surfaceHighest, Shape.MD)
+                    setPadding(design.dp(Space.MD), design.dp(Space.SM), design.dp(Space.MD), design.dp(Space.SM))
+                }
+                val head = design.row()
+                head.addView(design.text(domain, TypeStyle.BodyLarge, p.onSurface), design.lp(0, -2, 1f))
+                val pill = design.pill()
+                val tone = when (status) {
+                    "valid" -> Tone.Success
+                    "expiring", "pending" -> Tone.Warning
+                    else -> Tone.Error
+                }
+                val statusLabel = getString(when (status) {
+                    "valid" -> R.string.ssl_status_valid
+                    "expiring" -> R.string.ssl_status_expiring
+                    "expired" -> R.string.ssl_status_expired
+                    "pending" -> R.string.ssl_status_pending
+                    else -> R.string.ssl_status_error
+                })
+                pill.set(statusLabel, tone)
+                head.addView(pill.view, design.lp(-2, -2, start = Space.SM))
+                card.addView(head)
+
+                val modeLabel = getString(when (mode) {
+                    SslCore.MODE_SELF_SIGNED -> R.string.ssl_mode_self_signed
+                    SslCore.MODE_LETSENCRYPT -> R.string.ssl_mode_letsencrypt
+                    else -> R.string.ssl_mode_imported
+                })
+                val metaParts = mutableListOf(modeLabel)
+                if (info != null) {
+                    val days = info.optLong("daysRemaining", 0L)
+                    metaParts += if (days < 0) getString(R.string.ssl_expired_ago) else getString(R.string.ssl_days_left, days)
+                }
+                if (c.optBoolean("bindCaddy")) {
+                    metaParts += getString(R.string.ssl_bound_caddy, c.optInt("sslPort"), c.optInt("targetPort"))
+                }
+                card.addView(design.text(metaParts.joinToString(" · "), TypeStyle.BodySmall, p.onSurfaceVariant),
+                    design.lp(top = Space.XS))
+
+                val rowActions = FlowLayout(this, design.dp(Space.XS), 0)
+                if (mode == SslCore.MODE_SELF_SIGNED || mode == SslCore.MODE_LETSENCRYPT) {
+                    rowActions.addView(design.button(getString(R.string.ssl_action_renew), ButtonKind.Tonal, Icon.Refresh) {
+                        val ctxApp = applicationContext
+                        Thread({
+                            val res = SslManager(ctxApp, Paths(ctxApp)).renew(id)
+                            ui.post {
+                                if (res.status == 200) design.snackbar(getString(R.string.ssl_renewed))
+                                else design.snackbar(getString(R.string.ssl_error_prefix, sslErrorText(res)))
+                                bind()
+                            }
+                        }, "ssl-renew").apply { isDaemon = true; start() }
+                    })
+                }
+                val fp = info?.optString("fingerprint").orEmpty()
+                if (fp.isNotEmpty()) {
+                    rowActions.addView(design.button(getString(R.string.ssl_action_copy_fp), ButtonKind.Outlined, Icon.Copy) {
+                        design.copy(domain, fp, host = s.frame)
+                        s.snackbar(getString(R.string.ssl_fp_copied))
+                    })
+                }
+                rowActions.addView(design.button(getString(R.string.ssl_action_delete), ButtonKind.DangerText, Icon.Trash) {
+                    design.confirm(
+                        getString(R.string.ssl_delete_title, domain),
+                        getString(R.string.ssl_delete_body),
+                        getString(R.string.ssl_action_delete),
+                        destructive = true,
+                    ) {
+                        val res = manager.delete(id)
+                        if (res.status == 200) design.snackbar(getString(R.string.ssl_deleted))
+                        else design.snackbar(getString(R.string.ssl_error_prefix, sslErrorText(res)))
+                        bind()
+                    }
+                })
+                card.addView(rowActions, design.lp(top = Space.SM))
+                s.body.addView(card, design.lp(top = Space.SM))
+            }
+        }
+
+        s.body.addView(design.button(getString(R.string.ssl_action_open_dashboard), ButtonKind.Outlined, Icon.OpenExternal) {
+            DashboardActivity.open(this, "settings")
+        }, design.lp(top = Space.MD))
+        s.done()
+        s.show()
+    }
+
+    private fun sslSelfSignedSheet() = editor(
+        getString(R.string.ssl_new_self_signed),
+        getString(R.string.ssl_sheet_body),
+        action = getString(R.string.ssl_generate_action),
+    ) { s ->
+        val domains = design.field(s.body, getString(R.string.ssl_domains_label), "homedroid.local, localhost",
+            supporting = getString(R.string.ssl_domains_support))
+        val ips = design.field(s.body, getString(R.string.ssl_ips_label),
+            (listOf("127.0.0.1") + Device.localIps()).distinct().joinToString(", "),
+            supporting = getString(R.string.ssl_ips_support))
+        val validity = design.field(s.body, getString(R.string.ssl_validity_label),
+            SslCore.DEFAULT_SELF_SIGNED_DAYS.toString(), numeric = true,
+            supporting = getString(R.string.ssl_validity_support))
+        var selectedAlg = "EC"
+        s.body.addView(design.text(getString(R.string.ssl_key_alg_label), TypeStyle.LabelLarge, p.onSurfaceVariant),
+            design.lp(top = Space.SM))
+        s.body.addView(design.segmented(listOf(getString(R.string.ssl_alg_ec), getString(R.string.ssl_alg_rsa)), 0) { i ->
+            selectedAlg = if (i == 0) "EC" else "RSA"
+        }.view, design.lp(top = Space.XS))
+        var isCa = false
+        s.body.addView(design.switchRow(Icon.Shield, getString(R.string.ssl_is_ca_label),
+            getString(R.string.ssl_is_ca_body), false) { isCa = it }.view, design.lp(top = Space.SM))
+        var bindCaddy = false
+        val sslPort = design.field(s.body, getString(R.string.ssl_port_label), SslCore.DEFAULT_SSL_PORT.toString(), numeric = true)
+        val targetPort = design.field(s.body, getString(R.string.ssl_target_port_label), cfg.webPort.toString(), numeric = true)
+        sslPort.view.visibility = View.GONE
+        targetPort.view.visibility = View.GONE
+        s.body.addView(design.switchRow(Icon.Globe, getString(R.string.ssl_bind_caddy_label),
+            getString(R.string.ssl_bind_caddy_body), false) {
+            bindCaddy = it
+            sslPort.view.visibility = if (it) View.VISIBLE else View.GONE
+            targetPort.view.visibility = if (it) View.VISIBLE else View.GONE
+        }.view, design.lp(top = Space.XS))
+        val save: () -> Boolean = save@{
+            domains.error(null); validity.error(null); sslPort.error(null); targetPort.error(null)
+            val days = validity.value.trim().toIntOrNull()
+            if (days == null || !SslCore.validValidityDays(days)) {
+                validity.error(getString(R.string.ssl_validity_support)); return@save false
+            }
+            val sp = sslPort.value.trim().toIntOrNull()
+            val tp = targetPort.value.trim().toIntOrNull()
+            if (bindCaddy && (sp == null || !SslCore.validSslPort(sp))) {
+                sslPort.error(getString(R.string.ssl_invalid_port)); return@save false
+            }
+            if (bindCaddy && (tp == null || !SslCore.validTargetPort(tp))) {
+                targetPort.error(getString(R.string.ssl_invalid_port)); return@save false
+            }
+            val body = JSONObject()
+                .put("domains", domains.value.trim())
+                .put("sanIps", ips.value.trim())
+                .put("validityDays", days)
+                .put("keyAlgorithm", selectedAlg)
+                .put("isCa", isCa)
+                .put("bindCaddy", bindCaddy)
+                .put("sslPort", sp ?: SslCore.DEFAULT_SSL_PORT)
+                .put("targetPort", tp ?: cfg.webPort)
+            val res = SslManager(this, Paths(this)).createSelfSigned(body)
+            if (res.status == 200) {
+                design.snackbar(getString(R.string.ssl_generated)); bind(); true
+            } else {
+                domains.error(sslErrorText(res)); false
+            }
+        }
+        save
+    }
+
+    private fun sslLetsEncryptSheet() = editor(
+        getString(R.string.ssl_le_title),
+        getString(R.string.ssl_le_body),
+        action = getString(R.string.ssl_le_save_action),
+    ) { s ->
+        val domains = design.field(s.body, getString(R.string.ssl_domains_label), "",
+            supporting = getString(R.string.ssl_le_domains_support))
+        val email = design.field(s.body, getString(R.string.ssl_le_email_label), "")
+        var challenge = SslCore.CHALLENGE_HTTP
+        s.body.addView(design.text(getString(R.string.ssl_le_challenge_label), TypeStyle.LabelLarge, p.onSurfaceVariant),
+            design.lp(top = Space.SM))
+        s.body.addView(design.segmented(listOf(getString(R.string.ssl_challenge_http), getString(R.string.ssl_challenge_dns)), 0) { i ->
+            challenge = if (i == 0) SslCore.CHALLENGE_HTTP else SslCore.CHALLENGE_DNS
+        }.view, design.lp(top = Space.XS))
+        var staging = true
+        s.body.addView(design.switchRow(Icon.Shield, getString(R.string.ssl_le_staging_label),
+            getString(R.string.ssl_le_staging_body), true) { staging = it }.view, design.lp(top = Space.SM))
+        val sslPort = design.field(s.body, getString(R.string.ssl_port_label), SslCore.DEFAULT_SSL_PORT.toString(), numeric = true)
+        val targetPort = design.field(s.body, getString(R.string.ssl_target_port_label), cfg.webPort.toString(), numeric = true)
+        val save: () -> Boolean = save@{
+            domains.error(null); email.error(null); sslPort.error(null); targetPort.error(null)
+            val sp = sslPort.value.trim().toIntOrNull()
+            val tp = targetPort.value.trim().toIntOrNull()
+            if (challenge == SslCore.CHALLENGE_HTTP && (sp == null || !SslCore.validSslPort(sp))) {
+                sslPort.error(getString(R.string.ssl_invalid_port)); return@save false
+            }
+            if (challenge == SslCore.CHALLENGE_HTTP && (tp == null || !SslCore.validTargetPort(tp))) {
+                targetPort.error(getString(R.string.ssl_invalid_port)); return@save false
+            }
+            val body = JSONObject()
+                .put("domains", domains.value.trim())
+                .put("email", email.value.trim())
+                .put("challenge", challenge)
+                .put("staging", staging)
+                .put("bindCaddy", challenge == SslCore.CHALLENGE_HTTP)
+                .put("sslPort", sp ?: SslCore.DEFAULT_SSL_PORT)
+                .put("targetPort", tp ?: cfg.webPort)
+            val res = SslManager(this, Paths(this)).createLetsEncrypt(body)
+            if (res.status == 200) {
+                design.snackbar(getString(R.string.ssl_le_saved)); bind(); true
+            } else {
+                domains.error(sslErrorText(res)); false
+            }
+        }
+        save
+    }
+
+    private fun sslImportSheet() = editor(
+        getString(R.string.ssl_import_title),
+        getString(R.string.ssl_import_body),
+        action = getString(R.string.ssl_import_action),
+    ) { s ->
+        val domain = design.field(s.body, getString(R.string.ssl_import_domain_label), "")
+        val certPem = design.field(s.body, getString(R.string.ssl_cert_pem_label), "", multiline = true, mono = true)
+        val keyPem = design.field(s.body, getString(R.string.ssl_key_pem_label), "", multiline = true, mono = true)
+        val save: () -> Boolean = save@{
+            certPem.error(null); keyPem.error(null)
+            val body = JSONObject()
+                .put("domain", domain.value.trim())
+                .put("certPem", certPem.value)
+                .put("keyPem", keyPem.value)
+                .put("bindCaddy", false)
+            val res = SslManager(this, Paths(this)).importPem(body)
+            if (res.status == 200) {
+                design.snackbar(getString(R.string.ssl_imported)); bind(); true
+            } else {
+                certPem.error(sslErrorText(res)); false
+            }
+        }
+        save
+    }
+
+    private fun sslErrorText(res: Response): String = runCatching {
+        JSONObject(String(res.body, Charsets.UTF_8)).optString("error")
+    }.getOrNull().orEmpty().ifEmpty { getString(R.string.ssl_status_error) }
 
     private fun editTunnel() = editor(getString(R.string.service_cloudflare), getString(R.string.settings_tunnel_sheet_body)) { s ->
         val token = design.field(s.body, getString(R.string.settings_tunnel_token), cfg.tunnelToken, secret = true, supporting = getString(R.string.settings_tunnel_support))
