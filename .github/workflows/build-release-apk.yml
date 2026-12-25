@@ -197,10 +197,10 @@ jobs:
             Signed release build of **piDroid** (`dev.pidroid`, packaged as `pidroid-release.apk`).
 
             ### Highlights
-            - **55+ self-hosted apps & CMS** including QEMU Virtual Machines (noVNC), Teldrive (Telegram cloud storage), WooCommerce, OpenCart, Flarum, Simple Machines Forum (SMF), MyBB, Drupal, Discourse, Grav, MediaWiki, Roundcube, Kanboard, Ghost, Directus, DokuWiki, PocketBase, FreshRSS, Linkding, ntfy, Gotify, Jellyfin, and Home Assistant
-            - **Resumable OCI Layer Downloads** (HTTP Range resume fixes large image drops like Discourse 782 MB `unexpected end of stream`) and **Discourse SMTP Confirmation Fix** with bundled Sidekiq mailer worker
-            - **Smooth Start/Stop Animations & Background Protection** (ripple glow, breathing status beacon, task-removal restart alarm, and Chrome-preserving idle memory trim)
-            - **Built-in 104-Key PC Keyboard**, Gemini AI & Cloud Sync, and automatic update notifications for both debug and stable builds
+            - **77+ self-hosted apps & Matrix ecosystem** (Conduit, Synapse, Dendrite, Element Web, bridges, aaPanel, QEMU Virtual Machines with noVNC, Teldrive, WordPress, WooCommerce, OpenCart, Drupal, Discourse, MediaWiki, Ghost, Directus, Jellyfin, Home Assistant, and more)
+            - **Local SSL Certificate Manager** (self-signed EC P-256 / RSA 2048 certs with SANs, Let's Encrypt HTTP-01 / DNS-01 configuration, PEM import with key-match verification, Caddy port binding, and `0600` private-key storage)
+            - **Compatibility & Reliability Fixes** (scratch/distroless OCI support without `/bin/sh` or `/usr/bin/env` for Conduit, aaPanel `/proc/net/dev` `psutil` fallback, and multi-mirror Alpine minirootfs downloads with SHA-256 verification)
+            - **Built-in 104-Key PC Keyboard**, resumable OCI layer downloads, Gemini AI & Cloud Sync, and automatic update notifications for both debug and stable builds
 
             ### Release Details
             - Commit: `${{ github.sha }}`
