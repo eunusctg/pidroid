@@ -333,15 +333,16 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
             log(stalledReason)
             if (!sawOutput.get()) {
                 val diag = runProbe(
-                    argv = listOf("/bin/sh", "-c", "/bin/true"),
+                    argv = ProotProbeCore.FORK_CHECK_ARGV,
                     seccomp = false,
                     killOnExit = mode.killOnExit,
-                    includeEnv = false,
+                    includeEnv = true,
                     verboseLevel = 5,
                     timeoutSeconds = ProotProbeCore.DIAG_TIMEOUT_SECONDS,
                 )
                 log("Device: ${deviceSummary()}")
-                ProotProbeCore.summarizeOutput(diag.output, maxLines = 6).forEach { log("  proot: $it") }
+                ProotProbeCore.summarizeOutput(diag.output, maxLines = 12).forEach { log("  proot: $it") }
+                ProotProbeCore.diagnosticHint(diag)?.let { log("  hint: $it") }
             }
             return 124
         }
@@ -651,17 +652,41 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
             timeoutSeconds = ProotProbeCore.DIAG_TIMEOUT_SECONDS,
         )
         log?.invoke("  direct /bin/true: ${if (execOnly.ok) "ok" else ProotProbeCore.reason(execOnly)}")
-        val verbose = runProbe(
-            argv = if (execOnly.ok) listOf("/bin/sh", "-c", "/bin/true") else listOf("/bin/true"),
+        val verboseArgv = if (execOnly.ok) {
+            // BusyBox sh exec-optimizes a single command without forking; two commands force a fork/clone.
+            ProotProbeCore.FORK_CHECK_ARGV
+        } else {
+            listOf("/bin/true")
+        }
+        val forkVerbose = runProbe(
+            argv = verboseArgv,
             seccomp = false,
             killOnExit = false,
-            includeEnv = false,
+            includeEnv = true,
             verboseLevel = 5,
             timeoutSeconds = ProotProbeCore.DIAG_TIMEOUT_SECONDS,
         )
-        ProotProbeCore.summarizeOutput(verbose.output, maxLines = 8).forEach { log?.invoke("  proot: $it") }
-        ProotProbeCore.diagnosticHint(seccomp, plain, noKill, execOnly, verbose)?.let { log?.invoke("  hint: $it") }
-        throw IOException(ProotProbeCore.failureMessage(env, seccomp, plain, noKill, execOnly, verbose))
+        if (execOnly.ok) {
+            log?.invoke("  fork (/bin/true; /bin/true): ${if (forkVerbose.ok) "ok" else ProotProbeCore.reason(forkVerbose)}")
+        }
+        val diagProbe = if (execOnly.ok && forkVerbose.ok) {
+            val fullVerbose = runProbe(
+                argv = checkArgv,
+                seccomp = false,
+                killOnExit = false,
+                includeEnv = true,
+                verboseLevel = 5,
+                timeoutSeconds = ProotProbeCore.DIAG_TIMEOUT_SECONDS,
+            )
+            log?.invoke("  full check (with date): ${if (fullVerbose.ok) "ok" else ProotProbeCore.reason(fullVerbose)}")
+            fullVerbose
+        } else {
+            forkVerbose
+        }
+        ProotProbeCore.summarizeOutput(diagProbe.output, maxLines = 12).forEach { log?.invoke("  proot: $it") }
+        ProotProbeCore.diagnosticHint(seccomp, plain, noKill, execOnly, forkVerbose, diagProbe)
+            ?.let { log?.invoke("  hint: $it") }
+        throw IOException(ProotProbeCore.failureMessage(env, seccomp, plain, noKill, execOnly, diagProbe))
     }
 
     private fun arch(): String = when (File(ctx.applicationInfo.nativeLibraryDir).name) {

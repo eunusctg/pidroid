@@ -103,5 +103,8 @@ class ProotProbeCoreTest {
         val eventMsg = ProotProbeCore.classifyFailure(execOk, getEventMsg)
         assertTrue(eventMsg.contains("GETEVENTMSG"))
         assertTrue(ProotProbeCore.diagnosticHint(getEventMsg)!!.contains("proot#397"))
+
+        assertEquals(null, ProotProbeCore.diagnosticHint(execOk))
+        assertTrue(ProotProbeCore.FORK_CHECK_ARGV.last().contains(";"))
     }
 }

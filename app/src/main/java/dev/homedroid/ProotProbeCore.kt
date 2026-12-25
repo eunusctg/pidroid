@@ -20,6 +20,9 @@ object ProotProbeCore {
     /** Max idle time after output/progress has already started during an Alpine script run. */
     const val IDLE_STALL_TIMEOUT_MS = 180_000L
 
+    /** Forces BusyBox ash to fork/clone rather than exec-optimizing a single command. */
+    val FORK_CHECK_ARGV = listOf("/bin/sh", "-c", "/bin/true; /bin/true")
+
     /** Working proot execution mode discovered by probing. */
     data class Mode(
         val seccomp: Boolean,
