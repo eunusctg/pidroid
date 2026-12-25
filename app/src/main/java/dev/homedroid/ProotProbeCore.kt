@@ -40,7 +40,77 @@ object ProotProbeCore {
         val timedOut: Boolean,
         val exitCode: Int?,
         val output: String,
+        val erestartNoIntrCount: Int = 0,
+        val getEventMsgError: Boolean = false,
     )
+
+    /**
+     * Thread-safe bounded ring buffer that keeps the tail of streamed probe output
+     * while scanning every line (even lines later evicted from the tail) for known
+     * Android/Linux ptrace failure signatures.
+     */
+    class TailBuffer(private val maxBytes: Int = MAX_OUTPUT_BYTES) {
+        private val ring = ByteArray(maxBytes.coerceAtLeast(128))
+        private var writePos = 0
+        private var totalBytes = 0L
+        private val currentLine = StringBuilder()
+        private var erestartNoIntrCount = 0
+        private var getEventMsgError = false
+
+        @Synchronized
+        fun append(buf: ByteArray, offset: Int, len: Int) {
+            for (i in offset until (offset + len)) {
+                val b = buf[i]
+                ring[writePos] = b
+                writePos = (writePos + 1) % ring.size
+                totalBytes++
+                if (b == '\n'.code.toByte()) {
+                    inspectLine(currentLine.toString())
+                    currentLine.setLength(0)
+                } else if (currentLine.length < 1024) {
+                    currentLine.append((b.toInt() and 0xFF).toChar())
+                }
+            }
+        }
+
+        private fun inspectLine(line: String) {
+            if (line.contains(ERESTARTNOINTR_HEX) || line.contains("ERESTARTNOINTR")) {
+                erestartNoIntrCount++
+            }
+            if (line.contains("GETEVENTMSG")) {
+                getEventMsgError = true
+            }
+        }
+
+        @Synchronized
+        fun snapshot(): Captured {
+            if (currentLine.isNotEmpty()) {
+                inspectLine(currentLine.toString())
+                currentLine.setLength(0)
+            }
+            val size = minOf(totalBytes, ring.size.toLong()).toInt()
+            val out = ByteArray(size)
+            val start = if (totalBytes >= ring.size) writePos else 0
+            for (i in 0 until size) {
+                out[i] = ring[(start + i) % ring.size]
+            }
+            return Captured(
+                text = out.toString(Charsets.UTF_8),
+                truncated = totalBytes > ring.size,
+                erestartNoIntrCount = erestartNoIntrCount,
+                getEventMsgError = getEventMsgError,
+            )
+        }
+    }
+
+    data class Captured(
+        val text: String,
+        val truncated: Boolean,
+        val erestartNoIntrCount: Int,
+        val getEventMsgError: Boolean,
+    )
+
+    private const val ERESTARTNOINTR_HEX = "0xfffffffffffffdff"
 
     /** Returns up to [maxLines] trimmed non-empty lines from the tail of [output]. */
     fun summarizeOutput(output: String, maxLines: Int = 6, maxLineLen: Int = 180): List<String> =
@@ -58,17 +128,37 @@ object ProotProbeCore {
         else -> "failed to start"
     }
 
+    /** Optional plain-language hint explaining a recognized kernel ptrace bug. */
+    fun diagnosticHint(vararg results: ProbeResult?): String? {
+        val erestartTotal = results.filterNotNull().sumOf { it.erestartNoIntrCount }
+        if (erestartTotal >= 2) {
+            return "Detected repeated -ERESTARTNOINTR (-513, seen ${erestartTotal}x): known Linux 4.14 cgroup v2 freezer ptrace_stop() kernel bug (missing commit 05b289263772, cgroup_leave_frozen). This breaks proot, strace, and gdb; a ROM/kernel update is required."
+        }
+        if (results.any { it?.getEventMsgError == true }) {
+            return "Detected ptrace(GETEVENTMSG) error: known kernel ptrace fork-event bug (termux/proot#397). A ROM/kernel update is required."
+        }
+        return null
+    }
+
     /**
      * Classifies the failure when every proot execution mode failed or timed out,
-     * distinguishing fork/clone hangs (such as ptrace fork PID 0 bugs) from exec/loader failures.
+     * distinguishing kernel -ERESTARTNOINTR loops (#417), GETEVENTMSG bugs (#397),
+     * fork/clone hangs, and exec/loader failures.
      */
-    fun classifyFailure(execOnly: ProbeResult?, verbose: ProbeResult?): String = when {
-        execOnly?.ok == true ->
-            "proot can execute /bin/true directly, but hangs/fails when /bin/sh forks a child process (likely a kernel ptrace fork/clone issue)"
-        execOnly?.timedOut == true || verbose?.timedOut == true ->
-            "proot stalled even without forking (/bin/true timed out)"
-        else ->
-            "proot could not run Alpine commands (${reason(execOnly ?: verbose ?: ProbeResult(false, false, null, ""))})"
+    fun classifyFailure(execOnly: ProbeResult?, verbose: ProbeResult?): String {
+        val erestartCount = (execOnly?.erestartNoIntrCount ?: 0) + (verbose?.erestartNoIntrCount ?: 0)
+        return when {
+            erestartCount >= 2 ->
+                "device kernel loops on -ERESTARTNOINTR (-513, seen ${erestartCount}x) during ptrace_stop() — known Linux 4.14 cgroup v2 freezer bug (missing upstream commit 05b289263772)"
+            execOnly?.getEventMsgError == true || verbose?.getEventMsgError == true ->
+                "device kernel reports ptrace(GETEVENTMSG) error on fork/clone (known ROM kernel ptrace bug)"
+            execOnly?.ok == true ->
+                "proot can execute /bin/true directly, but hangs/fails when /bin/sh forks a child process (likely a kernel ptrace fork/clone issue)"
+            execOnly?.timedOut == true || verbose?.timedOut == true ->
+                "proot stalled even without forking (/bin/true timed out)"
+            else ->
+                "proot could not run Alpine commands (${reason(execOnly ?: verbose ?: ProbeResult(false, false, null, ""))})"
+        }
     }
 
     /** Concise single-line error message surfaced when no working proot mode was found. */

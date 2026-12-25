@@ -48,4 +48,60 @@ class ProotProbeCoreTest {
         assertTrue(msg.contains("plain ptrace: timed out"))
         assertTrue(msg.contains("no --kill-on-exit: timed out"))
     }
+
+    @Test
+    fun tailBufferRetainsTailAndScansEvictedLines() {
+        val tail = ProotProbeCore.TailBuffer(maxBytes = 128)
+        val early = (
+            "proot info: vpid 1: sysexit end: clone(0xfffffffffffffdff, 0x0)\n" +
+                "proot warning: ptrace(GETEVENTMSG): Invalid argument\n" +
+                "proot info: vpid 1: sysexit end: clone(0xfffffffffffffdff, 0x0)\n"
+            ).toByteArray(Charsets.UTF_8)
+        val filler = ("x".repeat(60) + "\n").repeat(4).toByteArray(Charsets.UTF_8)
+        val last = "FINAL_STALL_LINE\n".toByteArray(Charsets.UTF_8)
+
+        // Feed in small chunks to verify line scanning across chunk boundaries.
+        val combined = early + filler + last
+        var i = 0
+        while (i < combined.size) {
+            val len = minOf(17, combined.size - i)
+            tail.append(combined, i, len)
+            i += len
+        }
+
+        val snap = tail.snapshot()
+        assertTrue(snap.truncated)
+        assertTrue(snap.text.contains("FINAL_STALL_LINE"))
+        assertTrue(!snap.text.contains("GETEVENTMSG"))
+        assertEquals(2, snap.erestartNoIntrCount)
+        assertTrue(snap.getEventMsgError)
+    }
+
+    @Test
+    fun classifiesKernelErestartAndGetEventMsgBugs() {
+        val execOk = ProotProbeCore.ProbeResult(ok = true, timedOut = false, exitCode = 0, output = "")
+        val erestart = ProotProbeCore.ProbeResult(
+            ok = false,
+            timedOut = true,
+            exitCode = null,
+            output = "",
+            erestartNoIntrCount = 12,
+        )
+        val getEventMsg = ProotProbeCore.ProbeResult(
+            ok = false,
+            timedOut = true,
+            exitCode = null,
+            output = "",
+            getEventMsgError = true,
+        )
+
+        val erestartMsg = ProotProbeCore.classifyFailure(execOk, erestart)
+        assertTrue(erestartMsg.contains("ERESTARTNOINTR"))
+        assertTrue(erestartMsg.contains("05b289263772"))
+        assertTrue(ProotProbeCore.diagnosticHint(erestart)!!.contains("cgroup_leave_frozen"))
+
+        val eventMsg = ProotProbeCore.classifyFailure(execOk, getEventMsg)
+        assertTrue(eventMsg.contains("GETEVENTMSG"))
+        assertTrue(ProotProbeCore.diagnosticHint(getEventMsg)!!.contains("proot#397"))
+    }
 }
