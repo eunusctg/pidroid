@@ -36,14 +36,16 @@ object Services {
             path to guest
         }
         val usesStorage = svc.binds.any { it.first == "@storage" }
+        val baseEnv = image?.env ?: Alpine.BASE_ENV
         val command = alpine.daemonCommand(
             "${app.id}-${svc.name}", argv, env, binds,
             rootfs = rootfs,
             workdir = image?.workdir ?: "/root",
-            baseEnv = image?.env ?: Alpine.BASE_ENV,
+            baseEnv = baseEnv,
             sysvipc = svc.sysvipc,
         )
-        return Spec("${app.id}-${svc.name}", waitFor(storageDir.takeIf { usesStorage }, command), procEnv)
+        val specEnv = if (Alpine.findGuestEnv(rootfs) != null) procEnv else baseEnv + env + procEnv
+        return Spec("${app.id}-${svc.name}", waitFor(storageDir.takeIf { usesStorage }, command), specEnv)
     }
 
     /**

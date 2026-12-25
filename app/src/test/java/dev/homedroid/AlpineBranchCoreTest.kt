@@ -125,4 +125,13 @@ class AlpineBranchCoreTest {
         assertEquals("Alpine 3.24", AlpineBranchCore.label("3.24"))
         assertEquals("Alpine", AlpineBranchCore.label(null))
     }
+
+    @Test fun minirootfsUrlsCoverMirrorsAndHttpFallback() {
+        val urls = AlpineBranchCore.minirootfsUrls("aarch64", "3.25", "3.25.0")
+        assertTrue(urls.size >= 3)
+        assertTrue(urls.first().startsWith("https://dl-cdn.alpinelinux.org/"))
+        assertTrue(urls.any { it.startsWith("https://cdn.alpinelinux.org/v3.25/") })
+        assertTrue(urls.last().startsWith("http://"))
+        assertTrue(urls.all { it.endsWith("/alpine-minirootfs-3.25.0-aarch64.tar.gz") })
+    }
 }

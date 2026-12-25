@@ -55,6 +55,24 @@ object AlpineBranchCore {
         "x86_64" to "2ca566adec81d9e0002c2a50366c3a139236bfc9b5763165fd02809613bab568",
     )
 
+    fun minirootfsFile(arch: String, version: String = TARGET_VERSION): String =
+        "alpine-minirootfs-$version-$arch.tar.gz"
+
+    /**
+     * Ordered official mirrors for the pinned minirootfs archive. The plain-HTTP entry is last
+     * and only safe because every downloaded byte is verified against [MINIROOTFS_SHA256]
+     * before extraction.
+     */
+    fun minirootfsUrls(arch: String, branch: String = TARGET, version: String = TARGET_VERSION): List<String> {
+        val file = minirootfsFile(arch, version)
+        return listOf(
+            "https://dl-cdn.alpinelinux.org/alpine/v$branch/releases/$arch/$file",
+            "https://cdn.alpinelinux.org/v$branch/releases/$arch/$file",
+            "https://uk.alpinelinux.org/alpine/v$branch/releases/$arch/$file",
+            "http://dl-cdn.alpinelinux.org/alpine/v$branch/releases/$arch/$file",
+        )
+    }
+
     /** What [Alpine.upgradePackages] has to do before a plain package upgrade. */
     enum class Step {
         /** Already on the target branch: plain `apk upgrade`. */

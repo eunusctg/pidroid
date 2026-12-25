@@ -60,9 +60,12 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         // Root feature "disks": USB disks are mounted under this folder after modules start, so bind the folder itself.
         if (Config(ctx).rootFeatureEnabled("disks")) File(ctx.filesDir, RootDisksCore.DIR_NAME).also { it.mkdirs() }.let { addAll(listOf("-b", it.path)) }
         for ((host, guest) in binds) addAll(listOf("-b", "$host:$guest"))
-        add("/usr/bin/env")
-        add("-i")
-        for ((k, v) in baseEnv + env) add("$k=$v")
+        val envExe = findGuestEnv(rootfs)
+        if (envExe != null) {
+            add(envExe)
+            add("-i")
+            for ((k, v) in baseEnv + env) add("$k=$v")
+        }
         addAll(argv)
     }
 
@@ -131,25 +134,29 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         val firstInstall = !installed
         if (firstInstall) {
             val arch = arch()
-            val base = "https://dl-cdn.alpinelinux.org/alpine/v$BRANCH/releases/$arch/"
-            val name = "alpine-minirootfs-$VERSION-$arch.tar.gz"
-            val tgz = File(paths.tmp, name)
-            log("Downloading Alpine $VERSION ($arch)…")
-            // A reading is only recorded while a job runs; the subject names this step in the progress label.
-            download(base + name, tgz) { done, total -> Jobs.reportBytes(done, total, subject = "Alpine Linux") }
             val want = AlpineBranchCore.MINIROOTFS_SHA256[arch]
                 ?: throw IOException("no pinned Alpine checksum for $arch")
-            if (sha256(tgz) != want) {
-                tgz.delete()
-                throw IOException("Alpine download is corrupt (checksum mismatch)")
+            val name = AlpineBranchCore.minirootfsFile(arch, VERSION)
+            paths.tmp.mkdirs()
+            val tgz = File(paths.tmp, "$name.part")
+            tgz.delete()
+            log("Downloading Alpine $VERSION ($arch)…")
+            // A reading is only recorded while a job runs; the subject names this step in the progress label.
+            downloadWithFallback(AlpineBranchCore.minirootfsUrls(arch, BRANCH, VERSION), tgz, want, log) { done, total ->
+                Jobs.reportBytes(done, total, subject = "Alpine Linux")
             }
+            Jobs.clearProgress()
             log("Unpacking…")
             val partial = File(paths.root, "alpine.partial")
-            removeTree(partial)
-            partial.mkdirs()
-            // Our own extractor: Android 10's tar fails on the (impossible) chown.
-            java.util.zip.GZIPInputStream(tgz.inputStream().buffered(), 64 * 1024).use { Tar(partial).extract(it) }
-            tgz.delete()
+            try {
+                removeTree(partial)
+                partial.mkdirs()
+                // Our own extractor: Android 10's tar fails on the (impossible) chown.
+                java.util.zip.GZIPInputStream(tgz.inputStream().buffered(), 64 * 1024).use { Tar(partial).extract(it) }
+            } finally {
+                tgz.delete()
+            }
+            log("Moving Alpine into place…")
             removeTree(root)
             if (!partial.renameTo(root)) throw IOException("could not move Alpine into place")
             log("Alpine $VERSION installed")
@@ -157,6 +164,7 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         // Alpine's /media is the default media library, which shouldn't open on the empty mount
         // points the base layout ships. delete() leaves them alone once anything is inside.
         for (d in listOf("cdrom", "floppy", "usb")) File(root, "media/$d").delete()
+        if (firstInstall) log("Configuring Alpine…")
         refresh()
         // The first module install might fail after Alpine itself was unpacked.
         if (firstInstall) refreshShellRc()
@@ -483,6 +491,7 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
 
     private fun exec(argv: List<String>) {
         val p = ProcessBuilder(argv).redirectErrorStream(true).start()
+        p.outputStream.close()
         val out = p.inputStream.bufferedReader().readText()
         if (p.waitFor() != 0) throw IOException("${argv.first()} failed: $out")
     }
@@ -490,12 +499,40 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
     // rm(1) rather than File.deleteRecursively(), which would follow the rootfs's absolute
     // symlinks out into the host filesystem.
     private fun removeTree(dir: File) {
-        if (dir.exists()) exec(listOf("/system/bin/rm", "-rf", dir.path))
+        if (!dir.exists() && !isSymlink(dir)) return
+        try {
+            exec(listOf("/system/bin/rm", "-rf", dir.path))
+        } catch (_: IOException) {
+            deleteNoFollow(dir)
+        }
+    }
+
+    private fun isSymlink(f: File): Boolean =
+        java.nio.file.Files.isSymbolicLink(f.toPath())
+
+    private fun deleteNoFollow(f: File) {
+        if (isSymlink(f)) { f.delete(); return }
+        if (f.isDirectory) f.listFiles()?.forEach(::deleteNoFollow)
+        f.delete()
     }
 
     companion object {
         /** proot arguments that mount the SSH [home] at /mnt/homedroid, or none. */
         fun homeBind(home: String, bind: Boolean): List<String> = if (bind) listOf("-b", "$home:/mnt/homedroid") else emptyList()
+
+        /**
+         * Path of `env` inside [rootfs] (without following symlinks out of the guest), or null
+         * for scratch/distroless images that ship no `/usr/bin/env` or `/bin/env`.
+         */
+        fun findGuestEnv(rootfs: File): String? {
+            for (rel in listOf("usr/bin/env", "bin/env")) {
+                val p = File(rootfs, rel).toPath()
+                if (java.nio.file.Files.exists(p, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                    return "/$rel"
+                }
+            }
+            return null
+        }
 
         private const val BRANCH = AlpineBranchCore.TARGET
         private const val VERSION = AlpineBranchCore.TARGET_VERSION
@@ -546,43 +583,93 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         )
 
 
-        private fun download(url: String, dest: File, onProgress: ((done: Long, total: Long?) -> Unit)? = null) {
+        private fun downloadWithFallback(
+            urls: List<String>,
+            dest: File,
+            expectedSha256: String,
+            log: (String) -> Unit,
+            onProgress: ((done: Long, total: Long?) -> Unit)? = null,
+        ) {
+            var lastError: IOException? = null
+            urls.forEachIndexed { index, url ->
+                if (index > 0) log("Retrying Alpine download from ${URL(url).host}…")
+                try {
+                    val actual = download(url, dest, onProgress)
+                    if (actual != expectedSha256) {
+                        dest.delete()
+                        throw IOException("Alpine download from ${URL(url).host} failed checksum verification")
+                    }
+                    return
+                } catch (e: IOException) {
+                    dest.delete()
+                    lastError = e
+                    log("  download failed from ${URL(url).host}: ${e.message ?: e.javaClass.simpleName}")
+                }
+            }
+            throw lastError ?: IOException("Could not download Alpine Linux")
+        }
+
+        private fun download(
+            url: String,
+            dest: File,
+            onProgress: ((done: Long, total: Long?) -> Unit)? = null,
+        ): String {
             val conn = open(url)
-            val total = conn.contentLengthLong.takeIf { it > 0 }
-            conn.inputStream.use { input ->
-                dest.outputStream().use { out ->
-                    val buf = ByteArray(64 * 1024)
-                    var done = 0L
-                    onProgress?.invoke(0, total)
-                    while (true) {
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        out.write(buf, 0, n)
-                        done += n
-                        onProgress?.invoke(done, total)
+            try {
+                val total = conn.contentLengthLong.takeIf { it > 0 }
+                val md = MessageDigest.getInstance("SHA-256")
+                conn.inputStream.use { input ->
+                    dest.outputStream().use { out ->
+                        val buf = ByteArray(64 * 1024)
+                        var done = 0L
+                        onProgress?.invoke(0, total)
+                        while (true) {
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            md.update(buf, 0, n)
+                            out.write(buf, 0, n)
+                            done += n
+                            onProgress?.invoke(done, total)
+                        }
                     }
                 }
+                return md.digest().joinToString("") { "%02x".format(it) }
+            } finally {
+                conn.disconnect()
             }
         }
 
-        private fun open(url: String): HttpURLConnection =
-            (URL(url).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 15_000
-                readTimeout = 60_000
-                if (responseCode != 200) throw IOException("$url: HTTP $responseCode")
-            }
-
-        private fun sha256(file: File): String {
-            val md = MessageDigest.getInstance("SHA-256")
-            file.inputStream().use { input ->
-                val buf = ByteArray(64 * 1024)
-                while (true) {
-                    val n = input.read(buf)
-                    if (n < 0) break
-                    md.update(buf, 0, n)
+        private fun open(startUrl: String): HttpURLConnection {
+            var url = URL(startUrl)
+            repeat(6) {
+                val conn = (url.openConnection() as HttpURLConnection).apply {
+                    instanceFollowRedirects = false
+                    connectTimeout = 10_000
+                    readTimeout = 20_000
+                    setRequestProperty("Accept-Encoding", "identity")
+                    setRequestProperty("Connection", "close")
+                }
+                val code = try {
+                    conn.responseCode
+                } catch (e: IOException) {
+                    conn.disconnect()
+                    throw e
+                }
+                when (code) {
+                    200 -> return conn
+                    301, 302, 303, 307, 308 -> {
+                        val loc = conn.getHeaderField("Location")
+                        conn.disconnect()
+                        if (loc.isNullOrEmpty()) throw IOException("$url: HTTP $code without Location")
+                        url = URL(url, loc)
+                    }
+                    else -> {
+                        conn.disconnect()
+                        throw IOException("$url: HTTP $code")
+                    }
                 }
             }
-            return md.digest().joinToString("") { "%02x".format(it) }
+            throw IOException("$startUrl: too many redirects")
         }
     }
 }

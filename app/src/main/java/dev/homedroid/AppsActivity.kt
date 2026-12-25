@@ -1585,7 +1585,9 @@ class AppsActivity : MobileActivity() {
 
     /** The most telling recent log line of a crash-looping daemon. */
     private fun lastError(d: Supervisor.Daemon): String {
-        val lines = d.log.tail(40).filterNot { it.startsWith("! ") || it.startsWith("proot ") || it.startsWith("   at ") }
+        val lines = d.log.tail(40).filterNot {
+            it.startsWith("! ") || it.startsWith("proot info:") || it.startsWith("proot warning:") || it.startsWith("   at ")
+        }
         return lines.lastOrNull { ERROR.containsMatchIn(it) } ?: lines.lastOrNull().orEmpty()
     }
 
