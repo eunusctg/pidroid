@@ -38,9 +38,14 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         baseEnv: Map<String, String> = BASE_ENV,
         sysvipc: Boolean = false,
         bindHome: Boolean = false,
+        killOnExit: Boolean = cachedProotMode?.killOnExit ?: true,
+        includeEnv: Boolean = true,
     ): List<String> = buildList {
         add(paths.exe("proot"))
-        addAll(listOf("-0", "--link2symlink", "--kill-on-exit", "-r", rootfs.path, "-w", workdir))
+        add("-0")
+        add("--link2symlink")
+        if (killOnExit) add("--kill-on-exit")
+        addAll(listOf("-r", rootfs.path, "-w", workdir))
         if (sysvipc) add("--sysvipc")
         for (bind in BINDS) addAll(listOf("-b", bind))
         // Android hides these from apps; programs that read them get plausible stand-ins.
@@ -60,11 +65,13 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         // Root feature "disks": USB disks are mounted under this folder after modules start, so bind the folder itself.
         if (Config(ctx).rootFeatureEnabled("disks")) File(ctx.filesDir, RootDisksCore.DIR_NAME).also { it.mkdirs() }.let { addAll(listOf("-b", it.path)) }
         for ((host, guest) in binds) addAll(listOf("-b", "$host:$guest"))
-        val envExe = findGuestEnv(rootfs)
-        if (envExe != null) {
-            add(envExe)
-            add("-i")
-            for ((k, v) in baseEnv + env) add("$k=$v")
+        if (includeEnv) {
+            val envExe = findGuestEnv(rootfs)
+            if (envExe != null) {
+                add(envExe)
+                add("-i")
+                for ((k, v) in baseEnv + env) add("$k=$v")
+            }
         }
         addAll(argv)
     }
@@ -103,11 +110,12 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
 
     /** Environment for the proot process itself. */
     fun processEnv(log: ((String) -> Unit)? = null): Map<String, String> = buildMap {
+        val mode = cachedProotMode ?: probeProot(log)
         paths.tmp.mkdirs()
         put("PROOT_LOADER", paths.exe("proot-loader"))
         File(paths.exe("proot-loader32")).takeIf { it.exists() }?.let { put("PROOT_LOADER_32", it.path) }
         put("PROOT_TMP_DIR", paths.tmp.path)
-        if (!seccompWorks(log)) put("PROOT_NO_SECCOMP", "1")
+        if (!mode.seccomp) put("PROOT_NO_SECCOMP", "1")
     }
 
     /** One-line shell command that opens a login shell in Alpine, for the `alpine` alias. */
@@ -171,6 +179,8 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         if (firstInstall) {
             refreshShellRc(log)
             log("Alpine ready")
+        } else if (cachedProotMode == null) {
+            probeProot(log)
         }
     }
 
@@ -265,12 +275,14 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         progress: Boolean = false,
         binds: List<Pair<String, String>> = emptyList(),
     ): Int {
+        val mode = cachedProotMode ?: probeProot(log)
         val argv = listOf("/bin/sh", "-euc", script)
-        val cmd = if (!progress) command(argv, env, binds) else command(
+        val cmd = if (!progress) command(argv, env, binds, killOnExit = mode.killOnExit) else command(
             argv,
             env + (JobProgressCore.SHIM_ENV to "1"),
             binds,
             baseEnv = BASE_ENV + ("PATH" to JobProgressCore.SHIM_DIR + ":" + BASE_ENV.getValue("PATH")),
+            killOnExit = mode.killOnExit,
         )
         val sink: (String) -> Unit = if (!progress) log else { line ->
             val update = if (line.length < 80) JobProgressCore.parseLine(line) else null
@@ -279,11 +291,62 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         val pb = ProcessBuilder(cmd)
             .directory(paths.home)
             .redirectErrorStream(true)
-        pb.environment().putAll(processEnv())
+        pb.environment().putAll(processEnv(log))
         val p = pb.start()
-        p.outputStream.close()
-        p.inputStream.bufferedReader().forEachLine(sink)
-        return p.waitFor()
+        runCatching { p.outputStream.close() }
+        val startMs = System.currentTimeMillis()
+        val lastActivityMs = java.util.concurrent.atomic.AtomicLong(startMs)
+        val sawOutput = java.util.concurrent.atomic.AtomicBoolean(false)
+        val reader = Thread {
+            runCatching {
+                p.inputStream.bufferedReader().useLines { lines ->
+                    lines.forEach { line ->
+                        sawOutput.set(true)
+                        lastActivityMs.set(System.currentTimeMillis())
+                        sink(line)
+                    }
+                }
+            }
+        }.apply {
+            isDaemon = true
+            name = "alpine-run-reader"
+            start()
+        }
+        var stalledReason: String? = null
+        while (!p.waitFor(2, java.util.concurrent.TimeUnit.SECONDS)) {
+            val now = System.currentTimeMillis()
+            val idleMs = now - lastActivityMs.get()
+            if (!sawOutput.get() && idleMs >= ProotProbeCore.INITIAL_SILENCE_TIMEOUT_MS) {
+                stalledReason = "Timed out waiting for proot output (${idleMs / 1000}s)"
+                break
+            }
+            if (sawOutput.get() && idleMs >= ProotProbeCore.IDLE_STALL_TIMEOUT_MS) {
+                stalledReason = "Command stalled with no output for ${idleMs / 1000}s"
+                break
+            }
+        }
+        if (stalledReason != null) {
+            p.destroyForcibly()
+            runCatching { p.waitFor(500, java.util.concurrent.TimeUnit.MILLISECONDS) }
+            reader.interrupt()
+            runCatching { reader.join(300) }
+            log(stalledReason)
+            if (!sawOutput.get()) {
+                val diag = runProbe(
+                    argv = listOf("/bin/sh", "-c", "/bin/true"),
+                    seccomp = false,
+                    killOnExit = mode.killOnExit,
+                    includeEnv = false,
+                    verboseLevel = 5,
+                    timeoutSeconds = ProotProbeCore.DIAG_TIMEOUT_SECONDS,
+                )
+                log("Device: ${deviceSummary()}")
+                ProotProbeCore.summarizeOutput(diag.output, maxLines = 6).forEach { log("  proot: $it") }
+            }
+            return 124
+        }
+        runCatching { reader.join(1000) }
+        return p.exitValue()
     }
 
     /**
@@ -469,41 +532,56 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
      * asks for the time with syscalls the phone may answer wrongly (#258), and the plain ptrace
      * mode is the one where proot answers them itself before the phone's policy sees them.
      */
-    private fun seccompWorks(log: ((String) -> Unit)? = null): Boolean {
-        cachedSeccomp?.let { return it }
-        log?.invoke("Checking proot compatibility…")
+    private fun deviceSummary(): String {
+        val abi = runCatching { arch() }.getOrDefault(File(ctx.applicationInfo.nativeLibraryDir).name)
+        val kernel = System.getProperty("os.version").orEmpty().ifBlank { "unknown" }
+        return "Android ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT}, $abi, kernel $kernel)"
+    }
+
+    private fun runProbe(
+        argv: List<String>,
+        seccomp: Boolean,
+        killOnExit: Boolean,
+        includeEnv: Boolean = true,
+        verboseLevel: Int? = null,
+        timeoutSeconds: Long = ProotProbeCore.PROBE_TIMEOUT_SECONDS,
+    ): ProotProbeCore.ProbeResult {
         var timedOut = false
-        val ok = try {
+        var exitCode: Int? = null
+        val captured = java.io.ByteArrayOutputStream()
+        try {
             paths.tmp.mkdirs()
             paths.home.mkdirs()
-            val pb = ProcessBuilder(command(listOf("/bin/sh", "-c", "/bin/true; /bin/true; date +%s")))
-                .directory(paths.home).redirectErrorStream(true)
+            val pb = ProcessBuilder(command(argv, killOnExit = killOnExit, includeEnv = includeEnv))
+                .directory(paths.home)
+                .redirectErrorStream(true)
             pb.environment()["PROOT_LOADER"] = paths.exe("proot-loader")
             File(paths.exe("proot-loader32")).takeIf { it.exists() }?.let {
                 pb.environment()["PROOT_LOADER_32"] = it.path
             }
             pb.environment()["PROOT_TMP_DIR"] = paths.tmp.path
+            if (!seccomp) pb.environment()["PROOT_NO_SECCOMP"] = "1"
+            if (verboseLevel != null) pb.environment()["PROOT_VERBOSE"] = verboseLevel.toString()
             val p = pb.start()
             runCatching { p.outputStream.close() }
-            val captured = java.io.ByteArrayOutputStream()
             val reader = Thread {
                 runCatching {
                     val buf = ByteArray(1024)
                     p.inputStream.use { input ->
-                        while (captured.size() < AlpineClockCore.PROBE_MAX_OUTPUT_BYTES) {
+                        while (captured.size() < ProotProbeCore.MAX_OUTPUT_BYTES) {
                             val n = input.read(buf)
                             if (n < 0) break
-                            val keep = minOf(n, AlpineClockCore.PROBE_MAX_OUTPUT_BYTES - captured.size())
+                            val keep = minOf(n, ProotProbeCore.MAX_OUTPUT_BYTES - captured.size())
                             captured.write(buf, 0, keep)
                         }
                     }
                 }
             }.apply {
                 isDaemon = true
-                name = "proot-seccomp-probe"
+                name = "proot-probe-reader"
                 start()
             }
-            val finished = p.waitFor(AlpineClockCore.PROBE_TIMEOUT_SECONDS, java.util.concurrent.TimeUnit.SECONDS)
+            val finished = p.waitFor(timeoutSeconds, java.util.concurrent.TimeUnit.SECONDS)
             if (!finished) {
                 timedOut = true
                 p.destroyForcibly()
@@ -511,20 +589,71 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
                 reader.interrupt()
             }
             runCatching { reader.join(250) }
-            val exitCode = if (finished) runCatching { p.exitValue() }.getOrNull() else null
-            val out = captured.toString(Charsets.UTF_8.name())
-            AlpineClockCore.shouldUseSeccomp(exitCode, timedOut, out, System.currentTimeMillis())
-        } catch (_: Exception) {
-            false
-        }
-        if (!ok) {
-            log?.invoke(
-                if (timedOut) "proot seccomp probe timed out; using compatibility mode"
-                else "proot seccomp probe failed; using compatibility mode"
+            exitCode = if (finished) runCatching { p.exitValue() }.getOrNull() else null
+        } catch (e: Exception) {
+            return ProotProbeCore.ProbeResult(
+                ok = false,
+                timedOut = false,
+                exitCode = null,
+                output = e.message ?: e.javaClass.simpleName,
             )
         }
-        cachedSeccomp = ok
-        return ok
+        val out = captured.toString(Charsets.UTF_8.name())
+        val isClockProbe = argv.lastOrNull()?.contains("date +%s") == true
+        val ok = if (isClockProbe) {
+            AlpineClockCore.shouldUseSeccomp(exitCode, timedOut, out, System.currentTimeMillis())
+        } else {
+            !timedOut && exitCode == 0
+        }
+        return ProotProbeCore.ProbeResult(ok = ok, timedOut = timedOut, exitCode = exitCode, output = out)
+    }
+
+    private fun probeProot(log: ((String) -> Unit)? = null): ProotProbeCore.Mode {
+        cachedProotMode?.let { return it }
+        log?.invoke("Checking proot compatibility…")
+        val checkArgv = listOf("/bin/sh", "-c", "/bin/true; /bin/true; date +%s")
+
+        val seccomp = runProbe(checkArgv, seccomp = true, killOnExit = true)
+        if (seccomp.ok) {
+            return ProotProbeCore.Mode(seccomp = true, killOnExit = true).also { cachedProotMode = it }
+        }
+        log?.invoke("proot seccomp probe ${ProotProbeCore.reason(seccomp)}; testing compatibility mode…")
+        ProotProbeCore.summarizeOutput(seccomp.output, maxLines = 3).forEach { log?.invoke("  proot: $it") }
+
+        val plain = runProbe(checkArgv, seccomp = false, killOnExit = true)
+        if (plain.ok) {
+            log?.invoke("Compatibility mode (plain ptrace) ready")
+            return ProotProbeCore.Mode(seccomp = false, killOnExit = true).also { cachedProotMode = it }
+        }
+        log?.invoke("proot plain ptrace probe ${ProotProbeCore.reason(plain)}; testing without --kill-on-exit…")
+        ProotProbeCore.summarizeOutput(plain.output, maxLines = 3).forEach { log?.invoke("  proot: $it") }
+
+        val noKill = runProbe(checkArgv, seccomp = false, killOnExit = false)
+        if (noKill.ok) {
+            log?.invoke("Compatibility mode (plain ptrace, no kill-on-exit) ready")
+            return ProotProbeCore.Mode(seccomp = false, killOnExit = false).also { cachedProotMode = it }
+        }
+
+        // All modes failed: capture fork-vs-exec and verbose proot diagnostics, then fail fast.
+        val env = deviceSummary()
+        log?.invoke("Running proot diagnostics on $env…")
+        val execOnly = runProbe(
+            argv = listOf("/bin/true"),
+            seccomp = false,
+            killOnExit = false,
+            timeoutSeconds = ProotProbeCore.DIAG_TIMEOUT_SECONDS,
+        )
+        log?.invoke("  direct /bin/true: ${if (execOnly.ok) "ok" else ProotProbeCore.reason(execOnly)}")
+        val verbose = runProbe(
+            argv = if (execOnly.ok) listOf("/bin/sh", "-c", "/bin/true") else listOf("/bin/true"),
+            seccomp = false,
+            killOnExit = false,
+            includeEnv = false,
+            verboseLevel = 5,
+            timeoutSeconds = ProotProbeCore.DIAG_TIMEOUT_SECONDS,
+        )
+        ProotProbeCore.summarizeOutput(verbose.output, maxLines = 8).forEach { log?.invoke("  proot: $it") }
+        throw IOException(ProotProbeCore.failureMessage(env, seccomp, plain, noKill, execOnly, verbose))
     }
 
     private fun arch(): String = when (File(ctx.applicationInfo.nativeLibraryDir).name) {
@@ -605,7 +734,7 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         private const val VERSION = AlpineBranchCore.TARGET_VERSION
 
         @Volatile
-        private var cachedSeccomp: Boolean? = null
+        private var cachedProotMode: ProotProbeCore.Mode? = null
 
         private val ANDROID_CA_DIRS = listOf("/apex/com.android.conscrypt/cacerts", "/system/etc/security/cacerts")
         private val BINDS = listOf("/dev", "/proc", "/sys")

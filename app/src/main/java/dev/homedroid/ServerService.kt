@@ -875,6 +875,7 @@ class ServerService : Service() {
             }
             alpine.prepareRootfs(dir)
         }
+        Jobs.line("Installing Alpine packages for ${app.name}…")
         val rc = alpine.run(app.install, Jobs::line, progress = true)
         if (rc == 0) apps.markInstalled(app, true)
         return if (rc == 0) null else "install script exited with $rc"
