@@ -102,29 +102,30 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
     )
 
     /** Environment for the proot process itself. */
-    fun processEnv(): Map<String, String> = buildMap {
+    fun processEnv(log: ((String) -> Unit)? = null): Map<String, String> = buildMap {
+        paths.tmp.mkdirs()
         put("PROOT_LOADER", paths.exe("proot-loader"))
         File(paths.exe("proot-loader32")).takeIf { it.exists() }?.let { put("PROOT_LOADER_32", it.path) }
         put("PROOT_TMP_DIR", paths.tmp.path)
-        if (!seccompWorks()) put("PROOT_NO_SECCOMP", "1")
+        if (!seccompWorks(log)) put("PROOT_NO_SECCOMP", "1")
     }
 
     /** One-line shell command that opens a login shell in Alpine, for the `alpine` alias. */
-    fun shellCommand(): String = shellPrefix(listOf("/bin/sh", "-l"))
+    fun shellCommand(log: ((String) -> Unit)? = null): String = shellPrefix(listOf("/bin/sh", "-l"), log)
 
     /**
      * Shell command prefix that runs a program inside Alpine; append the program and its
      * arguments. Uses shell assignment prefixes, not env(1): the APK path contains "==", which
      * env would mistake for another NAME=VALUE pair.
      */
-    fun shellPrefix(argv: List<String> = emptyList()): String {
-        val env = processEnv().entries.joinToString(" ") { "${it.key}=${it.value}" }
+    fun shellPrefix(argv: List<String> = emptyList(), log: ((String) -> Unit)? = null): String {
+        val env = processEnv(log).entries.joinToString(" ") { "${it.key}=${it.value}" }
         return "$env " + command(argv, bindHome = true).joinToString(" ")
     }
 
     /** Updates the startup file read by new Terminal and SSH sessions. */
-    fun refreshShellRc() {
-        if (installed) paths.writeShellRc(shellCommand(), shellPrefix())
+    fun refreshShellRc(log: ((String) -> Unit)? = null) {
+        if (installed) paths.writeShellRc(shellCommand(log), shellPrefix(log = log))
         else paths.writeShellRc(null, null)
     }
 
@@ -167,7 +168,10 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         if (firstInstall) log("Configuring Alpine…")
         refresh()
         // The first module install might fail after Alpine itself was unpacked.
-        if (firstInstall) refreshShellRc()
+        if (firstInstall) {
+            refreshShellRc(log)
+            log("Alpine ready")
+        }
     }
 
     private val reposFile get() = File(root, "etc/apk/repositories")
@@ -465,18 +469,59 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
      * asks for the time with syscalls the phone may answer wrongly (#258), and the plain ptrace
      * mode is the one where proot answers them itself before the phone's policy sees them.
      */
-    private fun seccompWorks(): Boolean {
+    private fun seccompWorks(log: ((String) -> Unit)? = null): Boolean {
         cachedSeccomp?.let { return it }
+        log?.invoke("Checking proot compatibility…")
+        var timedOut = false
         val ok = try {
+            paths.tmp.mkdirs()
+            paths.home.mkdirs()
             val pb = ProcessBuilder(command(listOf("/bin/sh", "-c", "/bin/true; /bin/true; date +%s")))
                 .directory(paths.home).redirectErrorStream(true)
             pb.environment()["PROOT_LOADER"] = paths.exe("proot-loader")
+            File(paths.exe("proot-loader32")).takeIf { it.exists() }?.let {
+                pb.environment()["PROOT_LOADER_32"] = it.path
+            }
             pb.environment()["PROOT_TMP_DIR"] = paths.tmp.path
             val p = pb.start()
-            val out = String(p.inputStream.readBytes())
-            AlpineClockCore.probePassed(p.waitFor(), out, System.currentTimeMillis())
-        } catch (_: IOException) {
+            runCatching { p.outputStream.close() }
+            val captured = java.io.ByteArrayOutputStream()
+            val reader = Thread {
+                runCatching {
+                    val buf = ByteArray(1024)
+                    p.inputStream.use { input ->
+                        while (captured.size() < AlpineClockCore.PROBE_MAX_OUTPUT_BYTES) {
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            val keep = minOf(n, AlpineClockCore.PROBE_MAX_OUTPUT_BYTES - captured.size())
+                            captured.write(buf, 0, keep)
+                        }
+                    }
+                }
+            }.apply {
+                isDaemon = true
+                name = "proot-seccomp-probe"
+                start()
+            }
+            val finished = p.waitFor(AlpineClockCore.PROBE_TIMEOUT_SECONDS, java.util.concurrent.TimeUnit.SECONDS)
+            if (!finished) {
+                timedOut = true
+                p.destroyForcibly()
+                runCatching { p.waitFor(250, java.util.concurrent.TimeUnit.MILLISECONDS) }
+                reader.interrupt()
+            }
+            runCatching { reader.join(250) }
+            val exitCode = if (finished) runCatching { p.exitValue() }.getOrNull() else null
+            val out = captured.toString(Charsets.UTF_8.name())
+            AlpineClockCore.shouldUseSeccomp(exitCode, timedOut, out, System.currentTimeMillis())
+        } catch (_: Exception) {
             false
+        }
+        if (!ok) {
+            log?.invoke(
+                if (timedOut) "proot seccomp probe timed out; using compatibility mode"
+                else "proot seccomp probe failed; using compatibility mode"
+            )
         }
         cachedSeccomp = ok
         return ok
@@ -489,11 +534,33 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         else -> throw IOException("unsupported CPU: ${ctx.applicationInfo.nativeLibraryDir}")
     }
 
-    private fun exec(argv: List<String>) {
+    private fun exec(argv: List<String>, timeoutSeconds: Long = 30L) {
         val p = ProcessBuilder(argv).redirectErrorStream(true).start()
         p.outputStream.close()
-        val out = p.inputStream.bufferedReader().readText()
-        if (p.waitFor() != 0) throw IOException("${argv.first()} failed: $out")
+        val captured = StringBuilder()
+        val reader = Thread {
+            runCatching {
+                p.inputStream.bufferedReader().use { r ->
+                    val buf = CharArray(1024)
+                    while (captured.length < 16 * 1024) {
+                        val n = r.read(buf)
+                        if (n < 0) break
+                        captured.append(buf, 0, minOf(n, 16 * 1024 - captured.length))
+                    }
+                }
+            }
+        }.apply {
+            isDaemon = true
+            start()
+        }
+        val finished = p.waitFor(timeoutSeconds, java.util.concurrent.TimeUnit.SECONDS)
+        if (!finished) {
+            p.destroyForcibly()
+            reader.interrupt()
+            throw IOException("${argv.first()} timed out after ${timeoutSeconds}s")
+        }
+        runCatching { reader.join(250) }
+        if (p.exitValue() != 0) throw IOException("${argv.first()} failed: $captured")
     }
 
     // rm(1) rather than File.deleteRecursively(), which would follow the rootfs's absolute

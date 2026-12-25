@@ -48,4 +48,13 @@ class AlpineClockCoreTest {
         assertFalse(AlpineClockCore.probePassed(0, "9248423356800\n", now))
         assertFalse(AlpineClockCore.probePassed(0, "", now))
     }
+
+    @Test
+    fun timeoutOrMissingExitFallsBackToPlainPtrace() {
+        val good = "${now / 1000}\n"
+        assertTrue(AlpineClockCore.shouldUseSeccomp(0, timedOut = false, good, now))
+        assertFalse(AlpineClockCore.shouldUseSeccomp(0, timedOut = true, good, now))
+        assertFalse(AlpineClockCore.shouldUseSeccomp(null, timedOut = false, good, now))
+        assertFalse(AlpineClockCore.shouldUseSeccomp(137, timedOut = false, good, now))
+    }
 }

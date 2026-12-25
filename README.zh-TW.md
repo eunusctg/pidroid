@@ -1,5 +1,7 @@
 # PiDroid：讓舊 Android 手機變成家用伺服器
 
+> **說明：** **PiDroid** 與 Raspberry Pi 或數學符號 pi 無關，亦無任何隸屬或合作關係。
+
 **[English](README.md) | [العربية](README.ar.md) | 繁體中文（台灣）**
 
 [![版本](https://img.shields.io/github/v/release/sudiptacmd/homedroid?include_prereleases&label=release&color=2ea043)](https://github.com/eunusctg/pidroid/releases)

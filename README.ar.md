@@ -9,6 +9,8 @@
 
 # PiDroid: حوّل هاتفك القديم إلى خادم منزلي
 
+> **ملاحظة:** لا يرتبط **PiDroid** بـ Raspberry Pi أو بالرمز الرياضي pi وليس تابعًا لهما.
+
 [![Release](https://img.shields.io/github/v/release/sudiptacmd/homedroid?include_prereleases&label=release&color=2ea043)](https://github.com/eunusctg/pidroid/releases)
 [![Build](https://img.shields.io/github/actions/workflow/status/sudiptacmd/homedroid/build.yml?branch=main)](https://github.com/eunusctg/pidroid/actions/workflows/build.yml)
 [![GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-3ddc84)](LICENSE)

@@ -51,28 +51,31 @@ class OnboardingActivity : Activity() {
     companion object {
         const val EXTRA_SKIP_TO_PERMISSIONS = "skip_to_permissions"
         const val EXTRA_SKIP_PRELOAD = "skip_preload"
+        const val EXTRA_SHOW_PRELOAD = "show_preload"
 
         private const val REQ_CAMERA_MIC = 101
         private const val REQ_NOTIFICATIONS = 102
         private const val REQ_STORAGE_LEGACY = 103
 
-        private const val BG_NAVY = 0xFF0B1425.toInt()
-        private const val CARD_BG = 0xFF132038.toInt()
-        private const val CARD_STROKE = 0xFF223556.toInt()
+        private const val BG_NAVY = 0xFF0D182A.toInt()
+        private const val BG_DEEP = 0xFF08111F.toInt()
+        private const val CARD_BG = 0xFF111E33.toInt()
+        private const val CARD_STROKE = 0xFF213554.toInt()
         private const val WARN_BG = 0xFF2B2111.toInt()
         private const val WARN_STROKE = 0xFFF59E0B.toInt()
         private const val WARN_TEXT = 0xFFFCD34D.toInt()
         private const val EMERALD = 0xFF2CE5B5.toInt()
-        private const val EMERALD_DARK = 0xFF06231C.toInt()
+        private const val EMERALD_DARK = 0xFF05221B.toInt()
         private const val EMERALD_SOFT = 0x262CE5B5
         private const val CYAN = 0xFF38BDF8.toInt()
         private const val INK = 0xFFF0F6FC.toInt()
         private const val INK_SOFT = 0xFF94A3B8.toInt()
 
-        fun open(ctx: Context, skipToPermissions: Boolean = false) {
+        fun open(ctx: Context, skipToPermissions: Boolean = false, showPreload: Boolean = false) {
             runCatching {
                 ctx.startActivity(Intent(ctx, OnboardingActivity::class.java).apply {
                     putExtra(EXTRA_SKIP_TO_PERMISSIONS, skipToPermissions)
+                    putExtra(EXTRA_SHOW_PRELOAD, showPreload)
                 })
             }.onFailure {
                 android.util.Log.e("PiDroid", "Failed to open OnboardingActivity", it)
@@ -140,7 +143,12 @@ class OnboardingActivity : Activity() {
             Slide(3, getString(R.string.onboarding_s4_badge), getString(R.string.onboarding_s4_title), getString(R.string.onboarding_s4_body)),
         )
 
-        rootFrame = FrameLayout(this).apply { setBackgroundColor(BG_NAVY) }
+        rootFrame = FrameLayout(this).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(BG_NAVY, BG_DEEP, BG_NAVY),
+            )
+        }
         tutorialWrap = buildTutorialView()
         permissionsWrap = buildPermissionsView()
         rootFrame.addView(tutorialWrap, FrameLayout.LayoutParams(-1, -1))
@@ -170,6 +178,14 @@ class OnboardingActivity : Activity() {
         }
 
         if (showingPermissions) showPermissions(animate = false) else showSlide(currentSlide, direction = 0)
+
+        if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_SHOW_PRELOAD, false)) {
+            runCatching {
+                PreloaderOverlay.attach(rootFrame, durationMs = 1300L) {}
+            }.onFailure {
+                android.util.Log.e("PiDroid", "PreloaderOverlay failed on onboarding", it)
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -208,19 +224,24 @@ class OnboardingActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             layoutParams = LinearLayout.LayoutParams(-1, dp(52))
         }
+        val miniLogoFrame = FrameLayout(this@OnboardingActivity).apply {
+            background = shape(BG_NAVY, 10f, CARD_STROKE, 1f)
+            setPadding(dp(2), dp(2), dp(2), dp(2))
+            layoutParams = LinearLayout.LayoutParams(dp(36), dp(36))
+        }
         val miniLogo = ImageView(this@OnboardingActivity).apply {
             runCatching { setImageResource(R.drawable.pidroid_emblem) }
             scaleType = ImageView.ScaleType.CENTER_CROP
             contentDescription = getString(R.string.app_name)
             outlineProvider = object : ViewOutlineProvider() {
                 override fun getOutline(v: View, o: Outline) {
-                    if (v.width > 0 && v.height > 0) o.setRoundRect(0, 0, v.width, v.height, dpf(9f))
+                    if (v.width > 0 && v.height > 0) o.setRoundRect(0, 0, v.width, v.height, dpf(8f))
                 }
             }
             clipToOutline = true
-            layoutParams = LinearLayout.LayoutParams(dp(34), dp(34))
         }
-        topBar.addView(miniLogo)
+        miniLogoFrame.addView(miniLogo, FrameLayout.LayoutParams(-1, -1))
+        topBar.addView(miniLogoFrame)
         topBar.addView(TextView(this@OnboardingActivity).apply {
             textSize = 18f
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
@@ -335,6 +356,11 @@ class OnboardingActivity : Activity() {
         val art = SlideArtView(this, slide.artKind)
         artFrame.addView(art, FrameLayout.LayoutParams(-1, -1))
         if (slide.artKind == 0) {
+            val emblemFrame = FrameLayout(this).apply {
+                background = shape(BG_NAVY, 30f, 0x382CE5B5, 1.5f)
+                setPadding(dp(4), dp(4), dp(4), dp(4))
+                elevation = dpf(10f)
+            }
             val emblem = ImageView(this).apply {
                 runCatching { setImageResource(R.drawable.pidroid_emblem) }
                 scaleType = ImageView.ScaleType.CENTER_CROP
@@ -346,7 +372,8 @@ class OnboardingActivity : Activity() {
                 }
                 clipToOutline = true
             }
-            artFrame.addView(emblem, FrameLayout.LayoutParams(dp(116), dp(116), Gravity.CENTER))
+            emblemFrame.addView(emblem, FrameLayout.LayoutParams(-1, -1))
+            artFrame.addView(emblemFrame, FrameLayout.LayoutParams(dp(124), dp(124), Gravity.CENTER))
         }
         currentArt = art
         card.addView(artFrame)

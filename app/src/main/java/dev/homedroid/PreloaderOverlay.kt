@@ -45,7 +45,8 @@ import android.widget.TextView
  */
 object PreloaderOverlay {
     private const val TAG = "PiDroidPreload"
-    private const val BG_NAVY = 0xFF0B1425.toInt()
+    private const val BG_NAVY = 0xFF0D182A.toInt()
+    private const val BG_DEEP = 0xFF08111F.toInt()
     private const val EMERALD = 0xFF2CE5B5.toInt()
     private const val CYAN = 0xFF38BDF8.toInt()
     private const val INK = 0xFFF0F6FC.toInt()
@@ -58,7 +59,10 @@ object PreloaderOverlay {
         fun dpf(v: Float) = v * density
 
         val container = FrameLayout(ctx).apply {
-            setBackgroundColor(BG_NAVY)
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(BG_NAVY, BG_DEEP, BG_NAVY),
+            )
             isClickable = true
             isFocusable = true
             elevation = dpf(32f)
@@ -74,7 +78,14 @@ object PreloaderOverlay {
         }
 
         val emblemBox = FrameLayout(ctx).apply {
-            val size = dp(124)
+            val size = dp(128)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(BG_NAVY)
+                cornerRadius = dpf(30f)
+                setStroke(dp(2).coerceAtLeast(1), 0x442CE5B5)
+            }
+            setPadding(dp(4), dp(4), dp(4), dp(4))
+            elevation = dpf(14f)
             layoutParams = LinearLayout.LayoutParams(size, size)
         }
         val logo = ImageView(ctx).apply {
@@ -84,7 +95,7 @@ object PreloaderOverlay {
             outlineProvider = object : ViewOutlineProvider() {
                 override fun getOutline(view: View, outline: Outline) {
                     if (view.width > 0 && view.height > 0) {
-                        outline.setRoundRect(0, 0, view.width, view.height, dpf(28f))
+                        outline.setRoundRect(0, 0, view.width, view.height, dpf(26f))
                     }
                 }
             }
@@ -305,7 +316,7 @@ object PreloaderOverlay {
             canvas.drawCircle(cx, cy, 138f * d, glowPaint)
             canvas.restore()
 
-            val r = 82f * d
+            val r = 86f * d
             canvas.drawCircle(cx, cy, r, trackPaint)
             rect.set(cx - r, cy - r, cx + r, cy + r)
             canvas.save()

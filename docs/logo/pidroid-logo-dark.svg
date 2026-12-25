@@ -7,16 +7,26 @@
     </linearGradient>
   </defs>
   <g transform="translate(18 14)">
-    <rect x="28" y="8" width="116" height="176" rx="24" fill="#0B1425" stroke="url(#pidroid-grad-dark)" stroke-width="6"/>
-    <rect x="70" y="16" width="32" height="5" rx="2.5" fill="#1E2D45"/>
-    <rect x="40" y="29" width="92" height="106" rx="12" fill="#0F1B30"/>
-    <text x="86" y="106" text-anchor="middle" font-family="Georgia,serif" font-size="84" font-weight="700" fill="url(#pidroid-grad-dark)">&#x03C0;</text>
-    <rect x="46" y="143" width="80" height="12" rx="4" fill="#132238" stroke="#2CE5B5" stroke-width="2"/>
-    <rect x="52" y="147" width="34" height="4" rx="2" fill="#2CE5B5"/>
-    <circle cx="102" cy="149" r="2.2" fill="#38BDF8"/><circle cx="110" cy="149" r="2.2" fill="#2CE5B5"/><circle cx="118" cy="149" r="2.2" fill="#2CE5B5"/>
-    <rect x="46" y="160" width="80" height="12" rx="4" fill="#132238" stroke="#38BDF8" stroke-width="2"/>
-    <rect x="52" y="164" width="34" height="4" rx="2" fill="#38BDF8"/>
-    <circle cx="102" cy="166" r="2.2" fill="#2CE5B5"/><circle cx="110" cy="166" r="2.2" fill="#38BDF8"/><circle cx="118" cy="166" r="2.2" fill="#38BDF8"/>
+    <rect x="28" y="8" width="116" height="176" rx="24" fill="#0D182A" stroke="url(#pidroid-grad-dark)" stroke-width="6"/>
+    <rect x="70" y="18" width="32" height="5" rx="2.5" fill="#1E2D45"/>
+    <rect x="40" y="31" width="92" height="140" rx="14" fill="#0F1B30"/>
+    <!-- Crossed network node emblem -->
+    <line x1="65" y1="53" x2="107" y2="85" stroke="url(#pidroid-grad-dark)" stroke-width="6.5" stroke-linecap="round"/>
+    <line x1="107" y1="53" x2="65" y2="85" stroke="url(#pidroid-grad-dark)" stroke-width="6.5" stroke-linecap="round"/>
+    <circle cx="65" cy="53" r="8" fill="#2CE5B5"/>
+    <circle cx="107" cy="53" r="8" fill="#38BDF8"/>
+    <circle cx="65" cy="85" r="8" fill="#2CE5B5"/>
+    <circle cx="107" cy="85" r="8" fill="#38BDF8"/>
+    <!-- Three stacked server rack blades -->
+    <rect x="49" y="106" width="74" height="16" rx="5" fill="#132238" stroke="url(#pidroid-grad-dark)" stroke-width="2.5"/>
+    <circle cx="58" cy="114" r="3.2" fill="#2CE5B5"/>
+    <circle cx="96" cy="114" r="2.6" fill="#38BDF8"/><circle cx="105" cy="114" r="2.6" fill="#2CE5B5"/><circle cx="114" cy="114" r="2.6" fill="#2CE5B5"/>
+    <rect x="49" y="128" width="74" height="16" rx="5" fill="#132238" stroke="url(#pidroid-grad-dark)" stroke-width="2.5"/>
+    <circle cx="58" cy="136" r="3.2" fill="#38BDF8"/>
+    <circle cx="96" cy="136" r="2.6" fill="#2CE5B5"/><circle cx="105" cy="136" r="2.6" fill="#38BDF8"/><circle cx="114" cy="136" r="2.6" fill="#38BDF8"/>
+    <rect x="49" y="150" width="74" height="16" rx="5" fill="#132238" stroke="url(#pidroid-grad-dark)" stroke-width="2.5"/>
+    <circle cx="58" cy="158" r="3.2" fill="#2CE5B5"/>
+    <circle cx="96" cy="158" r="2.6" fill="#38BDF8"/><circle cx="105" cy="158" r="2.6" fill="#2CE5B5"/><circle cx="114" cy="158" r="2.6" fill="#38BDF8"/>
   </g>
   <text x="198" y="128" font-family="system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="108" font-weight="800" letter-spacing="-2">
     <tspan fill="url(#pidroid-grad-dark)">Pi</tspan><tspan fill="#F0F6FC">Droid</tspan>

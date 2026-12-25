@@ -102,6 +102,15 @@ class MainActivity : MobileActivity() {
         configureAppCheck(this, intent)
         cfg = Config(this)
         Paths(this).ensure()
+        if (!cfg.onboardingDone) {
+            val showPreload = savedInstanceState == null &&
+                !intent.getBooleanExtra(OnboardingActivity.EXTRA_SKIP_PRELOAD, false)
+            OnboardingActivity.open(this, showPreload = showPreload)
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
+            finish()
+            return
+        }
         val page = design.page(MainActivity::class.java, getString(R.string.nav_overview), maxWidth = 1040)
         design.topAction(Icon.Mouse, getString(R.string.mouse_toggle)) { DashboardActivity.open(this, "ssh", showMouse = true) }
         design.topAction(Icon.Keyboard, getString(R.string.kb_toggle)) { DashboardActivity.open(this, "ssh", showKeyboard = true) }
@@ -171,22 +180,13 @@ class MainActivity : MobileActivity() {
         val skipPreload = intent.getBooleanExtra(OnboardingActivity.EXTRA_SKIP_PRELOAD, false)
         if (savedInstanceState == null && !skipPreload) {
             val contentRoot = findViewById<ViewGroup>(android.R.id.content)
-            val attached = contentRoot != null && runCatching {
-                PreloaderOverlay.attach(contentRoot) {
-                    if (!isFinishing && !isDestroyed && !cfg.onboardingDone) {
-                        OnboardingActivity.open(this)
-                    }
+            if (contentRoot != null) {
+                runCatching { PreloaderOverlay.attach(contentRoot) {} }.onFailure {
+                    android.util.Log.e("PiDroid", "PreloaderOverlay failed", it)
                 }
-            }.onFailure {
-                android.util.Log.e("PiDroid", "PreloaderOverlay failed; opening onboarding directly", it)
-            }.isSuccess
-            if (!attached && !cfg.onboardingDone) {
-                OnboardingActivity.open(this)
             }
-        } else if (!cfg.onboardingDone && savedInstanceState == null) {
-            OnboardingActivity.open(this)
         }
-        if (cfg.onboardingDone && Build.VERSION.SDK_INT >= 33 &&
+        if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
@@ -195,7 +195,9 @@ class MainActivity : MobileActivity() {
     }
 
     private fun buildHero(): View {
-        heroBg = design.shape(p.surfaceHigh, Shape.LG)
+        heroBg = design.shape(p.surfaceHigh, Shape.LG).apply {
+            setStroke(design.dp(1), p.alpha(p.onSurface, 0.08f))
+        }
         hero = design.column().apply {
             background = heroBg
             setPadding(design.dp(Space.MD), design.dp(Space.MD), design.dp(Space.MD), design.dp(Space.MD))
@@ -624,6 +626,7 @@ class MainActivity : MobileActivity() {
     }
 
     override fun onResumeUnlocked() {
+        if (isFinishing || !::cfg.isInitialized || !cfg.onboardingDone || !::status.isInitialized) return
         maybeAskInstallAccess()
         // Holding the screen on is opt-in (Settings → Display); otherwise it times out as usual.
         if (cfg.keepScreenOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -809,6 +812,7 @@ class MainActivity : MobileActivity() {
         val soft = if (on) p.alpha(p.onPrimaryContainer, 0.8f) else p.onSurfaceVariant
         fun apply(b: Int, i: Int, s: Int) {
             heroBg.setColor(b)
+            heroBg.setStroke(design.dp(1), p.alpha(i, if (on) 0.14f else 0.08f))
             heroTexts.forEach { it.setTextColor(i) }
             summary.setTextColor(s); phone.setTextColor(s); connectLabel.setTextColor(s); noAddress.setTextColor(s)
             heroIcons.forEach { it.color = s }
@@ -819,7 +823,7 @@ class MainActivity : MobileActivity() {
             design.animateColor(oldBg, bg) { heroBg.setColor(it) }
             apply(bg, ink, soft)
         }
-        connectBg.setColor(p.alpha(ink, 0.06f))
+        connectBg.setColor(p.alpha(ink, 0.07f))
         if (on) toggle.paint(p.onPrimaryContainer, p.primaryContainer) else toggle.paint(ButtonKind.Filled)
         toggle.icon = if (on) Icon.Stop else Icon.Power
     }

@@ -1287,7 +1287,10 @@ open class MobileActivity : Activity() {
         appearance = cfg.appearance
         dynamic = cfg.dynamicColor
         language = cfg.language
-        setTheme(if (MobileUi.dark(this)) R.style.AppThemeDark else R.style.AppTheme)
+        setTheme(
+            if (MobileUi.dark(this) || (this is MainActivity && !cfg.onboardingDone)) R.style.AppThemeDark
+            else R.style.AppTheme
+        )
         super.onCreate(savedInstanceState)
         design = MobileUi(this)
         design.applyWindow()

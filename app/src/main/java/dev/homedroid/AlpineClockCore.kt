@@ -25,7 +25,20 @@ object AlpineClockCore {
         return skew in -MAX_SKEW_SECONDS..MAX_SKEW_SECONDS
     }
 
+    /** Maximum time to wait for the seccomp/clock probe before falling back to plain ptrace mode. */
+    const val PROBE_TIMEOUT_SECONDS = 5L
+
+    /** Maximum stdout/stderr bytes captured from the probe so a noisy process cannot stall memory. */
+    const val PROBE_MAX_OUTPUT_BYTES = 16 * 1024
+
     /** The probe passes when the shell exited cleanly and the guest clock agrees with the host. */
     fun probePassed(exitCode: Int, output: String, hostMillis: Long): Boolean =
         exitCode == 0 && isSane(parseEpoch(output), hostMillis)
+
+    /**
+     * Whether proot's seccomp mode can be used based on a bounded probe result.
+     * Any timeout or missing exit code falls back to plain ptrace mode (`PROOT_NO_SECCOMP=1`).
+     */
+    fun shouldUseSeccomp(exitCode: Int?, timedOut: Boolean, output: String, hostMillis: Long): Boolean =
+        !timedOut && exitCode != null && probePassed(exitCode, output, hostMillis)
 }

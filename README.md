@@ -7,6 +7,7 @@
 
 <h1 align="center">PiDroid</h1>
 <p align="center"><strong>Turn any Android phone into a 24/7 self-hosted home server, web hosting panel, real-time messaging &amp; calling hub, and AI companion — no root or Termux required.</strong></p>
+<p align="center"><sub>Note: <strong>PiDroid</strong> is not affiliated with, endorsed by, or related to Raspberry Pi or the mathematical symbol &ldquo;pi&rdquo;.</sub></p>
 
 <p align="center">
   <a href="https://github.com/eunusctg/pidroid/releases/latest"><img src="https://img.shields.io/github/v/release/eunusctg/pidroid?label=stable&color=059669&style=for-the-badge" alt="Stable Release"></a>
@@ -40,7 +41,8 @@ That spare phone in your drawer has a CPU, camera, Wi-Fi, and storage. **PiDroid
 
 | Feature | What you get |
 |---|---|
-| **Animated Preloader & Onboarding** | New **PiDroid** logo and adaptive icon, smooth animated splash preloader, swipeable 4-slide onboarding tutorial with **Skip** button, live **permission checklist** (background activity, camera &amp; mic, files &amp; storage, notifications), and a clear **phone warmth warning** for 24/7 workloads. |
+| **Redesigned Emblem & Onboarding** | Crisp new server-node **PiDroid** logo and adaptive icon (completely free of math/Pi imagery), seamless splash-to-onboarding launch flow (never flashes the main screen first), swipeable 4-slide tutorial with **Skip**, live **permission checklist**, and a clear **phone warmth warning**. |
+| **Android 17 Alpine Reliability** | Bounded `proot` seccomp/clock compatibility probe with automatic plain-ptrace fallback prevents first-time Alpine installs (e.g., Discourse) from stalling on `Configuring Alpine…`. |
 | **62+ Self-Hosted Apps & CMS** | WordPress, WooCommerce, OpenCart, aaPanel, Drupal, MyBB, SMF, Flarum, Discourse, MediaWiki, Grav, DokuWiki, Ghost, Directus, Roundcube, Kanboard, PocketBase, FreshRSS, Linkding, ntfy, Gotify, Jellyfin, Immich, Home Assistant, Gitea, n8n, Uptime Kuma, QEMU, Teldrive, and more. |
 | **WhatsApp-Style Real-Time Backend** | One-tap **LiveKit** WebRTC SFU, **coturn** TURN/STUN relay, **Conduit** (Matrix E2EE homeserver), **Prosody** (XMPP chat with Stream Management), **RustFS** (S3 object storage for media/voice notes), and **MiroTalk P2P** video calls. |
 | **Built for 24/7 Reliability** | Low-latency Wi-Fi lock (`WIFI_MODE_FULL_LOW_LATENCY`), wake &amp; multicast locks, automatic alarm recovery on unexpected kill (cancelled cleanly on manual stop), startup backoff retries, and leak-free supervisor process management. |
