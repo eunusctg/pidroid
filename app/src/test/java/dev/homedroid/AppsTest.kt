@@ -8,7 +8,7 @@ class AppsTest {
     @Test fun parsesRealCatalogWithValidUpdateSpecs() {
         val file = listOf(File("src/main/assets/apps.json"), File("app/src/main/assets/apps.json")).first(File::isFile)
         val catalog = Apps.parse(file.readText())
-        assertEquals(77, catalog.size)
+        assertEquals(88, catalog.size)
 
         val byId = catalog.associateBy { it.id }
         listOf(
@@ -18,9 +18,33 @@ class AppsTest {
             "matrix-auth-service", "sygnal", "sydent", "matrix-hookshot",
             "matrix-appservice-irc", "mjolnir", "matrix-uvs",
             "mautrix-whatsapp", "mautrix-telegram", "mautrix-signal",
+            "pipecat", "srs", "mediamtx", "pairdrop", "searxng", "changedetection",
+            "stirling-pdf", "glance", "it-tools", "homer", "openspeedtest",
         ).forEach { id ->
             assertTrue("Missing catalog app $id", byId.containsKey(id))
         }
+        val discourse = byId.getValue("discourse")
+        assertEquals(8094, discourse.port)
+        assertEquals("admin", discourse.connection?.username)
+        assertEquals("@data/discourse/.homedroid-username", discourse.connection?.usernamePath)
+        assertEquals("@data/discourse/.homedroid-password", discourse.connection?.passwordPath)
+        val discourseScript = discourse.services.first { it.name == "server" }.run!!.joinToString("\n")
+        assertTrue(discourseScript.contains("skip_email_validation"))
+        assertTrue(discourseScript.contains("HAS_MAIL_ENV"))
+        val pipecat = byId.getValue("pipecat")
+        assertEquals(8114, pipecat.port)
+        assertEquals("pypi", pipecat.update.kind)
+        assertEquals("pipecat-ai", pipecat.update.packageName)
+        assertEquals(8115, byId.getValue("srs").port)
+        assertEquals(8118, byId.getValue("mediamtx").port)
+        assertEquals(8120, byId.getValue("pairdrop").port)
+        assertEquals(8121, byId.getValue("searxng").port)
+        assertEquals(8122, byId.getValue("changedetection").port)
+        assertEquals(8124, byId.getValue("stirling-pdf").port)
+        assertEquals(8125, byId.getValue("glance").port)
+        assertEquals(8126, byId.getValue("it-tools").port)
+        assertEquals(8127, byId.getValue("homer").port)
+        assertEquals(8128, byId.getValue("openspeedtest").port)
         assertEquals(8008, byId.getValue("synapse").port)
         assertTrue(byId.getValue("synapse").openable)
         assertEquals("oci", byId.getValue("synapse").update.kind)

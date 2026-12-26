@@ -868,9 +868,15 @@ class Dashboard(private val ctx: Context) {
                 }
             }
         }
+        connection.resolveUsernameFile(alpine.root, dataDir)?.let { file ->
+            if (file.exists() && !file.canRead()) {
+                RootChroot.ensureFileReadable(ctx, paths, file)
+            }
+        }
+        val username = connection.effectiveUsername(alpine.root, dataDir)
         val body = JSONObject()
             .put("port", app.port)
-            .put("username", connection.username)
+            .put("username", username)
             .put("password", password ?: JSONObject.NULL)
             .put("pending", password == null)
         return Response.json(body, headers = mapOf("Cache-Control" to "no-store"))

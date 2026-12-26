@@ -1705,7 +1705,7 @@
   {
     "id": "discourse",
     "name": "Discourse",
-    "description": "Open-source community forum and discussion CMS (Ruby on Rails + PostgreSQL + Valkey). Needs ~1.5–2 GB free RAM; first boot runs database migrations (allow 1–3 minutes before opening). Admin login: admin / password under Connection details.",
+    "description": "Open-source community forum and discussion CMS (Ruby on Rails + PostgreSQL + Valkey). Works on both non-root (proot) and rooted (chroot) phones. Needs ~1.5–2 GB free RAM; first boot runs database migrations (allow 1–3 minutes before opening). Auto-generated admin username & password are shown under Connection details with email verification disabled; change email & SMTP directly inside Discourse Admin.",
     "port": 8094,
     "size": "≈ 1.4 GB",
     "arches": [
@@ -1729,7 +1729,7 @@
         "run": [
           "/bin/sh",
           "-ec",
-          "find_pg_ver() {\n  for c in /usr/share/postgresql*/extension/vector.control; do\n    if [ -f \"$c\" ]; then\n      basename \"$(dirname \"$(dirname \"$c\")\")\" | tr -cd '0-9'\n      return 0\n    fi\n  done\n  return 1\n}\nPG_VER=\"$(find_pg_ver || true)\"\nif [ -z \"$PG_VER\" ]; then\n  echo \"Homedroid: installing postgresql-pgvector for Discourse...\"\n  if apk add --no-cache postgresql-pgvector; then\n    PG_VER=\"$(find_pg_ver || true)\"\n    [ -n \"$PG_VER\" ] || PG_VER=\"$(apk info -R postgresql-pgvector 2>/dev/null | grep -Eo '^postgresql[0-9]+' | head -n1 | tr -cd '0-9')\"\n    if [ -n \"$PG_VER\" ]; then\n      apk add --no-cache \"postgresql${PG_VER}\" \"postgresql${PG_VER}-contrib\" \"postgresql${PG_VER}-client\" || true\n    fi\n  else\n    echo \"Homedroid: WARNING could not install postgresql-pgvector; enable_extension(:vector) may fail\"\n  fi\nfi\nif [ -n \"$PG_VER\" ] && [ -x \"/usr/libexec/postgresql${PG_VER}/postgres\" ]; then\n  PGBIN=\"/usr/libexec/postgresql${PG_VER}\"\n  if [ ! -x \"$PGBIN/createdb\" ] || [ ! -x \"$PGBIN/psql\" ]; then\n    apk add --no-cache \"postgresql${PG_VER}-client\" || true\n  fi\n  if [ ! -f \"/usr/share/postgresql${PG_VER}/extension/hstore.control\" ]; then\n    apk add --no-cache \"postgresql${PG_VER}-contrib\" || true\n  fi\nelse\n  PGBIN=\"\"\n  PG_VER=\"$(postgres -V | awk '{print $3}' | cut -d. -f1)\"\nfi\npg_exec() {\n  cmd=\"$1\"; shift\n  if [ -n \"$PGBIN\" ] && [ -x \"$PGBIN/$cmd\" ]; then\n    su-exec postgres \"$PGBIN/$cmd\" \"$@\"\n  else\n    su-exec postgres \"$cmd\" \"$@\"\n  fi\n}\n\nPGDATA=/var/lib/discourse/postgres\nSOCK=/run/discourse-postgres\nmkdir -p \"$PGDATA\" \"$SOCK\"\nchown postgres:postgres \"$PGDATA\" \"$SOCK\"\nchmod 700 \"$PGDATA\" \"$SOCK\"\nif [ -s \"$PGDATA/PG_VERSION\" ] && [ -n \"$PG_VER\" ]; then\n  OLD_VER=\"$(tr -d ' \\r\\n' < \"$PGDATA/PG_VERSION\")\"\n  if [ \"$OLD_VER\" != \"$PG_VER\" ]; then\n    echo \"Homedroid: existing PostgreSQL $OLD_VER data found; initializing PostgreSQL $PG_VER (with pgvector) in $PGDATA/pg${PG_VER} (old files kept)\"\n    PGDATA=\"$PGDATA/pg${PG_VER}\"\n  fi\nfi\nrm -rf \"$SOCK\"\nmkdir -p \"$PGDATA\" \"$SOCK\"\nchown -R postgres:postgres \"$PGDATA\" \"$SOCK\"\nchmod 700 \"$PGDATA\" \"$SOCK\"\n\nif [ ! -s \"$PGDATA/PG_VERSION\" ]; then\n  pw=$(mktemp /tmp/discourse-pgpw.XXXXXX)\n  chmod 600 \"$pw\"\n  printf '%s' \"$POSTGRES_PASSWORD\" > \"$pw\"\n  chown postgres:postgres \"$pw\"\n  pg_exec initdb -D \"$PGDATA\" -U postgres --pwfile=\"$pw\" --auth-host=scram-sha-256 --auth-local=scram-sha-256 --encoding=UTF8\n  rm -f \"$pw\"\nfi\n\n# Always ensure discourse database and required extensions (including pgvector) exist.\npg_exec pg_ctl -D \"$PGDATA\" -o \"-c listen_addresses='' -c unix_socket_directories=$SOCK -c dynamic_shared_memory_type=mmap\" -w start\nif ! PGPASSWORD=\"$POSTGRES_PASSWORD\" pg_exec psql -h \"$SOCK\" -U postgres -tAc \"SELECT 1 FROM pg_database WHERE datname='discourse'\" | grep -q 1; then\n  PGPASSWORD=\"$POSTGRES_PASSWORD\" pg_exec createdb -h \"$SOCK\" -U postgres discourse\nfi\nEXT_SQL=\"CREATE EXTENSION IF NOT EXISTS hstore; CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS unaccent;\"\nif [ -n \"$PG_VER\" ] && [ -f \"/usr/share/postgresql${PG_VER}/extension/vector.control\" ]; then\n  EXT_SQL=\"$EXT_SQL CREATE EXTENSION IF NOT EXISTS vector;\"\nfi\nPGPASSWORD=\"$POSTGRES_PASSWORD\" pg_exec psql -h \"$SOCK\" -U postgres -d discourse -v ON_ERROR_STOP=1 -c \"$EXT_SQL\"\npg_exec pg_ctl -D \"$PGDATA\" -m fast -w stop\ntouch \"$PGDATA/.discourse-init-done\"\n\nif [ -n \"$PGBIN\" ] && [ -x \"$PGBIN/postgres\" ]; then\n  echo \"Starting Discourse PostgreSQL $PG_VER ($PGBIN/postgres) on 127.0.0.1:5434...\"\n  exec su-exec postgres \"$PGBIN/postgres\" -D \"$PGDATA\" -c listen_addresses=127.0.0.1 -c port=5434 -c dynamic_shared_memory_type=mmap -c unix_socket_directories=\"$SOCK\" -c shared_buffers=48MB -c max_connections=35\nfi\nexec su-exec postgres postgres -D \"$PGDATA\" -c listen_addresses=127.0.0.1 -c port=5434 -c dynamic_shared_memory_type=mmap -c unix_socket_directories=\"$SOCK\" -c shared_buffers=48MB -c max_connections=35"
+          "find_pg_ver() {\n  for c in /usr/share/postgresql*/extension/vector.control; do\n    if [ -f \"$c\" ]; then\n      basename \"$(dirname \"$(dirname \"$c\")\")\" | tr -cd '0-9'\n      return 0\n    fi\n  done\n  return 1\n}\nPG_VER=\"$(find_pg_ver || true)\"\nif [ -z \"$PG_VER\" ]; then\n  echo \"Homedroid: installing postgresql-pgvector for Discourse...\"\n  if apk add --no-cache postgresql-pgvector; then\n    PG_VER=\"$(find_pg_ver || true)\"\n    [ -n \"$PG_VER\" ] || PG_VER=\"$(apk info -R postgresql-pgvector 2>/dev/null | grep -Eo '^postgresql[0-9]+' | head -n1 | tr -cd '0-9')\"\n    if [ -n \"$PG_VER\" ]; then\n      apk add --no-cache \"postgresql${PG_VER}\" \"postgresql${PG_VER}-contrib\" \"postgresql${PG_VER}-client\" || true\n    fi\n  else\n    echo \"Homedroid: WARNING could not install postgresql-pgvector; enable_extension(:vector) may fail\"\n  fi\nfi\nif [ -n \"$PG_VER\" ] && [ -x \"/usr/libexec/postgresql${PG_VER}/postgres\" ]; then\n  PGBIN=\"/usr/libexec/postgresql${PG_VER}\"\n  if [ ! -x \"$PGBIN/createdb\" ] || [ ! -x \"$PGBIN/psql\" ]; then\n    apk add --no-cache \"postgresql${PG_VER}-client\" || true\n  fi\n  if [ ! -f \"/usr/share/postgresql${PG_VER}/extension/hstore.control\" ]; then\n    apk add --no-cache \"postgresql${PG_VER}-contrib\" || true\n  fi\nelse\n  PGBIN=\"\"\n  PG_VER=\"$(postgres -V | awk '{print $3}' | cut -d. -f1)\"\nfi\npg_exec() {\n  cmd=\"$1\"; shift\n  if [ -n \"$PGBIN\" ] && [ -x \"$PGBIN/$cmd\" ]; then\n    if [ \"$(id -u)\" = \"0\" ] && command -v su-exec >/dev/null 2>&1; then\n      su-exec postgres \"$PGBIN/$cmd\" \"$@\"\n    else\n      \"$PGBIN/$cmd\" \"$@\"\n    fi\n  else\n    if [ \"$(id -u)\" = \"0\" ] && command -v su-exec >/dev/null 2>&1; then\n      su-exec postgres \"$cmd\" \"$@\"\n    else\n      \"$cmd\" \"$@\"\n    fi\n  fi\n}\n\nPGDATA=/var/lib/discourse/postgres\nSOCK=/run/discourse-postgres\nmkdir -p \"$PGDATA\" \"$SOCK\"\nchown postgres:postgres \"$PGDATA\" \"$SOCK\" 2>/dev/null || true\nchmod 700 \"$PGDATA\" \"$SOCK\" 2>/dev/null || true\nif [ -s \"$PGDATA/PG_VERSION\" ] && [ -n \"$PG_VER\" ]; then\n  OLD_VER=\"$(tr -d ' \\r\\n' < \"$PGDATA/PG_VERSION\")\"\n  if [ \"$OLD_VER\" != \"$PG_VER\" ]; then\n    echo \"Homedroid: existing PostgreSQL $OLD_VER data found; initializing PostgreSQL $PG_VER (with pgvector) in $PGDATA/pg${PG_VER} (old files kept)\"\n    PGDATA=\"$PGDATA/pg${PG_VER}\"\n  fi\nfi\nrm -rf \"$SOCK\"\nmkdir -p \"$PGDATA\" \"$SOCK\"\nchown -R postgres:postgres \"$PGDATA\" \"$SOCK\" 2>/dev/null || true\nchmod 700 \"$PGDATA\" \"$SOCK\" 2>/dev/null || true\n\nif [ ! -s \"$PGDATA/PG_VERSION\" ]; then\n  pw=$(mktemp /tmp/discourse-pgpw.XXXXXX)\n  chmod 600 \"$pw\" 2>/dev/null || true\n  printf '%s' \"$POSTGRES_PASSWORD\" > \"$pw\"\n  chown postgres:postgres \"$pw\" 2>/dev/null || true\n  pg_exec initdb -D \"$PGDATA\" -U postgres --pwfile=\"$pw\" --auth-host=scram-sha-256 --auth-local=scram-sha-256 --encoding=UTF8\n  rm -f \"$pw\"\nfi\n\n# Always ensure discourse database and required extensions (including pgvector) exist.\npg_exec pg_ctl -D \"$PGDATA\" -o \"-c listen_addresses='' -c unix_socket_directories=$SOCK -c dynamic_shared_memory_type=mmap\" -w start\nif ! PGPASSWORD=\"$POSTGRES_PASSWORD\" pg_exec psql -h \"$SOCK\" -U postgres -tAc \"SELECT 1 FROM pg_database WHERE datname='discourse'\" | grep -q 1; then\n  PGPASSWORD=\"$POSTGRES_PASSWORD\" pg_exec createdb -h \"$SOCK\" -U postgres discourse\nfi\nEXT_SQL=\"CREATE EXTENSION IF NOT EXISTS hstore; CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS unaccent;\"\nif [ -n \"$PG_VER\" ] && [ -f \"/usr/share/postgresql${PG_VER}/extension/vector.control\" ]; then\n  EXT_SQL=\"$EXT_SQL CREATE EXTENSION IF NOT EXISTS vector;\"\nfi\nPGPASSWORD=\"$POSTGRES_PASSWORD\" pg_exec psql -h \"$SOCK\" -U postgres -d discourse -v ON_ERROR_STOP=1 -c \"$EXT_SQL\"\npg_exec pg_ctl -D \"$PGDATA\" -m fast -w stop\ntouch \"$PGDATA/.discourse-init-done\"\n\nif [ -n \"$PGBIN\" ] && [ -x \"$PGBIN/postgres\" ]; then\n  echo \"Starting Discourse PostgreSQL $PG_VER ($PGBIN/postgres) on 127.0.0.1:5434...\"\n  exec su-exec postgres \"$PGBIN/postgres\" -D \"$PGDATA\" -c listen_addresses=127.0.0.1 -c port=5434 -c dynamic_shared_memory_type=mmap -c unix_socket_directories=\"$SOCK\" -c shared_buffers=48MB -c max_connections=35\nfi\nexec su-exec postgres postgres -D \"$PGDATA\" -c listen_addresses=127.0.0.1 -c port=5434 -c dynamic_shared_memory_type=mmap -c unix_socket_directories=\"$SOCK\" -c shared_buffers=48MB -c max_connections=35"
         ],
         "binds": [
           [
@@ -1782,12 +1782,13 @@
         "run": [
           "/bin/bash",
           "-ec",
-          "set -eo pipefail\nBASE=/opt/bitnami/discourse\nDATA=/bitnami/discourse\nexport PATH=\"/opt/bitnami/python/bin:/opt/bitnami/common/bin:/opt/bitnami/ruby/bin:/opt/bitnami/postgresql/bin:/opt/bitnami/node/bin:/opt/bitnami/brotli/bin:/opt/bitnami/discourse/app/assets/javascripts/discourse/node_modules/ember-cli/bin:$PATH\"\nexport RAILS_ENV=production\nexport RAILS_LOG_TO_STDOUT=1\nexport HOME=/root\nexport TMPDIR=/tmp\nexport PASSENGER_INSTANCE_REGISTRY_DIR=/tmp\nexport DISABLE_SPRING=1\nexport DONT_PRECOMPILE_CSS=1\nexport MALLOC_ARENA_MAX=2\nexport RUBY_GC_HEAP_GROWTH_FACTOR=1.1\n\nmkdir -p \"$DATA\" /tmp \"$BASE/tmp/pids\" \"$BASE/tmp/sockets\" \"$BASE/log\"\nrm -f \"$BASE\"/passenger.*.pid \"$BASE\"/tmp/pids/*.pid\n\nif [ ! -s \"$DATA/.homedroid-password\" ]; then\n  (umask 077\n   pw=\"Pd$(od -An -N10 -tx1 /dev/urandom | tr -d ' \\n')\"\n   [ \"${#pw}\" -eq 22 ]\n   printf '%s\\n' \"$pw\" > \"$DATA/.homedroid-password.new\"\n   mv \"$DATA/.homedroid-password.new\" \"$DATA/.homedroid-password\")\nfi\nDISCOURSE_PASSWORD=\"$(tr -d '\\r\\n' < \"$DATA/.homedroid-password\")\"\nexport DISCOURSE_PASSWORD\n\nif [ ! -s \"$DATA/.secret_key_base\" ]; then\n  (umask 077\n   sk=\"$(od -An -N32 -tx1 /dev/urandom | tr -d ' \\n')\"\n   [ \"${#sk}\" -eq 64 ]\n   printf '%s\\n' \"$sk\" > \"$DATA/.secret_key_base.new\"\n   mv \"$DATA/.secret_key_base.new\" \"$DATA/.secret_key_base\")\nfi\nSECRET_KEY_BASE=\"$(tr -d '\\r\\n' < \"$DATA/.secret_key_base\")\"\n\n# Persist plugins, backups, and uploads directly without Bitnami's getfacl/setfacl/is_app_initialized traps.\nfor rel in plugins public/backups public/uploads; do\n  src=\"$BASE/$rel\"\n  dst=\"$DATA/$rel\"\n  mkdir -p \"$dst\" \"$(dirname \"$src\")\"\n  if [ -d \"$src\" ] && [ ! -L \"$src\" ]; then\n    if [ -z \"$(ls -A \"$dst\" 2>/dev/null || true)\" ] && [ -n \"$(ls -A \"$src\" 2>/dev/null || true)\" ]; then\n      cp -rP \"$src\"/. \"$dst\"/\n    fi\n    rm -rf \"$src\"\n  fi\n  ln -sfn \"$dst\" \"$src\"\ndone\n\n# Load dashboard-managed Discourse Email, Admin & Public Domain settings (no SSH needed).\nDISCOURSE_ADMIN_EMAIL=\"${DISCOURSE_EMAIL}\"\nDISCOURSE_NOTIFICATION_EMAIL=\"${DISCOURSE_EMAIL}\"\nDISCOURSE_PUBLIC_HOST=\"\"\nDISCOURSE_FORCE_HTTPS=\"false\"\nDISCOURSE_SMTP_ADDRESS=\"\"\nDISCOURSE_SMTP_PORT=\"587\"\nDISCOURSE_SMTP_DOMAIN=\"\"\nDISCOURSE_SMTP_USERNAME=\"\"\nDISCOURSE_SMTP_PASSWORD=\"\"\nDISCOURSE_SMTP_AUTH=\"login\"\nDISCOURSE_SMTP_TLS_MODE=\"starttls\"\nMAIL_ENV_HASH=\"none\"\nif [ -f \"$DATA/.homedroid-mail.env\" ]; then\n  chmod 600 \"$DATA/.homedroid-mail.env\" 2>/dev/null || true\n  # shellcheck disable=SC1091\n  . \"$DATA/.homedroid-mail.env\"\n  MAIL_ENV_HASH=\"$(sha256sum \"$DATA/.homedroid-mail.env\" | awk '{print $1}')\"\nfi\nEFFECTIVE_ADMIN_EMAIL=\"${DISCOURSE_ADMIN_EMAIL:-$DISCOURSE_EMAIL}\"\nEFFECTIVE_NOTIF_EMAIL=\"${DISCOURSE_NOTIFICATION_EMAIL:-$EFFECTIVE_ADMIN_EMAIL}\"\nEFFECTIVE_HOSTNAME=\"${DISCOURSE_HOST}:${DISCOURSE_PORT_NUMBER}\"\nif [ -n \"$DISCOURSE_PUBLIC_HOST\" ]; then\n  EFFECTIVE_HOSTNAME=\"$DISCOURSE_PUBLIC_HOST\"\nfi\nSMTP_ENABLE_START_TLS=\"false\"\nSMTP_FORCE_TLS=\"false\"\nif [ \"$DISCOURSE_SMTP_TLS_MODE\" = \"starttls\" ]; then\n  SMTP_ENABLE_START_TLS=\"true\"\nelif [ \"$DISCOURSE_SMTP_TLS_MODE\" = \"tls\" ]; then\n  SMTP_FORCE_TLS=\"true\"\nfi\nSMTP_AUTH_VAL=\"${DISCOURSE_SMTP_AUTH}\"\nif [ \"$SMTP_AUTH_VAL\" = \"none\" ]; then\n  SMTP_AUTH_VAL=\"\"\nfi\n\n# Export DISCOURSE_* env vars so Puma, Sidekiq, and ActionMailer all inherit identical SMTP settings.\nexport DISCOURSE_DEVELOPER_EMAILS=\"${EFFECTIVE_ADMIN_EMAIL}\"\nexport DISCOURSE_NOTIFICATION_EMAIL=\"${EFFECTIVE_NOTIF_EMAIL}\"\nexport DISCOURSE_HOSTNAME=\"${EFFECTIVE_HOSTNAME}\"\nexport DISCOURSE_FORCE_HTTPS=\"${DISCOURSE_FORCE_HTTPS:-false}\"\nif [ -n \"$DISCOURSE_SMTP_ADDRESS\" ]; then\n  export DISCOURSE_SMTP_ADDRESS\n  export DISCOURSE_SMTP_PORT=\"${DISCOURSE_SMTP_PORT:-587}\"\n  export DISCOURSE_SMTP_DOMAIN=\"${DISCOURSE_SMTP_DOMAIN}\"\n  export DISCOURSE_SMTP_USER_NAME=\"${DISCOURSE_SMTP_USERNAME}\"\n  export DISCOURSE_SMTP_PASSWORD=\"${DISCOURSE_SMTP_PASSWORD}\"\n  export DISCOURSE_SMTP_AUTHENTICATION=\"${SMTP_AUTH_VAL}\"\n  export DISCOURSE_SMTP_ENABLE_START_TLS=\"${SMTP_ENABLE_START_TLS}\"\n  export DISCOURSE_SMTP_FORCE_TLS=\"${SMTP_FORCE_TLS}\"\n  export DISCOURSE_SMTP_OPEN_TIMEOUT=\"15\"\n  export DISCOURSE_SMTP_READ_TIMEOUT=\"15\"\n  export DISCOURSE_SMTP_OPENSSL_VERIFY_MODE=\"peer\"\nfi\n\n(umask 077\n cat > \"$BASE/config/discourse.conf\" <<EOF\nhostname = ${EFFECTIVE_HOSTNAME}\nforce_https = ${DISCOURSE_FORCE_HTTPS:-false}\ndb_socket =\ndb_host = ${DISCOURSE_DATABASE_HOST}\ndb_port = ${DISCOURSE_DATABASE_PORT_NUMBER}\ndb_name = ${DISCOURSE_DATABASE_NAME}\ndb_username = ${DISCOURSE_DATABASE_USER}\ndb_password = ${DISCOURSE_DATABASE_PASSWORD}\ndb_pool = 8\ndb_prepared_statements = false\nredis_host = ${DISCOURSE_REDIS_HOST}\nredis_port = ${DISCOURSE_REDIS_PORT_NUMBER}\nredis_password = ${DISCOURSE_REDIS_PASSWORD}\nredis_db = 0\nredis_use_ssl = false\nserve_static_assets = true\ndeveloper_emails = ${EFFECTIVE_ADMIN_EMAIL}\nnotification_email = ${EFFECTIVE_NOTIF_EMAIL}\nsmtp_address = ${DISCOURSE_SMTP_ADDRESS}\nsmtp_port = ${DISCOURSE_SMTP_PORT:-587}\nsmtp_domain = ${DISCOURSE_SMTP_DOMAIN}\nsmtp_user_name = ${DISCOURSE_SMTP_USERNAME}\nsmtp_password = ${DISCOURSE_SMTP_PASSWORD}\nsmtp_authentication = ${SMTP_AUTH_VAL}\nsmtp_enable_start_tls = ${SMTP_ENABLE_START_TLS}\nsmtp_force_tls = ${SMTP_FORCE_TLS}\nsmtp_open_timeout = 15\nsmtp_read_timeout = 15\nsmtp_openssl_verify_mode = peer\nsecret_key_base = ${SECRET_KEY_BASE}\nEOF\n)\nchmod 600 \"$DATA/.homedroid-password\" \"$DATA/.secret_key_base\" \"$BASE/config/discourse.conf\" 2>/dev/null || true\nif [ -n \"$DISCOURSE_SMTP_ADDRESS\" ]; then\n  echo \"Homedroid SMTP configured: ${DISCOURSE_SMTP_ADDRESS}:${DISCOURSE_SMTP_PORT:-587} (tls=${DISCOURSE_SMTP_TLS_MODE}, auth=${DISCOURSE_SMTP_AUTH}, from=${EFFECTIVE_NOTIF_EMAIL})\"\nelse\n  echo \"Homedroid SMTP not configured yet (open Discourse -> Email & Admin to enable confirmation emails)\"\nfi\n\necho \"Waiting for PostgreSQL on ${DISCOURSE_DATABASE_HOST}:${DISCOURSE_DATABASE_PORT_NUMBER}...\"\ni=0\nuntil (echo >/dev/tcp/\"${DISCOURSE_DATABASE_HOST}\"/\"${DISCOURSE_DATABASE_PORT_NUMBER}\") >/dev/null 2>&1; do\n  i=$((i+1))\n  if [ \"$i\" -gt 60 ]; then echo \"ERROR: PostgreSQL did not start on ${DISCOURSE_DATABASE_HOST}:${DISCOURSE_DATABASE_PORT_NUMBER}\"; exit 1; fi\n  sleep 2\ndone\n\necho \"Waiting for Valkey on ${DISCOURSE_REDIS_HOST}:${DISCOURSE_REDIS_PORT_NUMBER}...\"\ni=0\nuntil (echo >/dev/tcp/\"${DISCOURSE_REDIS_HOST}\"/\"${DISCOURSE_REDIS_PORT_NUMBER}\") >/dev/null 2>&1; do\n  i=$((i+1))\n  if [ \"$i\" -gt 30 ]; then echo \"ERROR: Valkey did not start on ${DISCOURSE_REDIS_HOST}:${DISCOURSE_REDIS_PORT_NUMBER}\"; exit 1; fi\n  sleep 1\ndone\n\ncd \"$BASE\"\n\necho \"Checking PostgreSQL authentication...\"\ni=0\nuntil PGPASSWORD=\"$DISCOURSE_DATABASE_PASSWORD\" psql -h \"$DISCOURSE_DATABASE_HOST\" -p \"$DISCOURSE_DATABASE_PORT_NUMBER\" -U \"$DISCOURSE_DATABASE_USER\" -d \"$DISCOURSE_DATABASE_NAME\" -c \"SELECT 1\" >/dev/null 2>&1; do\n  i=$((i+1))\n  if [ \"$i\" -gt 30 ]; then\n    echo \"ERROR: Could not authenticate to PostgreSQL at ${DISCOURSE_DATABASE_HOST}:${DISCOURSE_DATABASE_PORT_NUMBER}/${DISCOURSE_DATABASE_NAME}\"\n    exit 1\n  fi\n  sleep 2\ndone\n\nPGPASSWORD=\"$DISCOURSE_DATABASE_PASSWORD\" psql -h \"$DISCOURSE_DATABASE_HOST\" -p \"$DISCOURSE_DATABASE_PORT_NUMBER\" -U \"$DISCOURSE_DATABASE_USER\" -d \"$DISCOURSE_DATABASE_NAME\" -v ON_ERROR_STOP=0 -c \"CREATE EXTENSION IF NOT EXISTS hstore; CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS unaccent; CREATE EXTENSION IF NOT EXISTS vector;\" || echo \"WARNING: could not ensure one or more PostgreSQL extensions (pgvector may be missing)\"\n\n# Run migrations directly as current user (avoids Bitnami's chroot --userspec which fails under proot).\necho \"Running Discourse database migrations (first boot may take 1-3 minutes)...\"\nbundle exec rake db:migrate\n\nAPPLIED_EMAIL=\"\"\n[ -f \"$DATA/.admin-email-applied\" ] && APPLIED_EMAIL=\"$(tr -d '\\r\\n' < \"$DATA/.admin-email-applied\")\"\nAPPLIED_MAIL_HASH=\"\"\n[ -f \"$DATA/.mail-env-applied\" ] && APPLIED_MAIL_HASH=\"$(tr -d '\\r\\n' < \"$DATA/.mail-env-applied\")\"\nif [ ! -f \"$DATA/.admin-created\" ] || [ \"$EFFECTIVE_ADMIN_EMAIL\" != \"$APPLIED_EMAIL\" ] || [ \"$MAIL_ENV_HASH\" != \"$APPLIED_MAIL_HASH\" ] || [ ! -f \"$DATA/.security-hardened-v1\" ]; then\n  echo \"Syncing Discourse admin email, notification settings, and security defaults...\"\n  EFFECTIVE_ADMIN_EMAIL=\"$EFFECTIVE_ADMIN_EMAIL\" EFFECTIVE_NOTIF_EMAIL=\"$EFFECTIVE_NOTIF_EMAIL\" DISCOURSE_FORCE_HTTPS=\"${DISCOURSE_FORCE_HTTPS:-false}\" DISCOURSE_SMTP_READY=\"$([ -n \"$DISCOURSE_SMTP_ADDRESS\" ] && echo true || echo false)\" bundle exec ruby -e '\n    require File.expand_path(\"/opt/bitnami/discourse/config/environment\", __FILE__)\n    email = ENV.fetch(\"EFFECTIVE_ADMIN_EMAIL\")\n    notif = ENV.fetch(\"EFFECTIVE_NOTIF_EMAIL\")\n    username = ENV.fetch(\"DISCOURSE_USERNAME\")\n    password = ENV.fetch(\"DISCOURSE_PASSWORD\")\n    force_https = ENV[\"DISCOURSE_FORCE_HTTPS\"] == \"true\"\n    smtp_ready = ENV[\"DISCOURSE_SMTP_READY\"] == \"true\"\n\n    admin = User.find_by_username(username) || User.find_by_email(email) || User.where(admin: true).order(:id).first || User.new\n    is_new = admin.new_record?\n    admin.username = username if is_new\n    admin.name = \"Admin\" if is_new\n    admin.password = password if is_new\n    if admin.email != email\n      if admin.respond_to?(:user_emails)\n        existing_ue = UserEmail.find_by(email: email.downcase)\n        if existing_ue && existing_ue.user_id != admin.id\n          warn \"WARNING: email #{email} is already in use by another account\"\n        else\n          primary = admin.primary_email\n          if primary\n            primary.update!(email: email.downcase, primary: true)\n          else\n            admin.email = email\n          end\n        end\n      else\n        admin.email = email\n      end\n    end\n    admin.active = true\n    unless admin.save\n      warn admin.errors.full_messages.join(\"\\n\")\n      exit 1 if is_new\n    end\n    admin.grant_admin!\n    admin.activate\n    admin.email_tokens.update_all(confirmed: true) if admin.respond_to?(:email_tokens)\n\n    # Apply notification email & security hardening defaults safely.\n    settings = {\n      notification_email: notif,\n      contact_email: email,\n      force_https: force_https,\n      content_security_policy: true,\n      allow_user_api_keys: false,\n      max_logins_per_ip_per_hour: 30,\n      max_logins_per_ip_per_minute: 6,\n    }\n    if smtp_ready\n      settings[:disable_emails] = \"no\"\n      settings[:send_welcome_message] = true\n    end\n    settings.each do |k, v|\n      SiteSetting.set(k, v) if SiteSetting.respond_to?(k)\n    end\n    puts \"Discourse mail check: disable_emails=#{SiteSetting.disable_emails rescue :unknown} notification_email=#{SiteSetting.notification_email rescue :unknown} smtp=#{ActionMailer::Base.smtp_settings[:address] rescue :none}:#{ActionMailer::Base.smtp_settings[:port] rescue :none}\"\n  '\n  touch \"$DATA/.admin-created\"\n  touch \"$DATA/.security-hardened-v1\"\n  printf '%s\\n' \"$EFFECTIVE_ADMIN_EMAIL\" > \"$DATA/.admin-email-applied\"\n  printf '%s\\n' \"$MAIL_ENV_HASH\" > \"$DATA/.mail-env-applied\"\nfi\n\n# Start Sidekiq background worker so confirmation, signup, and notification emails actually send!\nSIDEKIQ_PID=\"\"\nif bundle exec ruby -e 'require \"sidekiq\"' >/dev/null 2>&1; then\n  echo \"Starting Discourse Sidekiq background mail worker (critical/default/low queues)...\"\n  bundle exec sidekiq -e production -c 2 -q critical,4 -q default,2 -q low,1 -q ultra_low,1 &\n  SIDEKIQ_PID=$!\nelse\n  echo \"WARNING: Sidekiq gem not found; queued Discourse emails may not be delivered\"\nfi\n\nSERVER_PID=\"\"\ncleanup() {\n  echo \"Stopping Discourse web server and Sidekiq worker...\"\n  [ -n \"$SERVER_PID\" ] && kill -TERM \"$SERVER_PID\" 2>/dev/null || true\n  [ -n \"$SIDEKIQ_PID\" ] && kill -TERM \"$SIDEKIQ_PID\" 2>/dev/null || true\n  wait \"$SERVER_PID\" 2>/dev/null || true\n  wait \"$SIDEKIQ_PID\" 2>/dev/null || true\n}\ntrap cleanup TERM INT EXIT\n\n# Prefer single-process Puma (no fork, no Nginx, no PassengerAgent, lower RAM under proot);\n# avoid Discourse's default config/puma.rb (which binds a unix socket and forks 4 workers).\nif bundle exec ruby -e 'require \"puma\"' >/dev/null 2>&1; then\n  cat > /tmp/homedroid-puma.rb <<PUMACFG\nenvironment \"production\"\nbind \"tcp://0.0.0.0:${DISCOURSE_PORT_NUMBER}\"\nthreads 1, 4\nworkers 0\npidfile \"/opt/bitnami/discourse/tmp/pids/server.pid\"\nPUMACFG\n  echo \"Starting Discourse on 0.0.0.0:${DISCOURSE_PORT_NUMBER} with Puma...\"\n  bundle exec puma -C /tmp/homedroid-puma.rb &\n  SERVER_PID=$!\nelif bundle exec ruby -e 'require \"phusion_passenger\"' >/dev/null 2>&1; then\n  echo \"Starting Discourse on 0.0.0.0:${DISCOURSE_PORT_NUMBER} with Passenger (builtin engine)...\"\n  bundle exec passenger start --engine=builtin -e production --address 0.0.0.0 -p \"${DISCOURSE_PORT_NUMBER}\" --spawn-method direct --max-pool-size 1 --min-instances 1 --no-friendly-error-pages --instance-registry-dir /tmp --log-file /dev/stderr --pid-file \"$BASE/tmp/pids/passenger.pid\" &\n  SERVER_PID=$!\nelse\n  echo \"Starting Discourse on 0.0.0.0:${DISCOURSE_PORT_NUMBER} with Rails server...\"\n  bundle exec rails server -e production -b 0.0.0.0 -p \"${DISCOURSE_PORT_NUMBER}\" -P \"$BASE/tmp/pids/server.pid\" &\n  SERVER_PID=$!\nfi\nwait \"$SERVER_PID\""
+          "set -eo pipefail\nBASE=/opt/bitnami/discourse\nDATA=/bitnami/discourse\nexport PATH=\"/opt/bitnami/python/bin:/opt/bitnami/common/bin:/opt/bitnami/ruby/bin:/opt/bitnami/postgresql/bin:/opt/bitnami/node/bin:/opt/bitnami/brotli/bin:/opt/bitnami/discourse/app/assets/javascripts/discourse/node_modules/ember-cli/bin:$PATH\"\nexport RAILS_ENV=production\nexport RAILS_LOG_TO_STDOUT=1\nexport HOME=/root\nexport TMPDIR=/tmp\nexport PASSENGER_INSTANCE_REGISTRY_DIR=/tmp\nexport DISABLE_SPRING=1\nexport DONT_PRECOMPILE_CSS=1\nexport MALLOC_ARENA_MAX=2\nexport RUBY_GC_HEAP_GROWTH_FACTOR=1.1\n\nmkdir -p \"$DATA\" /tmp \"$BASE/tmp/pids\" \"$BASE/tmp/sockets\" \"$BASE/log\"\nrm -f \"$BASE\"/passenger.*.pid \"$BASE\"/tmp/pids/*.pid\n\n# Auto-generate admin username for fresh installs; preserve 'admin' on legacy upgrades.\nif [ ! -s \"$DATA/.homedroid-username\" ]; then\n  (umask 077\n   if [ -f \"$DATA/.admin-created\" ]; then\n     gen_user=\"admin\"\n   else\n     gen_user=\"admin_$(od -An -N3 -tx1 /dev/urandom | tr -d ' \\n')\"\n   fi\n   printf '%s\\n' \"$gen_user\" > \"$DATA/.homedroid-username.new\"\n   mv \"$DATA/.homedroid-username.new\" \"$DATA/.homedroid-username\")\nfi\nDISCOURSE_USERNAME=\"$(tr -d '\\r\\n' < \"$DATA/.homedroid-username\")\"\nexport DISCOURSE_USERNAME\n\nif [ ! -s \"$DATA/.homedroid-password\" ]; then\n  (umask 077\n   pw=\"Pd$(od -An -N10 -tx1 /dev/urandom | tr -d ' \\n')\"\n   [ \"${#pw}\" -eq 22 ]\n   printf '%s\\n' \"$pw\" > \"$DATA/.homedroid-password.new\"\n   mv \"$DATA/.homedroid-password.new\" \"$DATA/.homedroid-password\")\nfi\nDISCOURSE_PASSWORD=\"$(tr -d '\\r\\n' < \"$DATA/.homedroid-password\")\"\nexport DISCOURSE_PASSWORD\n\nif [ ! -s \"$DATA/.secret_key_base\" ]; then\n  (umask 077\n   sk=\"$(od -An -N32 -tx1 /dev/urandom | tr -d ' \\n')\"\n   [ \"${#sk}\" -eq 64 ]\n   printf '%s\\n' \"$sk\" > \"$DATA/.secret_key_base.new\"\n   mv \"$DATA/.secret_key_base.new\" \"$DATA/.secret_key_base\")\nfi\nSECRET_KEY_BASE=\"$(tr -d '\\r\\n' < \"$DATA/.secret_key_base\")\"\n\n# Persist plugins, backups, and uploads directly without Bitnami's getfacl/setfacl/is_app_initialized traps.\nfor rel in plugins public/backups public/uploads; do\n  src=\"$BASE/$rel\"\n  dst=\"$DATA/$rel\"\n  mkdir -p \"$dst\" \"$(dirname \"$src\")\"\n  if [ -d \"$src\" ] && [ ! -L \"$src\" ]; then\n    if [ -z \"$(ls -A \"$dst\" 2>/dev/null || true)\" ] && [ -n \"$(ls -A \"$src\" 2>/dev/null || true)\" ]; then\n      cp -rP \"$src\"/. \"$dst\"/\n    fi\n    rm -rf \"$src\"\n  fi\n  ln -sfn \"$dst\" \"$src\"\ndone\n\n# Optional dashboard-managed email/SMTP overrides (.homedroid-mail.env).\n# When absent, email and SMTP are left unlocked so the admin can change them freely inside Discourse.\nDISCOURSE_ADMIN_EMAIL=\"\"\nDISCOURSE_NOTIFICATION_EMAIL=\"\"\nDISCOURSE_PUBLIC_HOST=\"\"\nDISCOURSE_FORCE_HTTPS=\"false\"\nDISCOURSE_SMTP_ADDRESS=\"\"\nDISCOURSE_SMTP_PORT=\"587\"\nDISCOURSE_SMTP_DOMAIN=\"\"\nDISCOURSE_SMTP_USERNAME=\"\"\nDISCOURSE_SMTP_PASSWORD=\"\"\nDISCOURSE_SMTP_AUTH=\"login\"\nDISCOURSE_SMTP_TLS_MODE=\"starttls\"\nHAS_MAIL_ENV=\"0\"\nMAIL_ENV_HASH=\"none\"\nif [ -f \"$DATA/.homedroid-mail.env\" ]; then\n  HAS_MAIL_ENV=\"1\"\n  chmod 600 \"$DATA/.homedroid-mail.env\" 2>/dev/null || true\n  # shellcheck disable=SC1091\n  . \"$DATA/.homedroid-mail.env\"\n  MAIL_ENV_HASH=\"$(sha256sum \"$DATA/.homedroid-mail.env\" | awk '{print $1}')\"\nfi\nINITIAL_ADMIN_EMAIL=\"${DISCOURSE_ADMIN_EMAIL:-$DISCOURSE_EMAIL}\"\nEFFECTIVE_HOSTNAME=\"${DISCOURSE_HOST}:${DISCOURSE_PORT_NUMBER}\"\nif [ -n \"$DISCOURSE_PUBLIC_HOST\" ]; then\n  EFFECTIVE_HOSTNAME=\"$DISCOURSE_PUBLIC_HOST\"\nfi\nSMTP_ENABLE_START_TLS=\"false\"\nSMTP_FORCE_TLS=\"false\"\nif [ \"$DISCOURSE_SMTP_TLS_MODE\" = \"starttls\" ]; then\n  SMTP_ENABLE_START_TLS=\"true\"\nelif [ \"$DISCOURSE_SMTP_TLS_MODE\" = \"tls\" ]; then\n  SMTP_FORCE_TLS=\"true\"\nfi\nSMTP_AUTH_VAL=\"${DISCOURSE_SMTP_AUTH}\"\nif [ \"$SMTP_AUTH_VAL\" = \"none\" ]; then\n  SMTP_AUTH_VAL=\"\"\nfi\n\nexport DISCOURSE_HOSTNAME=\"${EFFECTIVE_HOSTNAME}\"\nexport DISCOURSE_FORCE_HTTPS=\"${DISCOURSE_FORCE_HTTPS:-false}\"\nif [ \"$HAS_MAIL_ENV\" = \"1\" ] && [ -n \"$DISCOURSE_ADMIN_EMAIL\" ]; then\n  export DISCOURSE_DEVELOPER_EMAILS=\"${DISCOURSE_ADMIN_EMAIL}\"\nfi\nif [ \"$HAS_MAIL_ENV\" = \"1\" ] && [ -n \"$DISCOURSE_NOTIFICATION_EMAIL\" ]; then\n  export DISCOURSE_NOTIFICATION_EMAIL\nfi\nif [ \"$HAS_MAIL_ENV\" = \"1\" ] && [ -n \"$DISCOURSE_SMTP_ADDRESS\" ]; then\n  export DISCOURSE_SMTP_ADDRESS\n  export DISCOURSE_SMTP_PORT=\"${DISCOURSE_SMTP_PORT:-587}\"\n  export DISCOURSE_SMTP_DOMAIN=\"${DISCOURSE_SMTP_DOMAIN}\"\n  export DISCOURSE_SMTP_USER_NAME=\"${DISCOURSE_SMTP_USERNAME}\"\n  export DISCOURSE_SMTP_PASSWORD=\"${DISCOURSE_SMTP_PASSWORD}\"\n  export DISCOURSE_SMTP_AUTHENTICATION=\"${SMTP_AUTH_VAL}\"\n  export DISCOURSE_SMTP_ENABLE_START_TLS=\"${SMTP_ENABLE_START_TLS}\"\n  export DISCOURSE_SMTP_FORCE_TLS=\"${SMTP_FORCE_TLS}\"\n  export DISCOURSE_SMTP_OPEN_TIMEOUT=\"15\"\n  export DISCOURSE_SMTP_READ_TIMEOUT=\"15\"\n  export DISCOURSE_SMTP_OPENSSL_VERIFY_MODE=\"peer\"\nfi\n\n(umask 077\n cat > \"$BASE/config/discourse.conf\" <<EOF\nhostname = ${EFFECTIVE_HOSTNAME}\nforce_https = ${DISCOURSE_FORCE_HTTPS:-false}\ndb_socket =\ndb_host = ${DISCOURSE_DATABASE_HOST}\ndb_port = ${DISCOURSE_DATABASE_PORT_NUMBER}\ndb_name = ${DISCOURSE_DATABASE_NAME}\ndb_username = ${DISCOURSE_DATABASE_USER}\ndb_password = ${DISCOURSE_DATABASE_PASSWORD}\ndb_pool = 8\ndb_prepared_statements = false\nredis_host = ${DISCOURSE_REDIS_HOST}\nredis_port = ${DISCOURSE_REDIS_PORT_NUMBER}\nredis_password = ${DISCOURSE_REDIS_PASSWORD}\nredis_db = 0\nredis_use_ssl = false\nserve_static_assets = true\nsecret_key_base = ${SECRET_KEY_BASE}\nEOF\n if [ \"$HAS_MAIL_ENV\" = \"1\" ]; then\n   [ -n \"$DISCOURSE_ADMIN_EMAIL\" ] && printf 'developer_emails = %s\\n' \"$DISCOURSE_ADMIN_EMAIL\" >> \"$BASE/config/discourse.conf\"\n   [ -n \"$DISCOURSE_NOTIFICATION_EMAIL\" ] && printf 'notification_email = %s\\n' \"$DISCOURSE_NOTIFICATION_EMAIL\" >> \"$BASE/config/discourse.conf\"\n   if [ -n \"$DISCOURSE_SMTP_ADDRESS\" ]; then\n     cat >> \"$BASE/config/discourse.conf\" <<SMTPEOF\nsmtp_address = ${DISCOURSE_SMTP_ADDRESS}\nsmtp_port = ${DISCOURSE_SMTP_PORT:-587}\nsmtp_domain = ${DISCOURSE_SMTP_DOMAIN}\nsmtp_user_name = ${DISCOURSE_SMTP_USERNAME}\nsmtp_password = ${DISCOURSE_SMTP_PASSWORD}\nsmtp_authentication = ${SMTP_AUTH_VAL}\nsmtp_enable_start_tls = ${SMTP_ENABLE_START_TLS}\nsmtp_force_tls = ${SMTP_FORCE_TLS}\nsmtp_open_timeout = 15\nsmtp_read_timeout = 15\nsmtp_openssl_verify_mode = peer\nSMTPEOF\n   fi\n fi\n)\nchmod 600 \"$DATA/.homedroid-username\" \"$DATA/.homedroid-password\" \"$DATA/.secret_key_base\" \"$BASE/config/discourse.conf\" 2>/dev/null || true\nif [ \"$HAS_MAIL_ENV\" = \"1\" ] && [ -n \"$DISCOURSE_SMTP_ADDRESS\" ]; then\n  echo \"Homedroid SMTP override active: ${DISCOURSE_SMTP_ADDRESS}:${DISCOURSE_SMTP_PORT:-587} (tls=${DISCOURSE_SMTP_TLS_MODE}, auth=${DISCOURSE_SMTP_AUTH})\"\nelse\n  echo \"Discourse email & SMTP are unlocked — configure them anytime inside Discourse Admin Settings.\"\nfi\n\necho \"Waiting for PostgreSQL on ${DISCOURSE_DATABASE_HOST}:${DISCOURSE_DATABASE_PORT_NUMBER}...\"\ni=0\nuntil (echo >/dev/tcp/\"${DISCOURSE_DATABASE_HOST}\"/\"${DISCOURSE_DATABASE_PORT_NUMBER}\") >/dev/null 2>&1; do\n  i=$((i+1))\n  if [ \"$i\" -gt 60 ]; then echo \"ERROR: PostgreSQL did not start on ${DISCOURSE_DATABASE_HOST}:${DISCOURSE_DATABASE_PORT_NUMBER}\"; exit 1; fi\n  sleep 2\ndone\n\necho \"Waiting for Valkey on ${DISCOURSE_REDIS_HOST}:${DISCOURSE_REDIS_PORT_NUMBER}...\"\ni=0\nuntil (echo >/dev/tcp/\"${DISCOURSE_REDIS_HOST}\"/\"${DISCOURSE_REDIS_PORT_NUMBER}\") >/dev/null 2>&1; do\n  i=$((i+1))\n  if [ \"$i\" -gt 30 ]; then echo \"ERROR: Valkey did not start on ${DISCOURSE_REDIS_HOST}:${DISCOURSE_REDIS_PORT_NUMBER}\"; exit 1; fi\n  sleep 1\ndone\n\ncd \"$BASE\"\n\necho \"Checking PostgreSQL authentication...\"\ni=0\nuntil PGPASSWORD=\"$DISCOURSE_DATABASE_PASSWORD\" psql -h \"$DISCOURSE_DATABASE_HOST\" -p \"$DISCOURSE_DATABASE_PORT_NUMBER\" -U \"$DISCOURSE_DATABASE_USER\" -d \"$DISCOURSE_DATABASE_NAME\" -c \"SELECT 1\" >/dev/null 2>&1; do\n  i=$((i+1))\n  if [ \"$i\" -gt 30 ]; then\n    echo \"ERROR: Could not authenticate to PostgreSQL at ${DISCOURSE_DATABASE_HOST}:${DISCOURSE_DATABASE_PORT_NUMBER}/${DISCOURSE_DATABASE_NAME}\"\n    exit 1\n  fi\n  sleep 2\ndone\n\nPGPASSWORD=\"$DISCOURSE_DATABASE_PASSWORD\" psql -h \"$DISCOURSE_DATABASE_HOST\" -p \"$DISCOURSE_DATABASE_PORT_NUMBER\" -U \"$DISCOURSE_DATABASE_USER\" -d \"$DISCOURSE_DATABASE_NAME\" -v ON_ERROR_STOP=0 -c \"CREATE EXTENSION IF NOT EXISTS hstore; CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS unaccent; CREATE EXTENSION IF NOT EXISTS vector;\" || echo \"WARNING: could not ensure one or more PostgreSQL extensions (pgvector may be missing)\"\n\n# Run migrations directly as current user (avoids Bitnami's chroot --userspec which fails under proot).\necho \"Running Discourse database migrations (first boot may take 1-3 minutes)...\"\nbundle exec rake db:migrate\n\nAPPLIED_MAIL_HASH=\"\"\n[ -f \"$DATA/.mail-env-applied\" ] && APPLIED_MAIL_HASH=\"$(tr -d '\\r\\n' < \"$DATA/.mail-env-applied\")\"\nAPPLY_MAIL_ENV=\"false\"\nif [ \"$HAS_MAIL_ENV\" = \"1\" ] && [ \"$MAIL_ENV_HASH\" != \"$APPLIED_MAIL_HASH\" ]; then\n  APPLY_MAIL_ENV=\"true\"\nfi\nif [ ! -f \"$DATA/.admin-created\" ] || [ ! -f \"$DATA/.admin-verified-v2\" ] || [ \"$APPLY_MAIL_ENV\" = \"true\" ]; then\n  echo \"Ensuring Discourse admin account is active without email verification...\"\n  INITIAL_ADMIN_EMAIL=\"$INITIAL_ADMIN_EMAIL\" EFFECTIVE_ADMIN_EMAIL=\"${DISCOURSE_ADMIN_EMAIL}\" EFFECTIVE_NOTIF_EMAIL=\"${DISCOURSE_NOTIFICATION_EMAIL}\" APPLY_MAIL_ENV=\"$APPLY_MAIL_ENV\" DISCOURSE_FORCE_HTTPS=\"${DISCOURSE_FORCE_HTTPS:-false}\" DISCOURSE_SMTP_READY=\"$([ \"$HAS_MAIL_ENV\" = \"1\" ] && [ -n \"$DISCOURSE_SMTP_ADDRESS\" ] && echo true || echo false)\" bundle exec ruby -e '\n    require File.expand_path(\"/opt/bitnami/discourse/config/environment\", __FILE__)\n    username = ENV.fetch(\"DISCOURSE_USERNAME\")\n    password = ENV.fetch(\"DISCOURSE_PASSWORD\")\n    initial_email = ENV.fetch(\"INITIAL_ADMIN_EMAIL\", \"admin@example.com\")\n    apply_mail = ENV[\"APPLY_MAIL_ENV\"] == \"true\"\n    override_email = ENV[\"EFFECTIVE_ADMIN_EMAIL\"].to_s.strip\n    override_notif = ENV[\"EFFECTIVE_NOTIF_EMAIL\"].to_s.strip\n    force_https = ENV[\"DISCOURSE_FORCE_HTTPS\"] == \"true\"\n    smtp_ready = ENV[\"DISCOURSE_SMTP_READY\"] == \"true\"\n\n    admin = User.find_by_username(username) || User.where(admin: true).order(:id).first || User.find_by_email(initial_email) || User.new\n    is_new = admin.new_record?\n    if is_new\n      admin.username = username\n      admin.name = \"Admin\"\n      admin.password = password\n      admin.email = override_email.empty? ? initial_email : override_email\n    elsif apply_mail && !override_email.empty? && admin.email != override_email\n      if admin.respond_to?(:user_emails)\n        existing_ue = UserEmail.find_by(email: override_email.downcase)\n        if existing_ue && existing_ue.user_id != admin.id\n          warn \"WARNING: email #{override_email} is already in use by another account\"\n        else\n          primary = admin.primary_email\n          if primary\n            primary.update!(email: override_email.downcase, primary: true)\n          else\n            admin.email = override_email\n          end\n        end\n      else\n        admin.email = override_email\n      end\n    end\n    admin.active = true\n    admin.approved = true if admin.respond_to?(:approved=)\n    admin.skip_email_validation = true if admin.respond_to?(:skip_email_validation=)\n    unless admin.save\n      warn admin.errors.full_messages.join(\"\\n\")\n      exit 1 if is_new\n    end\n    admin.grant_admin!\n    admin.activate\n    admin.email_tokens.update_all(confirmed: true) if admin.respond_to?(:email_tokens)\n    EmailToken.where(user_id: admin.id).update_all(confirmed: true) if defined?(EmailToken)\n    if defined?(ReviewableUser)\n      ReviewableUser.where(target_id: admin.id, status: Reviewable.statuses[:pending]).update_all(status: Reviewable.statuses[:approved]) rescue nil\n    end\n\n    settings = {\n      must_approve_users: false,\n      enable_local_logins: true,\n      enable_local_logins_via_email: false,\n    }\n    settings[:require_activation_to_login] = false if SiteSetting.respond_to?(:require_activation_to_login)\n    if is_new\n      settings[:content_security_policy] = true\n      settings[:allow_user_api_keys] = false\n      settings[:max_logins_per_ip_per_hour] = 30\n      settings[:max_logins_per_ip_per_minute] = 6\n    end\n    if apply_mail\n      settings[:notification_email] = override_notif unless override_notif.empty?\n      settings[:contact_email] = override_email unless override_email.empty?\n      settings[:force_https] = force_https\n      if smtp_ready\n        settings[:disable_emails] = \"no\"\n        settings[:send_welcome_message] = true\n      end\n    end\n    settings.each do |k, v|\n      SiteSetting.set(k, v) if SiteSetting.respond_to?(k)\n    end\n    puts \"Discourse admin ready: username=#{admin.username} active=#{admin.active} approved=#{admin.respond_to?(:approved) ? admin.approved : :na} local_logins=#{SiteSetting.enable_local_logins rescue :unknown} email_verification=off\"\n  '\n  touch \"$DATA/.admin-created\"\n  touch \"$DATA/.admin-verified-v2\"\n  [ \"$HAS_MAIL_ENV\" = \"1\" ] && printf '%s\\n' \"$MAIL_ENV_HASH\" > \"$DATA/.mail-env-applied\"\nfi\n\n# Start Sidekiq background worker so confirmation, signup, and notification emails actually send!\nSIDEKIQ_PID=\"\"\nif bundle exec ruby -e 'require \"sidekiq\"' >/dev/null 2>&1; then\n  echo \"Starting Discourse Sidekiq background mail worker (critical/default/low queues)...\"\n  bundle exec sidekiq -e production -c 2 -q critical,4 -q default,2 -q low,1 -q ultra_low,1 &\n  SIDEKIQ_PID=$!\nelse\n  echo \"WARNING: Sidekiq gem not found; queued Discourse emails may not be delivered\"\nfi\n\nSERVER_PID=\"\"\ncleanup() {\n  echo \"Stopping Discourse web server and Sidekiq worker...\"\n  [ -n \"$SERVER_PID\" ] && kill -TERM \"$SERVER_PID\" 2>/dev/null || true\n  [ -n \"$SIDEKIQ_PID\" ] && kill -TERM \"$SIDEKIQ_PID\" 2>/dev/null || true\n  wait \"$SERVER_PID\" 2>/dev/null || true\n  wait \"$SIDEKIQ_PID\" 2>/dev/null || true\n}\ntrap cleanup TERM INT EXIT\n\n# Prefer single-process Puma (no fork, no Nginx, no PassengerAgent, lower RAM under proot);\n# avoid Discourse's default config/puma.rb (which binds a unix socket and forks 4 workers).\nif bundle exec ruby -e 'require \"puma\"' >/dev/null 2>&1; then\n  cat > /tmp/homedroid-puma.rb <<PUMACFG\nenvironment \"production\"\nbind \"tcp://0.0.0.0:${DISCOURSE_PORT_NUMBER}\"\nthreads 1, 4\nworkers 0\npidfile \"/opt/bitnami/discourse/tmp/pids/server.pid\"\nPUMACFG\n  echo \"Starting Discourse on 0.0.0.0:${DISCOURSE_PORT_NUMBER} with Puma...\"\n  bundle exec puma -C /tmp/homedroid-puma.rb &\n  SERVER_PID=$!\nelif bundle exec ruby -e 'require \"phusion_passenger\"' >/dev/null 2>&1; then\n  echo \"Starting Discourse on 0.0.0.0:${DISCOURSE_PORT_NUMBER} with Passenger (builtin engine)...\"\n  bundle exec passenger start --engine=builtin -e production --address 0.0.0.0 -p \"${DISCOURSE_PORT_NUMBER}\" --spawn-method direct --max-pool-size 1 --min-instances 1 --no-friendly-error-pages --instance-registry-dir /tmp --log-file /dev/stderr --pid-file \"$BASE/tmp/pids/passenger.pid\" &\n  SERVER_PID=$!\nelse\n  echo \"Starting Discourse on 0.0.0.0:${DISCOURSE_PORT_NUMBER} with Rails server...\"\n  bundle exec rails server -e production -b 0.0.0.0 -p \"${DISCOURSE_PORT_NUMBER}\" -P \"$BASE/tmp/pids/server.pid\" &\n  SERVER_PID=$!\nfi\nwait \"$SERVER_PID\""
         ]
       }
     ],
     "connection": {
       "username": "admin",
+      "usernameFile": "@data/discourse/.homedroid-username",
       "passwordFile": "@data/discourse/.homedroid-password"
     },
     "update": {
@@ -2686,7 +2687,7 @@
   {
     "id": "aapanel",
     "name": "aaPanel",
-    "description": "Web hosting control panel (official aapanel/aapanel:lib image) for managing websites, files, databases, and server settings on port 7800. Runs under proot without systemd or conflicting SSH on port 22. Websites persist in /www/wwwroot and panel login details are shown in Connection details.",
+    "description": "Web hosting control panel (official aapanel/aapanel:lib image) for managing websites, files, databases, and server settings on port 7800. Works on both non-root (proot) and rooted (chroot) phones without systemd or conflicting SSH on port 22. Websites persist in /www/wwwroot and panel login details are shown in Connection details.",
     "port": 7800,
     "size": "≈ 436 MB",
     "arches": [
@@ -3625,6 +3626,465 @@
           "/bin/sh",
           "-ec",
           "mkdir -p /data\nBIN=/usr/bin/mautrix-signal\nif [ ! -s /data/config.yaml ]; then\n  \"$BIN\" -e -c /data/config.yaml >/dev/null 2>&1 || true\nfi\nif [ -s /data/config.yaml ] && [ ! -s /data/registration.yaml ]; then\n  sed -i 's|address: https://example.com|address: http://127.0.0.1:8008|' /data/config.yaml 2>/dev/null || true\n  sed -i 's|domain: example.com|domain: localhost|' /data/config.yaml 2>/dev/null || true\n  sed -i 's|type: postgres|type: sqlite3-fk-wal|' /data/config.yaml 2>/dev/null || true\n  sed -i 's|uri: postgres://.*|uri: file:/data/mautrix-signal.db?_txlock=immediate|' /data/config.yaml 2>/dev/null || true\n  \"$BIN\" -g -c /data/config.yaml -r /data/registration.yaml >/dev/null 2>&1 || true\nfi\ntrap 'exit 0' TERM INT\nif [ ! -f /data/.enabled ]; then\n  echo '[mautrix-signal] Config & registration generated in /data/. Link registration.yaml in Synapse/Conduit and create /data/.enabled to start bridging.' >&2\n  while [ ! -f /data/.enabled ]; do sleep 20 & wait $!; done\nfi\nexec \"$BIN\" -c /data/config.yaml -r /data/registration.yaml"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "pipecat",
+    "name": "Pipecat",
+    "description": "Open-source Python framework for real-time voice and multimodal AI agents (pipecat-ai 1.19.0 via uv). Works on both non-root (proot) and rooted (chroot) phones. Serves a local status and setup dashboard on port 8114; add your own provider keys in /var/lib/pipecat/.env and your pipeline in /var/lib/pipecat/bot.py.",
+    "port": 8114,
+    "openable": true,
+    "size": "≈ 260 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "install": "apk add --no-cache python3 uv ca-certificates libstdc++ libffi\nexport UV_LINK_MODE=copy\nfor d in /opt/pipecat /root/.cache/uv; do rm -rf \"$d\" 2>/dev/null || mv \"$d\" \"$d.stale-$$\" || exit 1; done\nrm -rf /opt/pipecat.stale-* /root/.cache/uv.stale-* 2>/dev/null || true\nuv venv --python /usr/bin/python3 /opt/pipecat\nuv pip install --python /opt/pipecat/bin/python pipecat-ai==1.19.0\nmkdir -p /var/lib/pipecat\ncat > /var/lib/pipecat/server.py <<'PYEOF'\nimport html, importlib.metadata, json, os, subprocess, sys\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\n\nDATA = \"/var/lib/pipecat\"\nENV_FILE = os.path.join(DATA, \".env\")\nBOT_FILE = os.path.join(DATA, \"bot.py\")\nPORT = int(os.environ.get(\"PIPECAT_PORT\", \"8114\"))\n\ndef env_keys():\n    if not os.path.isfile(ENV_FILE):\n        return []\n    keys = []\n    with open(ENV_FILE, \"r\", encoding=\"utf-8\", errors=\"replace\") as f:\n        for line in f:\n            s = line.strip()\n            if not s or s.startswith(\"#\") or \"=\" not in s:\n                continue\n            k = s.split(\"=\", 1)[0].strip()\n            if k:\n                keys.append(k)\n    return keys\n\ndef status():\n    try:\n        ver = importlib.metadata.version(\"pipecat-ai\")\n    except Exception:\n        ver = \"unknown\"\n    return {\n        \"package\": \"pipecat-ai\",\n        \"version\": ver,\n        \"python\": sys.version.split()[0],\n        \"dataDir\": DATA,\n        \"envFilePresent\": os.path.isfile(ENV_FILE),\n        \"configuredEnvKeys\": env_keys(),\n        \"botScriptPresent\": os.path.isfile(BOT_FILE),\n        \"botAutoStart\": os.path.isfile(os.path.join(DATA, \".run-bot\")),\n    }\n\nclass Handler(BaseHTTPRequestHandler):\n    def log_message(self, fmt, *args):\n        pass\n    def do_GET(self):\n        st = status()\n        if self.path == \"/health\" or self.path == \"/api/status\":\n            body = json.dumps(st).encode(\"utf-8\")\n            self.send_response(200)\n            self.send_header(\"Content-Type\", \"application/json\")\n            self.send_header(\"Content-Length\", str(len(body)))\n            self.end_headers()\n            self.wfile.write(body)\n            return\n        keys = \", \".join(html.escape(k) for k in st[\"configuredEnvKeys\"]) or \"none yet\"\n        page = f\"\"\"<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Pipecat</title><style>body{{font-family:system-ui,-apple-system,sans-serif;background:#0d182a;color:#eef3fb;margin:0;padding:24px;line-height:1.5}}.card{{max-width:680px;margin:24px auto;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:24px}}h1{{margin:0 0 8px;color:#2ce5b5}}code{{background:rgba(0,0,0,.35);padding:2px 6px;border-radius:6px;font-size:.92em}}li{{margin:6px 0}}</style></head><body><div class=\"card\"><h1>Pipecat {html.escape(st['version'])}</h1><p>Open-source Python voice &amp; multimodal AI agent runtime is ready (Python {html.escape(st['python'])}).</p><ul><li>Environment keys configured: <code>{keys}</code></li><li>Add your provider keys in <code>/var/lib/pipecat/.env</code> (key names only are shown here).</li><li>Place your voice agent script at <code>/var/lib/pipecat/bot.py</code>.</li><li>Create <code>/var/lib/pipecat/.run-bot</code> to auto-start your bot alongside this status server.</li><li>JSON status endpoint: <code>/api/status</code></li></ul><p>Pairs with <strong>LiveKit</strong>, <strong>SRS</strong>, or <strong>MediaMTX</strong> installed from PiDroid Modules.</p></div></body></html>\"\"\"\n        body = page.encode(\"utf-8\")\n        self.send_response(200)\n        self.send_header(\"Content-Type\", \"text/html; charset=utf-8\")\n        self.send_header(\"Content-Length\", str(len(body)))\n        self.end_headers()\n        self.wfile.write(body)\n\nif os.path.isfile(BOT_FILE) and os.path.isfile(os.path.join(DATA, \".run-bot\")):\n    env = os.environ.copy()\n    if os.path.isfile(ENV_FILE):\n        with open(ENV_FILE, \"r\", encoding=\"utf-8\", errors=\"replace\") as f:\n            for line in f:\n                s = line.strip()\n                if s and not s.startswith(\"#\") and \"=\" in s:\n                    k, v = s.split(\"=\", 1)\n                    env[k.strip()] = v.strip().strip('\"').strip(\"'\")\n    subprocess.Popen([sys.executable, BOT_FILE], env=env, cwd=DATA)\n\nThreadingHTTPServer((\"0.0.0.0\", PORT), Handler).serve_forever()\nPYEOF",
+    "uninstall": "rm -rf /opt/pipecat",
+    "data": [
+      "/var/lib/pipecat"
+    ],
+    "run": [
+      "/opt/pipecat/bin/python",
+      "/var/lib/pipecat/server.py"
+    ],
+    "env": {
+      "PIPECAT_PORT": "8114",
+      "UV_LINK_MODE": "copy"
+    },
+    "update": {
+      "kind": "pypi",
+      "package": "pipecat-ai",
+      "venv": "/opt/pipecat"
+    }
+  },
+  {
+    "id": "srs",
+    "name": "SRS",
+    "description": "Open-source real-time video & live-streaming server (open-source Agora alternative) supporting WebRTC (WHIP/WHEP), RTMP, HTTP-FLV, and HLS. Works on both non-root (proot) and rooted (chroot) phones. Console on port 8115, HTTP API on 8116, RTMP on 19350, WebRTC on 8117.",
+    "port": 8115,
+    "openable": true,
+    "size": "≈ 49 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "ossrs/srs:v7.0.221"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "binds": [
+          [
+            "@data/srs",
+            "/data"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /data /tmp/srs-html\nif [ ! -s /data/srs.conf ]; then\n  cat > /data/srs.conf <<'CONF'\nlisten              19350;\nmax_connections     200;\ndaemon              off;\nsrs_log_tank        console;\nhttp_api {\n    enabled         on;\n    listen          8116;\n}\nhttp_server {\n    enabled         on;\n    listen          8115;\n    dir             ./objs/nginx/html;\n}\nrtc_server {\n    enabled         on;\n    listen          8117;\n    candidate       *;\n}\nvhost __defaultVhost__ {\n    hls {\n        enabled     on;\n        hls_path    /data/hls;\n    }\n    http_remux {\n        enabled     on;\n        mount       [vhost]/[app]/[stream].flv;\n    }\n    rtc {\n        enabled     on;\n        rtmp_to_rtc on;\n        rtc_to_rtmp on;\n    }\n}\nCONF\nfi\nmkdir -p /data/hls\nif [ -x /usr/local/srs/objs/srs ]; then\n  cd /usr/local/srs\n  exec ./objs/srs -c /data/srs.conf\nfi\nexec srs -c /data/srs.conf"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "mediamtx",
+    "name": "MediaMTX",
+    "description": "Zero-dependency real-time media server (open-source Agora/Wowza alternative) for WebRTC (WHIP/WHEP), RTSP, RTMP, HLS, and SRT streams. Works on both non-root (proot) and rooted (chroot) phones. WebRTC UI on port 8118, HLS on 8119, RTSP on 8554, RTMP on 1935.",
+    "port": 8118,
+    "openable": true,
+    "size": "≈ 28 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "bluenviron/mediamtx:1.23.0"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "MTX_WEBRTC": "yes",
+          "MTX_WEBRTCADDRESS": ":8118",
+          "MTX_WEBRTCLOCALTCPADDRESS": ":8189",
+          "MTX_HLS": "yes",
+          "MTX_HLSADDRESS": ":8119",
+          "MTX_RTSP": "yes",
+          "MTX_RTSPADDRESS": ":8554",
+          "MTX_RTMP": "yes",
+          "MTX_RTMPADDRESS": ":1935",
+          "MTX_SRT": "yes",
+          "MTX_SRTADDRESS": ":8890",
+          "MTX_API": "yes",
+          "MTX_APIADDRESS": "127.0.0.1:9997",
+          "MTX_PROTOCOLS": "tcp"
+        },
+        "binds": [
+          [
+            "@data/mediamtx",
+            "/data"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /data\nif [ -s /data/mediamtx.yml ]; then\n  exec /mediamtx /data/mediamtx.yml\nfi\nexec /mediamtx"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "pairdrop",
+    "name": "PairDrop",
+    "description": "Open-source local and cross-network peer-to-peer file sharing (AirDrop alternative using WebRTC). Works on both non-root (proot) and rooted (chroot) phones on port 8120.",
+    "port": 8120,
+    "openable": true,
+    "size": "≈ 50 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "linuxserver/pairdrop:1.11.3"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "PORT": "8120",
+          "NODE_ENV": "production",
+          "RATE_LIMIT": "false"
+        },
+        "binds": [
+          [
+            "@data/pairdrop",
+            "/config"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /config\nfor d in /app/pairdrop /pairdrop /usr/src/app; do\n  if [ -f \"$d/server/index.js\" ]; then\n    cd \"$d\"\n    exec node server/index.js\n  elif [ -f \"$d/index.js\" ]; then\n    cd \"$d\"\n    exec node index.js\n  fi\ndone\necho 'ERROR: PairDrop entrypoint not found' >&2\nexit 127"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "searxng",
+    "name": "SearXNG",
+    "description": "Privacy-respecting open-source metasearch engine aggregating results across 70+ search services with no tracking. Works on both non-root (proot) and rooted (chroot) phones on port 8121.",
+    "port": 8121,
+    "openable": true,
+    "size": "≈ 96 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "searxng/searxng:2026.12.26-34c191342"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "SEARXNG_SECRET": "{{secret}}",
+          "SEARXNG_PORT": "8121",
+          "BIND_ADDRESS": "0.0.0.0:8121",
+          "GRANIAN_HOST": "0.0.0.0",
+          "GRANIAN_PORT": "8121"
+        },
+        "binds": [
+          [
+            "@data/searxng",
+            "/etc/searxng"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /etc/searxng /tmp\nif [ ! -s /etc/searxng/settings.yml ]; then\n  cat > /etc/searxng/settings.yml <<YAML\nuse_default_settings: true\nserver:\n  bind_address: \"0.0.0.0\"\n  port: 8121\n  secret_key: \"${SEARXNG_SECRET}\"\n  limiter: false\n  image_proxy: true\nYAML\nfi\nexport SEARXNG_SETTINGS_PATH=/etc/searxng/settings.yml\nif command -v searxng-run >/dev/null 2>&1; then\n  exec searxng-run\nfi\nif [ -d /usr/local/searxng/searxng-src ]; then\n  cd /usr/local/searxng/searxng-src\nfi\nif [ -x /usr/local/searxng/.venv/bin/python ]; then\n  exec /usr/local/searxng/.venv/bin/python -m searx.webapp\nfi\nexec python3 -m searx.webapp"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "changedetection",
+    "name": "Changedetection.io",
+    "description": "Self-hosted website change monitoring, price/restock tracking, and notification alerts. Works on both non-root (proot) and rooted (chroot) phones on port 8122.",
+    "port": 8122,
+    "openable": true,
+    "size": "≈ 404 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "dgtlmoon/changedetection.io:0.71.5"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "PORT": "8122",
+          "HOST": "0.0.0.0",
+          "DATASTORE_DIR": "/datastore",
+          "HIDE_REFERER": "true",
+          "PYTHONUNBUFFERED": "1",
+          "TMPDIR": "/tmp"
+        },
+        "binds": [
+          [
+            "@data/changedetection",
+            "/datastore"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /datastore /tmp\nfor d in /app /usr/src/app; do\n  if [ -f \"$d/changedetection.py\" ]; then\n    cd \"$d\"\n    break\n  fi\ndone\nexec python ./changedetection.py -d /datastore -h 0.0.0.0 -p 8122"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "stirling-pdf",
+    "name": "Stirling-PDF",
+    "description": "Self-hosted PDF Swiss Army knife (ultra-lite build) to merge, split, rotate, watermark, and convert PDFs privately. Works on both non-root (proot) and rooted (chroot) phones on port 8124.",
+    "port": 8124,
+    "openable": true,
+    "size": "≈ 347 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "stirlingtools/stirling-pdf:3.6.3-ultra-lite"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "SERVER_PORT": "8124",
+          "DOCKER_ENABLE_SECURITY": "false",
+          "SECURITY_ENABLELOGIN": "false",
+          "SYSTEM_ENABLEANALYTICS": "false",
+          "TMPDIR": "/tmp",
+          "JAVA_TOOL_OPTIONS": "-Xmx512m -Djava.io.tmpdir=/tmp"
+        },
+        "binds": [
+          [
+            "@data/configs",
+            "/configs"
+          ],
+          [
+            "@data/customFiles",
+            "/customFiles"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /configs /customFiles /tmp\nfor jar in /app.jar /app/app.jar /stirling-pdf.jar; do\n  if [ -f \"$jar\" ]; then\n    exec java -Djava.io.tmpdir=/tmp -jar \"$jar\" --server.port=8124\n  fi\ndone\nfound=\"$(find / -maxdepth 3 -name 'Stirling-PDF*.jar' -o -name 'app.jar' 2>/dev/null | head -n1)\"\n[ -n \"$found\" ] && exec java -Djava.io.tmpdir=/tmp -jar \"$found\" --server.port=8124\necho 'ERROR: Stirling-PDF jar not found' >&2\nexit 127"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "glance",
+    "name": "Glance",
+    "description": "Ultra-lightweight (~9 MB) self-hosted dashboard combining RSS feeds, news, bookmarks, monitors, and weather in one fast page. Works on both non-root (proot) and rooted (chroot) phones on port 8125.",
+    "port": 8125,
+    "openable": true,
+    "size": "≈ 9 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "glanceapp/glance:v0.8.9"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "binds": [
+          [
+            "@data/glance",
+            "/app/config"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /app/config\nif [ ! -s /app/config/glance.yml ]; then\n  cat > /app/config/glance.yml <<'YAML'\nserver:\n  host: 0.0.0.0\n  port: 8125\npages:\n  - name: Home\n    columns:\n      - size: full\n        widgets:\n          - type: clock\n            hour-format: 24h\n          - type: bookmarks\n            groups:\n              - title: PiDroid\n                links:\n                  - title: Dashboard\n                    url: http://localhost:8800\n                  - title: Landing Page\n                    url: http://localhost:8080\n          - type: rss\n            title: Hacker News\n            feeds:\n              - url: https://hnrss.org/frontpage\n                title: HN Frontpage\nYAML\nfi\nexec /app/glance --config /app/config/glance.yml"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "it-tools",
+    "name": "IT-Tools",
+    "description": "Collection of 80+ offline developer utilities (JSON/YAML, regex, JWT, hashing, QR, UUID, cron, converters). Works on both non-root (proot) and rooted (chroot) phones on port 8126.",
+    "port": 8126,
+    "openable": true,
+    "size": "≈ 21 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "corentinth/it-tools:2024.10.22-7ca5933"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /tmp/it-tools-nginx\ncat > /tmp/it-tools-nginx.conf <<'CONF'\npid /tmp/it-tools-nginx.pid;\nerror_log /dev/stderr warn;\nevents { worker_connections 128; }\nhttp {\n  include /etc/nginx/mime.types;\n  default_type application/octet-stream;\n  access_log off;\n  client_body_temp_path /tmp/it-tools-nginx/body;\n  proxy_temp_path /tmp/it-tools-nginx/proxy;\n  fastcgi_temp_path /tmp/it-tools-nginx/fastcgi;\n  uwsgi_temp_path /tmp/it-tools-nginx/uwsgi;\n  scgi_temp_path /tmp/it-tools-nginx/scgi;\n  server {\n    listen 0.0.0.0:8126;\n    root /usr/share/nginx/html;\n    index index.html;\n    location / {\n      try_files $uri $uri/ /index.html;\n    }\n  }\n}\nCONF\nexec nginx -c /tmp/it-tools-nginx.conf -g 'daemon off;'"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "homer",
+    "name": "Homer",
+    "description": "Fast, static, ultra-lightweight (~6 MB) self-hosted service homepage configured with a single YAML file. Works on both non-root (proot) and rooted (chroot) phones on port 8127.",
+    "port": 8127,
+    "openable": true,
+    "size": "≈ 6 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "b4bz/homer:v26.12.3"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "PORT": "8127"
+        },
+        "binds": [
+          [
+            "@data/assets",
+            "/www/assets"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /www/assets\nif [ ! -s /www/assets/config.yml ] && [ -f /www/default-assets/config.yml.dist ]; then\n  cp -n /www/default-assets/config.yml.dist /www/assets/config.yml 2>/dev/null || true\nfi\nif [ ! -s /www/assets/config.yml ]; then\n  cat > /www/assets/config.yml <<'YAML'\ntitle: \"PiDroid Home\"\nsubtitle: \"Self-hosted services\"\nheader: true\nservices:\n  - name: \"Core\"\n    items:\n      - name: \"PiDroid Dashboard\"\n        subtitle: \"Manage modules & hosting\"\n        url: \"http://localhost:8800\"\n      - name: \"Landing Page\"\n        subtitle: \"Caddy ~/www\"\n        url: \"http://localhost:8080\"\nYAML\nfi\nif command -v darkhttpd >/dev/null 2>&1; then\n  exec darkhttpd /www --addr 0.0.0.0 --port 8127\nfi\nif command -v lighttpd >/dev/null 2>&1; then\n  cat > /tmp/homer-lighttpd.conf <<'CONF'\nserver.document-root = \"/www\"\nserver.port = 8127\nserver.bind = \"0.0.0.0\"\nindex-file.names = (\"index.html\")\nmimetype.assign = (\".html\" => \"text/html\", \".css\" => \"text/css\", \".js\" => \"application/javascript\", \".yml\" => \"text/yaml\", \".yaml\" => \"text/yaml\", \".svg\" => \"image/svg+xml\", \".png\" => \"image/png\", \".json\" => \"application/json\")\nCONF\n  exec lighttpd -D -f /tmp/homer-lighttpd.conf\nfi\nexec busybox httpd -f -p 0.0.0.0:8127 -h /www"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "openspeedtest",
+    "name": "OpenSpeedTest",
+    "description": "Self-hosted HTML5 network speed test to measure LAN, Wi-Fi, and tunnel throughput directly in your browser. Works on both non-root (proot) and rooted (chroot) phones on port 8128.",
+    "port": 8128,
+    "openable": true,
+    "size": "≈ 108 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "openspeedtest/latest:v2.0.9"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /tmp/ost-nginx\nROOT=/usr/share/nginx/html\n[ -d /usr/share/nginx/html ] || ROOT=/var/www/html\ncat > /tmp/ost-nginx.conf <<CONF\npid /tmp/ost-nginx.pid;\nerror_log /dev/stderr warn;\nevents { worker_connections 128; }\nhttp {\n  include /etc/nginx/mime.types;\n  default_type application/octet-stream;\n  access_log off;\n  client_max_body_size 10000M;\n  client_body_temp_path /tmp/ost-nginx/body;\n  proxy_temp_path /tmp/ost-nginx/proxy;\n  fastcgi_temp_path /tmp/ost-nginx/fastcgi;\n  uwsgi_temp_path /tmp/ost-nginx/uwsgi;\n  scgi_temp_path /tmp/ost-nginx/scgi;\n  server {\n    listen 0.0.0.0:8128;\n    root ${ROOT};\n    index index.html;\n    location / {\n      try_files \\$uri \\$uri/ /index.html;\n    }\n    error_page 405 =200 \\$uri;\n  }\n}\nCONF\nexec nginx -c /tmp/ost-nginx.conf -g 'daemon off;'"
         ]
       }
     ],

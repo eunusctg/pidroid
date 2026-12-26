@@ -4,12 +4,22 @@ import java.io.File
 import java.io.IOException
 
 /** Reads the generated default password explicitly, outside the polled module status. */
-class ModuleConnection(val username: String, val passwordPath: String) {
+class ModuleConnection(
+    val username: String,
+    val passwordPath: String,
+    val usernamePath: String? = null,
+) {
     fun password(alpineRoot: File, appDataDir: File? = null): String? =
         SecretFileCore.read(alpineRoot, appDataDir, passwordPath, null)
 
     fun resolveFile(alpineRoot: File, appDataDir: File? = null): File? =
         SecretFileCore.resolve(alpineRoot, appDataDir, passwordPath)
+
+    fun resolveUsernameFile(alpineRoot: File, appDataDir: File? = null): File? =
+        usernamePath?.let { SecretFileCore.resolve(alpineRoot, appDataDir, it) }
+
+    fun effectiveUsername(alpineRoot: File, appDataDir: File? = null): String =
+        usernamePath?.let { SecretFileCore.read(alpineRoot, appDataDir, it, null) } ?: username
 }
 
 /**

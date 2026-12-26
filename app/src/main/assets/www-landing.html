@@ -1,0 +1,1195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d182a">
+<title>PiDroid — Pocket Self-Hosted Server</title>
+<meta name="description" content="Turn any Android phone into a private, always-on server running 88+ open-source apps on non-root proot or rooted chroot, served by Caddy on port 8080.">
+<style>
+  :root {
+    --bg: #060d18;
+    --bg-2: #0d182a;
+    --surface: rgba(15, 29, 52, 0.62);
+    --surface-strong: rgba(15, 29, 52, 0.84);
+    --border: rgba(148, 184, 232, 0.16);
+    --border-bright: rgba(44, 229, 181, 0.42);
+    --text: #eef4fc;
+    --muted: #98aecb;
+    --mint: #2ce5b5;
+    --cyan: #38bdf8;
+    --violet: #818cf8;
+    --warn: #fbbf24;
+    --radius: 22px;
+    --shadow: 0 30px 90px rgba(0, 0, 0, 0.52);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 18% 8%, rgba(44, 229, 181, 0.14), transparent 36%),
+                radial-gradient(circle at 82% 16%, rgba(56, 189, 248, 0.16), transparent 40%),
+                radial-gradient(circle at 50% 85%, rgba(129, 140, 248, 0.12), transparent 44%),
+                linear-gradient(180deg, var(--bg) 0%, #091324 52%, var(--bg) 100%);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Full-screen 3D Canvas Constellation */
+  #scene3d {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.9;
+  }
+
+  /* Subtle perspective grid floor glow */
+  .grid-horizon {
+    position: fixed;
+    left: -15%;
+    right: -15%;
+    bottom: -26vh;
+    height: 62vh;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(44, 229, 181, 0.12) 1px, transparent 1px);
+    background-size: 56px 56px;
+    transform: perspective(760px) rotateX(68deg);
+    mask-image: radial-gradient(ellipse at 50% 45%, #000 0%, transparent 72%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 0%, transparent 72%);
+    animation: gridScroll 16s linear infinite;
+    opacity: 0.55;
+  }
+  @keyframes gridScroll {
+    from { background-position: 0 0, 0 0; }
+    to { background-position: 0 56px, 0 0; }
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 2;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 22px;
+  }
+
+  /* Navigation */
+  header {
+    position: sticky;
+    top: 14px;
+    z-index: 40;
+    margin: 14px auto 0;
+    max-width: 1180px;
+    padding: 0 18px;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: rgba(10, 20, 36, 0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.34);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-size: 1.08rem;
+  }
+  .brand svg {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    box-shadow: 0 0 22px rgba(44, 229, 181, 0.35);
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+    transition: color 0.2s ease;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .pill-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--mint);
+    background: rgba(44, 229, 181, 0.11);
+    border: 1px solid rgba(44, 229, 181, 0.32);
+    white-space: nowrap;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--mint);
+    box-shadow: 0 0 12px var(--mint);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.38); opacity: 0.55; }
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 22px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform 0.22s cubic-bezier(.22,1,.36,1), box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+  }
+  .btn-primary {
+    color: #05131f;
+    background: linear-gradient(135deg, var(--mint) 0%, var(--cyan) 100%);
+    box-shadow: 0 12px 32px rgba(44, 229, 181, 0.28);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 18px 42px rgba(56, 189, 248, 0.38);
+  }
+  .btn-ghost {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--border);
+  }
+  .btn-ghost:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+  .btn-sm { padding: 8px 15px; font-size: 0.86rem; }
+
+  /* Hero Section */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    align-items: center;
+    gap: 44px;
+    padding: 76px 0 64px;
+    min-height: calc(100vh - 96px);
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    color: #bfe8ff;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    margin-bottom: 18px;
+  }
+  h1 {
+    margin: 0 0 18px;
+    font-size: clamp(2.5rem, 5.2vw, 4.35rem);
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    font-weight: 850;
+  }
+  .grad {
+    background: linear-gradient(120deg, var(--mint) 0%, var(--cyan) 48%, #a5b4fc 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 6s ease-in-out infinite alternate;
+  }
+  @keyframes shimmer {
+    from { background-position: 0% 50%; }
+    to { background-position: 100% 50%; }
+  }
+  .lead {
+    margin: 0 0 28px;
+    font-size: 1.12rem;
+    color: var(--muted);
+    max-width: 56ch;
+  }
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  .hero-note {
+    margin-top: 20px;
+    font-size: 0.86rem;
+    color: #7e98ba;
+  }
+  .hero-note code {
+    color: var(--mint);
+    background: rgba(44, 229, 181, 0.1);
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  /* 3D Phone-Server Sculpture */
+  .stage3d {
+    perspective: 1400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 460px;
+    position: relative;
+  }
+  .sculpture {
+    position: relative;
+    width: 300px;
+    height: 460px;
+    transform-style: preserve-3d;
+    transform: rotateY(-18deg) rotateX(10deg);
+    transition: transform 0.18s cubic-bezier(.22,1,.36,1);
+    animation: float3d 7s ease-in-out infinite;
+  }
+  @keyframes float3d {
+    0%, 100% { translate: 0 0px; }
+    50% { translate: 0 -16px; }
+  }
+  .halo {
+    position: absolute;
+    inset: -38px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(44, 229, 181, 0.28) 0%, rgba(56, 189, 248, 0.14) 38%, transparent 72%);
+    transform: translateZ(-70px);
+    filter: blur(18px);
+    pointer-events: none;
+  }
+  .ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 410px;
+    height: 410px;
+    margin: -205px 0 0 -205px;
+    border-radius: 50%;
+    border: 1px dashed rgba(56, 189, 248, 0.34);
+    transform: rotateX(70deg) translateZ(-12px);
+    animation: spinRing 20s linear infinite;
+    pointer-events: none;
+  }
+  .ring.ring-2 {
+    width: 350px;
+    height: 350px;
+    margin: -175px 0 0 -175px;
+    border-style: solid;
+    border-color: rgba(44, 229, 181, 0.22);
+    transform: rotateY(68deg) rotateX(22deg);
+    animation: spinRing2 14s linear infinite reverse;
+  }
+  @keyframes spinRing {
+    from { transform: rotateX(70deg) rotateZ(0deg); }
+    to { transform: rotateX(70deg) rotateZ(360deg); }
+  }
+  @keyframes spinRing2 {
+    from { transform: rotateY(68deg) rotateX(22deg) rotateZ(0deg); }
+    to { transform: rotateY(68deg) rotateX(22deg) rotateZ(360deg); }
+  }
+
+  .chassis {
+    position: absolute;
+    inset: 0;
+    border-radius: 38px;
+    background: linear-gradient(155deg, #162947 0%, #0b1629 65%, #07101f 100%);
+    border: 1.5px solid rgba(137, 196, 255, 0.28);
+    box-shadow: 0 36px 80px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    transform-style: preserve-3d;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .chassis-side {
+    position: absolute;
+    top: 26px;
+    bottom: 26px;
+    right: -14px;
+    width: 16px;
+    border-radius: 0 10px 10px 0;
+    background: linear-gradient(180deg, #1d355b, #0c192e);
+    border: 1px solid rgba(137, 196, 255, 0.22);
+    transform: rotateY(88deg) translateZ(0px);
+    transform-origin: left center;
+  }
+  .notch {
+    width: 92px;
+    height: 18px;
+    margin: 0 auto 4px;
+    border-radius: 999px;
+    background: #040911;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .notch span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--mint);
+    box-shadow: 0 0 8px var(--mint);
+  }
+  .blade {
+    transform: translateZ(26px);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025));
+    border: 1px solid rgba(148, 196, 255, 0.22);
+    border-radius: 16px;
+    padding: 13px 14px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.34);
+    transition: transform 0.35s ease, border-color 0.35s ease;
+  }
+  .blade:nth-child(3) { transform: translateZ(42px); }
+  .blade:nth-child(4) { transform: translateZ(34px); }
+  .blade:nth-child(5) { transform: translateZ(22px); }
+  .blade-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    margin-bottom: 8px;
+  }
+  .blade-bar {
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+  }
+  .blade-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--mint), var(--cyan));
+    animation: meter 3.4s ease-in-out infinite alternate;
+  }
+  .blade-fill.w2 { width: 78%; background: linear-gradient(90deg, var(--cyan), var(--violet)); animation-delay: 0.6s; }
+  .blade-fill.w3 { width: 64%; animation-delay: 1.2s; }
+  .blade-fill.w4 { width: 91%; background: linear-gradient(90deg, var(--mint), #7ef9d4); animation-delay: 1.8s; }
+  @keyframes meter {
+    from { filter: brightness(0.95); transform: scaleX(0.82); transform-origin: left; }
+    to { filter: brightness(1.22); transform: scaleX(1.0); transform-origin: left; }
+  }
+  .led {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--mint);
+    box-shadow: 0 0 10px var(--mint);
+  }
+  .led.cyan { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+  .led.violet { background: var(--violet); box-shadow: 0 0 10px var(--violet); }
+  .blade-sub {
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  /* Orbiting 3D Floating Chips */
+  .chip3d {
+    position: absolute;
+    padding: 8px 13px;
+    border-radius: 14px;
+    background: rgba(9, 21, 39, 0.86);
+    border: 1px solid rgba(44, 229, 181, 0.36);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 24px rgba(44, 229, 181, 0.16);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .chip3d b {
+    font-size: 0.72rem;
+    color: var(--mint);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .c1 { top: 28px; left: -66px; transform: translateZ(86px); animation: bob 5.2s ease-in-out infinite; }
+  .c2 { top: 132px; right: -78px; transform: translateZ(96px); border-color: rgba(56, 189, 248, 0.42); animation: bob 6s ease-in-out infinite 0.9s; }
+  .c3 { bottom: 112px; left: -72px; transform: translateZ(78px); border-color: rgba(129, 140, 248, 0.42); animation: bob 5.6s ease-in-out infinite 1.7s; }
+  .c4 { bottom: 26px; right: -56px; transform: translateZ(84px); animation: bob 4.8s ease-in-out infinite 2.3s; }
+  @keyframes bob {
+    0%, 100% { margin-top: 0; }
+    50% { margin-top: -12px; }
+  }
+
+  /* Metrics strip */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin: 12px 0 80px;
+  }
+  .metric {
+    padding: 20px;
+    border-radius: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(14px);
+    text-align: center;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+  .metric:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-bright);
+  }
+  .metric strong {
+    display: block;
+    font-size: 1.85rem;
+    letter-spacing: -0.03em;
+    color: var(--mint);
+    line-height: 1.15;
+  }
+  .metric span {
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+
+  /* Section Headings */
+  section { padding: 48px 0; }
+  .section-head {
+    max-width: 680px;
+    margin: 0 auto 36px;
+    text-align: center;
+  }
+  .section-head .kicker {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 10px;
+  }
+  .section-head h2 {
+    margin: 0 0 12px;
+    font-size: clamp(1.8rem, 3.6vw, 2.75rem);
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+  }
+  .section-head p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1.02rem;
+  }
+
+  /* Bento 3D Tilt Cards */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .card3d {
+    position: relative;
+    padding: 26px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+    transform-style: preserve-3d;
+    transition: transform 0.2s cubic-bezier(.22,1,.36,1), border-color 0.25s ease, box-shadow 0.25s ease;
+    overflow: hidden;
+  }
+  .card3d::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(44, 229, 181, 0.16), transparent 46%);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+  }
+  .card3d:hover {
+    border-color: var(--border-bright);
+    box-shadow: 0 24px 54px rgba(0, 0, 0, 0.42);
+  }
+  .card3d:hover::before { opacity: 1; }
+  .card3d.wide { grid-column: span 2; }
+  .icon-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, rgba(44, 229, 181, 0.18), rgba(56, 189, 248, 0.16));
+    border: 1px solid rgba(44, 229, 181, 0.3);
+    color: var(--mint);
+    margin-bottom: 16px;
+    transform: translateZ(20px);
+  }
+  .icon-box svg { width: 22px; height: 22px; }
+  .card3d h3 {
+    margin: 0 0 8px;
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+    transform: translateZ(14px);
+  }
+  .card3d p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+    transform: translateZ(8px);
+  }
+
+  /* Animated Terminal */
+  .terminal-wrap {
+    margin-top: 22px;
+    border-radius: 22px;
+    background: rgba(5, 11, 22, 0.92);
+    border: 1px solid rgba(56, 189, 248, 0.26);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transform: perspective(1100px) rotateX(4deg);
+    transition: transform 0.35s cubic-bezier(.22,1,.36,1);
+  }
+  .terminal-wrap:hover { transform: perspective(1100px) rotateX(0deg) translateY(-4px); }
+  .term-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .t-dot { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; }
+  .t-dot.y { background: #febc2e; }
+  .t-dot.g { background: #28c840; }
+  .term-body {
+    padding: 18px 20px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86rem;
+    line-height: 1.72;
+    min-height: 226px;
+    color: #dbeafe;
+  }
+  .t-ok { color: var(--mint); }
+  .t-cyan { color: var(--cyan); }
+  .t-dim { color: #7e98ba; }
+  .cursor {
+    display: inline-block;
+    width: 8px;
+    height: 15px;
+    background: var(--mint);
+    vertical-align: -2px;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Scrolling Marquee */
+  .marquee-shell {
+    overflow: hidden;
+    padding: 10px 0;
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+  .marquee-track {
+    display: flex;
+    gap: 12px;
+    width: max-content;
+    animation: scrollX 32s linear infinite;
+  }
+  .marquee-track.rev {
+    animation-direction: reverse;
+    animation-duration: 38s;
+    margin-top: 12px;
+  }
+  .marquee-shell:hover .marquee-track { animation-play-state: paused; }
+  @keyframes scrollX {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .mod-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: var(--surface-strong);
+    border: 1px solid var(--border);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .mod-pill i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--mint);
+    display: inline-block;
+  }
+  .mod-pill.c i { background: var(--cyan); }
+  .mod-pill.v i { background: var(--violet); }
+
+  /* Steps */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .step-num {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    color: var(--cyan);
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+
+  /* Final CTA */
+  .cta-box {
+    margin: 56px 0 36px;
+    padding: 46px 32px;
+    border-radius: 30px;
+    text-align: center;
+    background: radial-gradient(circle at 20% 20%, rgba(44, 229, 181, 0.2), transparent 44%),
+                radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.2), transparent 44%),
+                rgba(13, 24, 42, 0.85);
+    border: 1px solid rgba(44, 229, 181, 0.32);
+    box-shadow: var(--shadow);
+  }
+  .cta-box h2 {
+    margin: 0 0 12px;
+    font-size: clamp(1.8rem, 3.8vw, 2.7rem);
+    letter-spacing: -0.03em;
+  }
+  .cta-box p {
+    margin: 0 auto 26px;
+    max-width: 58ch;
+    color: var(--muted);
+  }
+
+  footer {
+    padding: 24px 0 46px;
+    text-align: center;
+    font-size: 0.86rem;
+    color: #7c93b2;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  /* Scroll Reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.65s cubic-bezier(.22,1,.36,1), transform 0.65s cubic-bezier(.22,1,.36,1);
+  }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  /* Responsive */
+  @media (max-width: 960px) {
+    .hero { grid-template-columns: 1fr; padding-top: 44px; min-height: auto; text-align: center; }
+    .lead { margin-left: auto; margin-right: auto; }
+    .cta-row { justify-content: center; }
+    .bento, .steps { grid-template-columns: 1fr; }
+    .card3d.wide { grid-column: auto; }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .nav-links { display: none; }
+    .stage3d { min-height: 410px; }
+    .sculpture { width: 260px; height: 400px; }
+    .c1 { left: -18px; }
+    .c2 { right: -18px; }
+    .c3 { left: -18px; }
+    .c4 { right: -14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="scene3d" aria-hidden="true"></canvas>
+<div class="grid-horizon" aria-hidden="true"></div>
+
+<header>
+  <nav class="nav" aria-label="Primary">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect width="64" height="64" rx="14" fill="#0d182a"/>
+        <rect x="12" y="14" width="40" height="10" rx="4" fill="#2ce5b5"/>
+        <circle cx="20" cy="19" r="2.2" fill="#0d182a"/>
+        <rect x="12" y="28" width="40" height="10" rx="4" fill="#38bdf8"/>
+        <circle cx="20" cy="33" r="2.2" fill="#0d182a"/>
+        <rect x="12" y="42" width="40" height="10" rx="4" fill="#1e3a5f" stroke="#2ce5b5" stroke-width="2"/>
+        <circle cx="20" cy="47" r="2.2" fill="#2ce5b5"/>
+        <rect x="27" y="45.5" width="18" height="3" rx="1.5" fill="#38bdf8"/>
+      </svg>
+      <span>PiDroid</span>
+    </a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#modules">Modules</a>
+      <a href="#how">How it works</a>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="pill-live"><span class="dot"></span>Caddy :8080</span>
+      <a class="btn btn-primary btn-sm" id="navDash" href="http://localhost:8800">Open Dashboard</a>
+    </div>
+  </nav>
+</header>
+
+<main id="top" class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Self-Hosted Pocket Cloud · Non-Root &amp; Root</div>
+      <h1>Your Android phone is now a <span class="grad">3D pocket server.</span></h1>
+      <p class="lead">
+        Host forums, real-time voice AI agents, WebRTC streaming, cloud storage, media servers, and websites
+        directly on Android. Powered by Caddy, Tailscale, Cloudflare Tunnel, and <strong>88+ open-source modules</strong>.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" id="heroDash" href="http://localhost:8800">Launch Dashboard →</a>
+        <a class="btn btn-ghost" href="#modules">Explore 88+ Modules</a>
+      </div>
+      <p class="hero-note">
+        Served live from <code>~/www/index.html</code> via Caddy on port <code>8080</code>. Edit anytime over SFTP or Web Hosting.
+      </p>
+    </div>
+
+    <div class="stage3d" id="stage3d" aria-label="Interactive 3D phone server showcase">
+      <div class="sculpture" id="sculpture">
+        <div class="halo"></div>
+        <div class="ring"></div>
+        <div class="ring ring-2"></div>
+        <div class="chassis">
+          <div class="chassis-side"></div>
+          <div class="notch"><span></span></div>
+
+          <div class="blade">
+            <div class="blade-top"><span>Caddy Web Edge</span><span class="led"></span></div>
+            <div class="blade-bar"><div class="blade-fill" style="width:94%"></div></div>
+            <div class="blade-sub"><span>:8080 ~/www</span><span>TLS ready</span></div>
+          </div>
+
+          <div class="blade">
+            <div class="blade-top"><span>Pipecat · SRS · LiveKit</span><span class="led cyan"></span></div>
+            <div class="blade-bar"><div class="blade-fill w2"></div></div>
+            <div class="blade-sub"><span>WebRTC / Voice AI</span><span>active</span></div>
+          </div>
+
+          <div class="blade">
+            <div class="blade-top"><span>Discourse · aaPanel</span><span class="led violet"></span></div>
+            <div class="blade-bar"><div class="blade-fill w3"></div></div>
+            <div class="blade-sub"><span>proot &amp; chroot</span><span>online</span></div>
+          </div>
+
+          <div class="blade">
+            <div class="blade-top"><span>Tailscale · Tunnel</span><span class="led"></span></div>
+            <div class="blade-bar"><div class="blade-fill w4"></div></div>
+            <div class="blade-sub"><span>Zero-trust mesh</span><span>encrypted</span></div>
+          </div>
+        </div>
+
+        <div class="chip3d c1"><span>Discourse</span><b>:8094</b></div>
+        <div class="chip3d c2"><span>Pipecat</span><b>:8114</b></div>
+        <div class="chip3d c3"><span>MediaMTX</span><b>:8118</b></div>
+        <div class="chip3d c4"><span>Glance</span><b>:8125</b></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="metrics reveal">
+    <div class="metric"><strong>88+</strong><span>Open-source modules</span></div>
+    <div class="metric"><strong>2 Modes</strong><span>Non-root proot &amp; chroot</span></div>
+    <div class="metric"><strong>:8080</strong><span>Caddy web hosting edge</span></div>
+    <div class="metric"><strong>100%</strong><span>Local ownership &amp; zero ads</span></div>
+  </div>
+
+  <section id="features">
+    <div class="section-head reveal">
+      <span class="kicker">Architecture</span>
+      <h2>Built for real hardware, zero cloud bills</h2>
+      <p>Every daemon, reverse proxy, and container runs neatly on your phone with automatic restart isolation, live logs, and installable PWA control.</p>
+    </div>
+
+    <div class="bento">
+      <article class="card3d wide reveal">
+        <div class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+        </div>
+        <h3>Dual-Engine Runtime: Non-Root &amp; Rooted Phones</h3>
+        <p>Run effortlessly on standard unrooted Android devices via <strong>proot</strong>, or switch rooted devices to native <strong>chroot</strong> for full kernel speed, OCI containers, and SysV IPC support (PostgreSQL, Discourse, aaPanel).</p>
+      </article>
+
+      <article class="card3d reveal">
+        <div class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
+        </div>
+        <h3>Real-Time Voice &amp; Video</h3>
+        <p>Deploy <strong>Pipecat</strong> voice AI pipelines alongside open-source WebRTC &amp; streaming stacks: <strong>SRS</strong>, <strong>MediaMTX</strong>, <strong>LiveKit</strong>, <strong>Coturn</strong>, and <strong>MiroTalk</strong>.</p>
+      </article>
+
+      <article class="card3d reveal">
+        <div class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </div>
+        <h3>Instant Web Hosting</h3>
+        <p>Caddy serves static sites, SPAs, and reverse-proxied apps with automatic HTTPS, custom domains, and SFTP access straight to <code>~/www</code>.</p>
+      </article>
+
+      <article class="card3d reveal">
+        <div class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h3>Private Mesh &amp; Tunnels</h3>
+        <p>Expose services securely with <strong>Tailscale</strong> and <strong>Cloudflare Tunnel</strong>—no open router ports, no public IP required.</p>
+      </article>
+
+      <article class="card3d reveal">
+        <div class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg>
+        </div>
+        <h3>Live Control &amp; PWA</h3>
+        <p>Install the PiDroid dashboard as a home-screen web app, inspect credentials cleanly, manage backups, and open a browser SSH terminal.</p>
+      </article>
+    </div>
+
+    <div class="terminal-wrap reveal" aria-label="Animated PiDroid live boot preview">
+      <div class="term-bar">
+        <span class="t-dot"></span><span class="t-dot y"></span><span class="t-dot g"></span>
+        <span style="margin-left:8px">pidroid@android ~ $ supervisor status</span>
+      </div>
+      <div class="term-body" id="termBody"></div>
+    </div>
+  </section>
+
+  <section id="modules">
+    <div class="section-head reveal">
+      <span class="kicker">Ecosystem</span>
+      <h2>One tap to install your favorite stack</h2>
+      <p>From community forums and AI voice pipelines to PDF suites, dashboards, P2P file drops, and media servers—all pinned and update-checked.</p>
+    </div>
+
+    <div class="marquee-shell reveal">
+      <div class="marquee-track">
+        <span class="mod-pill"><i></i>Discourse</span>
+        <span class="mod-pill c"><i></i>Pipecat</span>
+        <span class="mod-pill v"><i></i>SRS</span>
+        <span class="mod-pill"><i></i>MediaMTX</span>
+        <span class="mod-pill c"><i></i>LiveKit</span>
+        <span class="mod-pill v"><i></i>MiroTalk P2P</span>
+        <span class="mod-pill"><i></i>aaPanel</span>
+        <span class="mod-pill c"><i></i>PairDrop</span>
+        <span class="mod-pill v"><i></i>SearXNG</span>
+        <span class="mod-pill"><i></i>Stirling-PDF</span>
+        <span class="mod-pill c"><i></i>Glance</span>
+        <span class="mod-pill v"><i></i>IT-Tools</span>
+        <span class="mod-pill"><i></i>Discourse</span>
+        <span class="mod-pill c"><i></i>Pipecat</span>
+        <span class="mod-pill v"><i></i>SRS</span>
+        <span class="mod-pill"><i></i>MediaMTX</span>
+        <span class="mod-pill c"><i></i>LiveKit</span>
+        <span class="mod-pill v"><i></i>MiroTalk P2P</span>
+        <span class="mod-pill"><i></i>aaPanel</span>
+        <span class="mod-pill c"><i></i>PairDrop</span>
+        <span class="mod-pill v"><i></i>SearXNG</span>
+        <span class="mod-pill"><i></i>Stirling-PDF</span>
+        <span class="mod-pill c"><i></i>Glance</span>
+        <span class="mod-pill v"><i></i>IT-Tools</span>
+      </div>
+      <div class="marquee-track rev">
+        <span class="mod-pill c"><i></i>Home Assistant</span>
+        <span class="mod-pill"><i></i>Jellyfin</span>
+        <span class="mod-pill v"><i></i>Vaultwarden</span>
+        <span class="mod-pill c"><i></i>Changedetection.io</span>
+        <span class="mod-pill"><i></i>Homer</span>
+        <span class="mod-pill v"><i></i>OpenSpeedTest</span>
+        <span class="mod-pill c"><i></i>Ghost</span>
+        <span class="mod-pill"><i></i>Directus</span>
+        <span class="mod-pill v"><i></i>Synapse</span>
+        <span class="mod-pill c"><i></i>Element Web</span>
+        <span class="mod-pill"><i></i>Coturn</span>
+        <span class="mod-pill v"><i></i>n8n</span>
+        <span class="mod-pill c"><i></i>Home Assistant</span>
+        <span class="mod-pill"><i></i>Jellyfin</span>
+        <span class="mod-pill v"><i></i>Vaultwarden</span>
+        <span class="mod-pill c"><i></i>Changedetection.io</span>
+        <span class="mod-pill"><i></i>Homer</span>
+        <span class="mod-pill v"><i></i>OpenSpeedTest</span>
+        <span class="mod-pill c"><i></i>Ghost</span>
+        <span class="mod-pill"><i></i>Directus</span>
+        <span class="mod-pill v"><i></i>Synapse</span>
+        <span class="mod-pill c"><i></i>Element Web</span>
+        <span class="mod-pill"><i></i>Coturn</span>
+        <span class="mod-pill v"><i></i>n8n</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="section-head reveal">
+      <span class="kicker">Quick Start</span>
+      <h2>Live in three steps</h2>
+    </div>
+    <div class="steps">
+      <article class="card3d reveal">
+        <span class="step-num">1</span>
+        <h3>Start PiDroid</h3>
+        <p>Launch the service on your phone. Caddy automatically brings this landing page online on port <code>8080</code> and the control dashboard on <code>8800</code>.</p>
+      </article>
+      <article class="card3d reveal">
+        <span class="step-num">2</span>
+        <h3>Install Modules</h3>
+        <p>Pick any of the 88+ open-source apps from the Modules tab. Credentials, secrets, and persistent storage are set up automatically.</p>
+      </article>
+      <article class="card3d reveal">
+        <span class="step-num">3</span>
+        <h3>Connect Anywhere</h3>
+        <p>Attach a custom domain, Tailscale hostname, or Cloudflare Tunnel to share your self-hosted sites and apps securely worldwide.</p>
+      </article>
+    </div>
+  </section>
+
+  <div class="cta-box reveal">
+    <h2>Ready to make this site yours?</h2>
+    <p>Open the PiDroid Dashboard to install modules, manage domains, or replace this page by editing <code>~/www/index.html</code> via SFTP or the Web Hosting panel.</p>
+    <div class="cta-row" style="justify-content:center">
+      <a class="btn btn-primary" id="ctaDash" href="http://localhost:8800">Open PiDroid Dashboard</a>
+      <a class="btn btn-ghost" href="#top">Back to top ↑</a>
+    </div>
+  </div>
+</main>
+
+<footer class="wrap">
+  <p>Served locally by Caddy on port 8080 · Powered by <strong>PiDroid</strong> · Open-source self-hosting for Android.</p>
+</footer>
+
+<script>
+(() => {
+  const host = window.location.hostname || 'localhost';
+  const proto = window.location.protocol === 'https:' ? 'https:' : 'http:';
+  const dashUrl = `${proto}//${host}:8800`;
+  ['navDash', 'heroDash', 'ctaDash'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.href = dashUrl;
+  });
+
+  // Scroll reveal
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.14 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // Interactive 3D Hero Sculpture Tilt
+  const stage = document.getElementById('stage3d');
+  const sculpture = document.getElementById('sculpture');
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (stage && sculpture && !prefersReduced) {
+    const move = (x, y) => {
+      const r = stage.getBoundingClientRect();
+      const nx = (x - r.left) / r.width - 0.5;
+      const ny = (y - r.top) / r.height - 0.5;
+      sculpture.style.transform = `rotateY(${(-14 + nx * 36).toFixed(2)}deg) rotateX(${(10 - ny * 26).toFixed(2)}deg)`;
+    };
+    window.addEventListener('pointermove', e => move(e.clientX, e.clientY), { passive: true });
+    stage.addEventListener('pointerleave', () => {
+      sculpture.style.transform = 'rotateY(-18deg) rotateX(10deg)';
+    });
+  }
+
+  // Bento Card 3D Tilt + Radial Spotlight
+  document.querySelectorAll('.card3d').forEach(card => {
+    if (prefersReduced) return;
+    card.addEventListener('pointermove', e => {
+      const r = card.getBoundingClientRect();
+      const px = e.clientX - r.left;
+      const py = e.clientY - r.top;
+      const rx = ((py / r.height) - 0.5) * -9;
+      const ry = ((px / r.width) - 0.5) * 9;
+      card.style.setProperty('--mx', `${px}px`);
+      card.style.setProperty('--my', `${py}px`);
+      card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-3px)`;
+    });
+    card.addEventListener('pointerleave', () => {
+      card.style.transform = '';
+    });
+  });
+
+  // Animated Live Terminal
+  const term = document.getElementById('termBody');
+  const lines = [
+    ['[caddy]', '  serving ~/www on http://0.0.0.0:8080', 'ok'],
+    ['[discourse]', 'admin ready (email_verification=off, smtp=unlocked) :8094', 'ok'],
+    ['[pipecat]', '  pipecat-ai 1.19.0 status & setup server :8114', 'cyan'],
+    ['[srs]', '      WebRTC WHIP/WHEP + RTMP + HLS ready :8115', 'cyan'],
+    ['[mediamtx]', ' RTSP/RTMP/HLS/WebRTC server listening :8118', 'ok'],
+    ['[glance]', '   startpage dashboard active (9 MB image) :8125', 'ok'],
+  ];
+  if (term) {
+    if (prefersReduced) {
+      term.innerHTML = lines.map(([a, b, c]) =>
+        `<div><span class="t-${c}">${a}</span> <span class="t-dim">${b}</span></div>`
+      ).join('');
+    } else {
+      let li = 0, ci = 0, html = '';
+      const tick = () => {
+        if (li >= lines.length) {
+          term.innerHTML = html + `<div><span class="t-ok">ready&gt;</span> <span class="cursor"></span></div>`;
+          setTimeout(() => { li = 0; ci = 0; html = ''; tick(); }, 4200);
+          return;
+        }
+        const [tag, msg, cls] = lines[li];
+        const full = `${tag} ${msg}`;
+        ci += 2;
+        if (ci >= full.length) {
+          html += `<div><span class="t-${cls}">${tag}</span> ${msg}</div>`;
+          li++; ci = 0;
+          term.innerHTML = html + `<span class="cursor"></span>`;
+          setTimeout(tick, 320);
+        } else {
+          const shown = full.slice(0, ci);
+          term.innerHTML = html + `<div><span class="t-${cls}">${shown.slice(0, tag.length)}</span>${shown.slice(tag.length)}<span class="cursor"></span></div>`;
+          setTimeout(tick, 22);
+        }
+      };
+      tick();
+    }
+  }
+
+  // 3D Particle Constellation Canvas
+  const canvas = document.getElementById('scene3d');
+  if (canvas && !prefersReduced) {
+    const ctx = canvas.getContext('2d');
+    let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let mx = 0, my = 0, angle = 0;
+    const COUNT = 72;
+    const nodes = Array.from({ length: COUNT }, () => {
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      const rad = 260 + Math.random() * 280;
+      return {
+        x: rad * Math.sin(phi) * Math.cos(theta),
+        y: rad * Math.sin(phi) * Math.sin(theta),
+        z: rad * Math.cos(phi),
+        c: Math.random() > 0.45 ? '44,229,181' : '56,189,248',
+        r: 1.4 + Math.random() * 2.1,
+      };
+    });
+
+    const resize = () => {
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('pointermove', e => {
+      mx = (e.clientX / w - 0.5) * 0.7;
+      my = (e.clientY / h - 0.5) * 0.5;
+    }, { passive: true });
+
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      angle += 0.0022;
+      const ay = angle + mx;
+      const ax = 0.22 + my;
+      const cosY = Math.cos(ay), sinY = Math.sin(ay);
+      const cosX = Math.cos(ax), sinX = Math.sin(ax);
+      const fov = 720;
+      const proj = nodes.map(n => {
+        const x1 = n.x * cosY - n.z * sinY;
+        const z1 = n.x * sinY + n.z * cosY;
+        const y2 = n.y * cosX - z1 * sinX;
+        const z2 = n.y * sinX + z1 * cosX + 680;
+        const scale = fov / Math.max(z2, 80);
+        return { x: w * 0.5 + x1 * scale, y: h * 0.48 + y2 * scale, s: scale, c: n.c, r: n.r, z: z2 };
+      });
+
+      for (let i = 0; i < proj.length; i++) {
+        for (let j = i + 1; j < proj.length; j++) {
+          const dx = proj[i].x - proj[j].x;
+          const dy = proj[i].y - proj[j].y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 140) {
+            const alpha = (1 - dist / 140) * 0.2 * Math.min(proj[i].s, 1.1);
+            ctx.strokeStyle = `rgba(56,189,248,${alpha.toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(proj[i].x, proj[i].y);
+            ctx.lineTo(proj[j].x, proj[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      proj.forEach(p => {
+        const alpha = Math.max(0.18, Math.min(0.95, p.s * 0.72));
+        ctx.fillStyle = `rgba(${p.c},${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(0.9, p.r * p.s), 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+  }
+})();
+</script>
+</body>
+</html>

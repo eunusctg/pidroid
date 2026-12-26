@@ -13,6 +13,7 @@ import java.io.File
  * they are usable from SSH shells.
  */
 class Paths(ctx: Context) {
+    private val assets = ctx.assets
     val libDir = File(ctx.applicationInfo.nativeLibraryDir)
     val root: File = ctx.filesDir
     val bin = File(root, "bin")
@@ -69,8 +70,18 @@ class Paths(ctx: Context) {
             next = DomainsCore.ensureCaddyfile(next)
             if (next != orig) caddyfile.writeText(next)
         }
-        File(www, "index.html").let { if (!it.exists()) it.writeText(DEFAULT_INDEX) }
+        File(www, "index.html").let { f ->
+            if (!f.exists() || f.readText() == DEFAULT_INDEX) {
+                f.writeText(defaultIndexHtml())
+            }
+        }
         if (!authorizedKeys.exists()) authorizedKeys.writeText("")
+    }
+
+    private fun defaultIndexHtml(): String = try {
+        assets.open(LANDING_ASSET).bufferedReader(Charsets.UTF_8).use { it.readText() }
+    } catch (_: Exception) {
+        DEFAULT_INDEX
     }
 
     /**
@@ -131,6 +142,8 @@ class Paths(ctx: Context) {
         /** Command name to bundled binary; tailscaled is also the CLI when run as "tailscale". */
         val TOOLS = listOf("sshd", "caddy", "cloudflared", "proot", "tailscaled").associateWith { it } +
             ("tailscale" to "tailscaled")
+
+        private const val LANDING_ASSET = "www-landing.html"
 
         private const val DEFAULT_INDEX =
             "<!doctype html><title>PiDroid</title><h1>It works!</h1>" +

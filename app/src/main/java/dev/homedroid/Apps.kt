@@ -185,7 +185,11 @@ class Apps(ctx: Context, private val paths: Paths) {
                     setupNotice = o.optBoolean("setupNotice", false),
                     after = o.optJSONArray("after")?.strings().orEmpty(),
                     connection = o.optJSONObject("connection")?.let { connection ->
-                        ModuleConnection(connection.getString("username"), connection.getString("passwordFile"))
+                        ModuleConnection(
+                            username = connection.getString("username"),
+                            passwordPath = connection.getString("passwordFile"),
+                            usernamePath = connection.optString("usernameFile").ifEmpty { null },
+                        )
                     },
                 )
             }

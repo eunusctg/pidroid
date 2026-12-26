@@ -664,29 +664,40 @@ class AppsActivity : MobileActivity() {
         app.connection?.let { connection ->
             val dataDir = apps.dataDir(app)
             val password = connection.password(alpine.root, dataDir)
-            if (password != null) {
-                s.body.addView(design.text(getString(R.string.apps_connection_details, app.port, connection.username, password), TypeStyle.BodyMedium).apply {
-                    setTextIsSelectable(true)
-                }, design.lp(bottom = Space.MD))
+            val username = connection.effectiveUsername(alpine.root, dataDir)
+            val pwFile = connection.resolveFile(alpine.root, dataDir)
+            val userFile = connection.resolveUsernameFile(alpine.root, dataDir)
+            val tv = if (password != null) {
+                design.text(getString(R.string.apps_connection_details, app.port, username, password), TypeStyle.BodyMedium)
             } else {
-                val tv = design.text(getString(R.string.apps_connection_pending, app.port, connection.username), TypeStyle.BodyMedium, p.onSurfaceVariant).apply {
-                    setTextIsSelectable(true)
-                }
-                s.body.addView(tv, design.lp(bottom = Space.MD))
-                connection.resolveFile(alpine.root, dataDir)?.let { file ->
-                    if (file.exists() && !file.canRead()) {
-                        Thread {
-                            if (RootChroot.ensureFileReadable(this, Paths(this), file)) {
-                                connection.password(alpine.root, dataDir)?.let { recovered ->
-                                    runOnUiThread {
-                                        tv.setTextColor(p.onSurface)
-                                        tv.text = getString(R.string.apps_connection_details, app.port, connection.username, recovered)
-                                    }
-                                }
-                            }
-                        }.start()
+                design.text(getString(R.string.apps_connection_pending, app.port, username), TypeStyle.BodyMedium, p.onSurfaceVariant)
+            }.apply { setTextIsSelectable(true) }
+            s.body.addView(tv, design.lp(bottom = Space.MD))
+            val unreadablePw = password == null && pwFile != null && pwFile.exists() && !pwFile.canRead()
+            val unreadableUser = userFile != null && userFile.exists() && !userFile.canRead()
+            if (unreadablePw || unreadableUser) {
+                Thread {
+                    val p = Paths(this)
+                    var changed = false
+                    if (unreadableUser && userFile != null && RootChroot.ensureFileReadable(this, p, userFile)) {
+                        changed = true
                     }
-                }
+                    if (unreadablePw && pwFile != null && RootChroot.ensureFileReadable(this, p, pwFile)) {
+                        changed = true
+                    }
+                    if (changed) {
+                        val nextPw = connection.password(alpine.root, dataDir)
+                        val nextUser = connection.effectiveUsername(alpine.root, dataDir)
+                        runOnUiThread {
+                            if (nextPw != null) {
+                                tv.setTextColor(this.p.onSurface)
+                                tv.text = getString(R.string.apps_connection_details, app.port, nextUser, nextPw)
+                            } else {
+                                tv.text = getString(R.string.apps_connection_pending, app.port, nextUser)
+                            }
+                        }
+                    }
+                }.start()
             }
         }
         ModuleResources.of(this, app.id)?.let { resources ->

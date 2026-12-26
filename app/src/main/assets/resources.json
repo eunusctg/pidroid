@@ -444,5 +444,60 @@
     "ram": "55–140 MB",
     "cpu": "low",
     "note": "Go Signal bridge with SQLite; low idle footprint with periodic key/session activity."
+  },
+  "pipecat": {
+    "ram": "70–220 MB",
+    "cpu": "low",
+    "note": "Idle Python status server uses ~40 MB; RAM and CPU rise with active voice/AI pipelines and plugins you enable."
+  },
+  "srs": {
+    "ram": "35–120 MB",
+    "cpu": "medium",
+    "note": "Lightweight C++ real-time media server; CPU scales with active WebRTC, RTMP, and HLS streams."
+  },
+  "mediamtx": {
+    "ram": "20–90 MB",
+    "cpu": "low",
+    "note": "Single static Go binary; very lean at idle and scales gently with concurrent RTSP/RTMP/WebRTC streams."
+  },
+  "pairdrop": {
+    "ram": "40–90 MB",
+    "cpu": "low",
+    "note": "Minimal Node.js signaling server; actual file transfers flow peer-to-peer over WebRTC."
+  },
+  "searxng": {
+    "ram": "80–180 MB",
+    "cpu": "low",
+    "note": "Python metasearch engine; brief CPU spikes while querying upstream search engines."
+  },
+  "changedetection": {
+    "ram": "110–260 MB",
+    "cpu": "low",
+    "note": "Python HTTP watcher with JSON datastore; stays light without an external headless browser."
+  },
+  "stirling-pdf": {
+    "ram": "260–550 MB",
+    "cpu": "medium",
+    "note": "Spring Boot JVM capped at 512 MB heap (ultra-lite build); CPU spikes during PDF merges or conversions."
+  },
+  "glance": {
+    "ram": "15–45 MB",
+    "cpu": "low",
+    "note": "Single Go binary with tiny memory footprint; refreshes RSS/monitor feeds on schedule."
+  },
+  "it-tools": {
+    "ram": "10–30 MB",
+    "cpu": "low",
+    "note": "Static Vue web app served by nginx on a high port; all tools run locally in your browser."
+  },
+  "homer": {
+    "ram": "8–25 MB",
+    "cpu": "low",
+    "note": "Static YAML-configured homepage with near-zero CPU and memory usage."
+  },
+  "openspeedtest": {
+    "ram": "15–60 MB",
+    "cpu": "medium",
+    "note": "Static nginx speed-test server; CPU spikes only during active upload/download benchmarks."
   }
 }

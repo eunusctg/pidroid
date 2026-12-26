@@ -66,4 +66,23 @@ class ModuleConnectionCoreTest {
         assertNull(ModuleConnection("admin", "@data/../outside").resolveFile(alpine, appData))
         assertNull(ModuleConnection("admin", "../../outside").resolveFile(alpine, appData))
     }
+
+    @Test fun readsGeneratedUsernameFileWithFallback() {
+        val alpine = tmp.newFolder("alpine3")
+        val appData = tmp.newFolder("appdata3")
+        val dir = appData.resolve("discourse").apply { mkdirs() }
+        val conn = ModuleConnection("admin", "@data/discourse/.homedroid-password", "@data/discourse/.homedroid-username")
+
+        assertEquals("admin", conn.effectiveUsername(alpine, appData))
+        val userFile = dir.resolve(".homedroid-username").apply { writeText("admin_a1b2c3\n") }
+        assertEquals(userFile.canonicalFile, conn.resolveUsernameFile(alpine, appData))
+        assertEquals("admin_a1b2c3", conn.effectiveUsername(alpine, appData))
+
+        userFile.writeText("invalid username with spaces\n")
+        assertEquals("admin", conn.effectiveUsername(alpine, appData))
+
+        val escaped = ModuleConnection("admin", "@data/discourse/.homedroid-password", "@data/../outside")
+        assertNull(escaped.resolveUsernameFile(alpine, appData))
+        assertEquals("admin", escaped.effectiveUsername(alpine, appData))
+    }
 }
