@@ -124,6 +124,26 @@ class AuthSecurityTest {
         assertTrue("a correct viewer password is blocked too", auth.password("peer") { fail("must not verify"); true }.retrySeconds > 0)
     }
 
+    @Test fun activeSessionCountsAndRevokeOtherSessionsKeepCurrentToken() {
+        var now = 1000L
+        var saved = "{}"
+        val auth = AuthSecurity(clock = { now }, persist = { saved = it })
+        val current = auth.newSession()
+        val other1 = auth.newSession()
+        val other2 = auth.newSession()
+        val viewer = auth.newViewerSession()
+        assertEquals(3 to 1, auth.activeSessionCounts())
+        assertEquals(2, auth.revokeOtherSessions(current))
+        assertTrue(auth.session(current))
+        assertFalse(auth.session(other1))
+        assertFalse(auth.session(other2))
+        assertTrue("viewer sessions stay until revoked explicitly", auth.viewerSession(viewer))
+        assertEquals(1 to 1, auth.activeSessionCounts())
+        assertTrue(AuthSecurity(saved, clock = { now }).session(current))
+        now += AuthSecurity.SESSION_MS + 1
+        assertEquals(0 to 0, auth.activeSessionCounts())
+    }
+
     @Test fun browserWritesNeedHeaderAndWebsocketsNeedOrigin() {
         val headers = mapOf("host" to "phone:8800", "origin" to "http://phone:8800", "x-homedroid-request" to "1")
         assertTrue(AuthSecurity.browserAllowed("POST", headers))

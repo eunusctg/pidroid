@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d182a">
 <title>PiDroid — Pocket Self-Hosted Server</title>
-<meta name="description" content="Turn any Android phone into a private, always-on pocket server running 88+ open-source apps across non-root proot and rooted chroot with web hosting, real-time media, and remote access.">
+<meta name="description" content="Turn any Android phone into a private, always-on pocket server running 96+ open-source apps across non-root proot and rooted chroot with web hosting, real-time media, and remote access.">
 <style>
   :root {
     --bg: #050c17;
@@ -225,15 +225,35 @@
     transform: translateY(-2px);
     box-shadow: 0 18px 36px rgba(244, 63, 94, 0.38);
   }
-  .btn-coffee {
-    color: #1f1400;
-    background: linear-gradient(135deg, #ffdd00 0%, #fbbf24 100%);
-    border-color: rgba(255, 255, 255, 0.45);
-    box-shadow: 0 12px 28px rgba(251, 191, 36, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  .bmc-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 217px;
+    height: 60px;
+    padding: 0 18px;
+    border-radius: 12px;
+    background: #ffdd00;
+    color: #000000;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: -0.015em;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 12px 28px rgba(255, 221, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    transition: transform 0.22s cubic-bezier(.22,1,.36,1), box-shadow 0.22s ease, filter 0.22s ease;
+    vertical-align: middle;
   }
-  .btn-coffee:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 18px 36px rgba(251, 191, 36, 0.38);
+  .bmc-badge:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 18px 36px rgba(255, 221, 0, 0.38);
+    filter: brightness(1.03);
+  }
+  .bmc-badge svg {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
   }
   .btn-paypal {
     color: #fff;
@@ -998,8 +1018,7 @@
       <a href="#contact">Contact</a>
     </div>
     <div class="nav-actions">
-      <a class="btn btn-ghost btn-sm" href="https://github.com/eunusctg/pidroid/releases/latest/download/pidroid-release.apk" download="pidroid-release.apk">Download App</a>
-      <a class="btn btn-primary btn-sm" id="navDash" href="http://localhost:8800">Open Dashboard</a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/eunusctg/pidroid/releases/latest/download/pidroid-release.apk" download="pidroid-release.apk">Download App</a>
     </div>
   </nav>
 </header>
@@ -1012,11 +1031,11 @@
       <p class="lead">
         Host websites, forums, real-time voice AI agents, WebRTC streaming, cloud storage, and media servers
         directly on Android. Powered by multi-server stacks (Nginx, Apache, OpenLiteSpeed, Caddy, aaPanel),
-        Tailscale, Cloudflare Tunnel, and <strong>88+ open-source modules</strong>.
+        Tailscale, Cloudflare Tunnel, and <strong>96+ open-source modules</strong>.
       </p>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://github.com/eunusctg/pidroid/releases/latest/download/pidroid-release.apk" download="pidroid-release.apk">Download APK ↓</a>
-        <a class="btn btn-ghost" id="heroDash" href="http://localhost:8800">Open Dashboard →</a>
+        <a class="btn btn-ghost" href="#features">Explore Features →</a>
       </div>
       <p class="hero-note">
         Android 8.0+ · <a href="#download">See stable &amp; debug builds</a> · Customize <code>~/www/index.html</code> anytime over SFTP or Web Hosting.
@@ -1066,7 +1085,7 @@
   </section>
 
   <div class="metrics reveal">
-    <div class="metric"><strong>88+</strong><span>Open-source modules</span></div>
+    <div class="metric"><strong>96+</strong><span>Open-source modules</span></div>
     <div class="metric"><strong>2 Modes</strong><span>Non-root proot &amp; chroot</span></div>
     <div class="metric"><strong>Multi-Server</strong><span>Web, media, DB &amp; AI</span></div>
     <div class="metric"><strong>100%</strong><span>Local data ownership</span></div>
@@ -1257,12 +1276,12 @@
       <article class="card3d reveal">
         <span class="step-num">1</span>
         <h3>Start PiDroid</h3>
-        <p>Install and launch PiDroid on your phone. Your built-in web server brings this page online on port <code>8080</code> and the dashboard on <code>8800</code>.</p>
+        <p>Install and launch PiDroid on your phone. Your built-in web server brings this public page online on port <code>8080</code>.</p>
       </article>
       <article class="card3d reveal">
         <span class="step-num">2</span>
         <h3>Install Modules</h3>
-        <p>Pick any of the 88+ open-source apps from the Modules tab. Credentials, secrets, and persistent storage are set up automatically.</p>
+        <p>Pick any of the 96+ open-source apps from the Modules tab. Credentials, secrets, and persistent storage are set up automatically.</p>
       </article>
       <article class="card3d reveal">
         <span class="step-num">3</span>
@@ -1282,22 +1301,21 @@
     <div class="two-col">
       <article class="card3d reveal">
         <div class="icon-box">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
         </div>
-        <h3>Developer Contact</h3>
+        <h3>Community &amp; Contact</h3>
         <ul class="contact-list">
           <li class="contact-item">
-            <span><strong>Name:</strong> Eunus Uddin</span>
+            <span><strong>Project:</strong> PiDroid (Open Source · GPL-3.0)</span>
           </li>
           <li class="contact-item">
-            <span><strong>Email:</strong> <a href="mailto:eunusuddin@gmail.com">eunusuddin@gmail.com</a></span>
-            <button type="button" class="copy-btn" data-copy="eunusuddin@gmail.com">Copy</button>
+            <span><strong>GitHub:</strong> <a href="https://github.com/eunusctg/pidroid" target="_blank" rel="noopener noreferrer">github.com/eunusctg/pidroid</a></span>
           </li>
           <li class="contact-item">
-            <span><strong>GitHub:</strong> <a href="https://github.com/eunusctg/pidroid" target="_blank" rel="noopener">github.com/eunusctg/pidroid</a></span>
+            <span><strong>Issues:</strong> <a href="https://github.com/eunusctg/pidroid/issues" target="_blank" rel="noopener noreferrer">Report a bug / Request feature</a></span>
           </li>
           <li class="contact-item">
-            <span><strong>Issues:</strong> <a href="https://github.com/eunusctg/pidroid/issues" target="_blank" rel="noopener">Report a bug / Request feature</a></span>
+            <span><strong>Releases:</strong> <a href="https://github.com/eunusctg/pidroid/releases" target="_blank" rel="noopener noreferrer">Latest APK downloads &amp; notes</a></span>
           </li>
         </ul>
       </article>
@@ -1307,29 +1325,34 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
         </div>
         <h3>Support PiDroid</h3>
-        <p>We gladly accept donations via <strong>PayPal</strong>, <strong>Patreon</strong>, and <strong>Buy Me a Coffee</strong>. Your support helps fund device testing, new modules, and upcoming Premium features.</p>
-        <ul class="contact-list" style="margin-top:16px">
-          <li class="contact-item">
-            <span><strong>PayPal:</strong> <a href="https://www.paypal.com/donate/?business=eunusctg%40gmail.com&amp;no_recurring=0&amp;item_name=Support+PiDroid&amp;currency_code=USD" target="_blank" rel="noopener">eunusctg@gmail.com</a></span>
-            <button type="button" class="copy-btn" data-copy="eunusctg@gmail.com">Copy</button>
-          </li>
-        </ul>
-        <div class="cta-row" style="margin-top:14px">
-          <a class="btn btn-paypal" href="https://www.paypal.com/donate/?business=eunusctg%40gmail.com&amp;no_recurring=0&amp;item_name=Support+PiDroid&amp;currency_code=USD" target="_blank" rel="noopener">Donate with PayPal</a>
-          <a class="btn btn-patreon" id="patreonBtn" href="mailto:eunusuddin@gmail.com?subject=Patreon%20Support%20for%20PiDroid">Support on Patreon</a>
-          <a class="btn btn-coffee" id="coffeeBtn" href="mailto:eunusuddin@gmail.com?subject=Buy%20Me%20a%20Coffee%20for%20PiDroid">Buy Me a Coffee</a>
+        <p>Support ongoing device testing, new open-source modules, and upcoming Premium features. Buy a coffee directly below!</p>
+        <div class="cta-row" style="margin-top:18px">
+          <a class="bmc-badge" id="coffeeBtn" href="https://www.buymeacoffee.com/eunus" target="_blank" rel="noopener noreferrer" aria-label="Buy Me a Coffee">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8h1a4 4 0 0 1 0 8h-1"/>
+              <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
+              <line x1="6" y1="2" x2="6" y2="4"/>
+              <line x1="10" y1="2" x2="10" y2="4"/>
+              <line x1="14" y1="2" x2="14" y2="4"/>
+            </svg>
+            <span>Buy Me a Coffee</span>
+          </a>
         </div>
-        <p class="support-note" id="supportNote">Patreon &amp; Buy Me a Coffee URLs can be added in <code>SUPPORT_LINKS</code> inside <code>~/www/index.html</code> — until then, those two buttons open an email to Eunus Uddin.</p>
+        <div class="cta-row" style="margin-top:12px">
+          <button type="button" class="btn btn-patreon btn-sm" id="patreonBtn" hidden>Support on Patreon</button>
+          <button type="button" class="btn btn-paypal btn-sm" id="paypalBtn" hidden>Donate with PayPal</button>
+        </div>
+        <p class="support-note" id="supportNote">Direct support links for Patreon or PayPal can be optionally added via <code>SUPPORT_LINKS</code> inside <code>~/www/index.html</code>.</p>
       </article>
     </div>
   </section>
 
   <div class="cta-box reveal">
     <h2>Ready to make this site yours?</h2>
-    <p>Download the app, launch the dashboard, or replace this page anytime by editing <code>~/www/index.html</code> over SFTP or Web Hosting.</p>
+    <p>Download the app or replace this public page anytime by editing <code>~/www/index.html</code> over SFTP or Web Hosting.</p>
     <div class="cta-row" style="justify-content:center">
       <a class="btn btn-primary" href="https://github.com/eunusctg/pidroid/releases/latest/download/pidroid-release.apk" download="pidroid-release.apk">Download PiDroid APK</a>
-      <a class="btn btn-ghost" id="ctaDash" href="http://localhost:8800">Open Dashboard</a>
+      <a class="btn btn-ghost" href="https://github.com/eunusctg/pidroid" target="_blank" rel="noopener noreferrer">View on GitHub</a>
     </div>
   </div>
 </main>
@@ -1342,68 +1365,34 @@
     <a href="#contact">Contact</a>
     <a href="https://github.com/eunusctg/pidroid" target="_blank" rel="noopener">GitHub</a>
   </div>
-  <p>&copy; 2026 <strong>Eunus Uddin</strong> · <strong>PiDroid</strong>. All rights reserved. Open-source self-hosting for Android (GPL-3.0).</p>
+  <p>&copy; 2026 <strong>PiDroid</strong>. All rights reserved. Open-source self-hosting for Android (GPL-3.0).</p>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (() => {
-  // Optional: fill in your public Patreon / Buy Me a Coffee URLs to link directly.
+  // Optional: fill in your public Patreon / PayPal URLs to show extra support buttons.
   const SUPPORT_LINKS = {
     patreon: '',
-    buyMeACoffee: '',
+    paypal: '',
+    buyMeACoffee: 'https://www.buymeacoffee.com/eunus',
   };
 
-  const host = window.location.hostname || 'localhost';
-  const proto = window.location.protocol === 'https:' ? 'https:' : 'http:';
-  const dashUrl = `${proto}//${host}:8800`;
-  ['navDash', 'heroDash', 'ctaDash'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.href = dashUrl;
-  });
-
-  const toast = document.getElementById('toast');
-  let toastTimer = null;
-  const showToast = msg => {
-    if (!toast) return;
-    toast.textContent = msg;
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
-  };
-
-  // Wire Patreon / Buy Me a Coffee links when configured
-  const patreonBtn = document.getElementById('patreonBtn');
+  // Wire optional support buttons cleanly without exposing private email addresses or admin routes
   const coffeeBtn = document.getElementById('coffeeBtn');
-  const supportNote = document.getElementById('supportNote');
-  let hasDirectSupport = false;
-  if (patreonBtn && /^https:\/\//.test(SUPPORT_LINKS.patreon)) {
-    patreonBtn.href = SUPPORT_LINKS.patreon;
-    patreonBtn.target = '_blank';
-    patreonBtn.rel = 'noopener';
-    hasDirectSupport = true;
-  }
   if (coffeeBtn && /^https:\/\//.test(SUPPORT_LINKS.buyMeACoffee)) {
     coffeeBtn.href = SUPPORT_LINKS.buyMeACoffee;
-    coffeeBtn.target = '_blank';
-    coffeeBtn.rel = 'noopener';
-    hasDirectSupport = true;
   }
-  if (hasDirectSupport && supportNote) {
-    supportNote.style.display = 'none';
-  }
-
-  // Copy contact email button
-  document.querySelectorAll('.copy-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const value = btn.getAttribute('data-copy') || '';
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(value).then(() => showToast(`Copied ${value}`)).catch(() => showToast(value));
-      } else {
-        showToast(value);
-      }
-    });
+  [
+    ['patreonBtn', SUPPORT_LINKS.patreon],
+    ['paypalBtn', SUPPORT_LINKS.paypal],
+  ].forEach(([id, url]) => {
+    const btn = document.getElementById(id);
+    if (btn && /^https:\/\//.test(url)) {
+      btn.hidden = false;
+      btn.addEventListener('click', () => window.open(url, '_blank', 'noopener,noreferrer'));
+    }
   });
 
   // Scroll reveal
@@ -1456,7 +1445,7 @@
   const term = document.getElementById('termBody');
   const lines = [
     ['[web-edge]', ' serving ~/www on http://0.0.0.0:8080', 'ok'],
-    ['[discourse]', 'admin ready (email_verification=off, smtp=unlocked) :8094', 'ok'],
+    ['[discourse]', 'community forum ready :8094', 'ok'],
     ['[pipecat]', '  pipecat-ai 1.19.0 status & setup server :8114', 'cyan'],
     ['[srs]', '      WebRTC WHIP/WHEP + RTMP + HLS ready :8115', 'cyan'],
     ['[mediamtx]', ' RTSP/RTMP/HLS/WebRTC server listening :8118', 'ok'],

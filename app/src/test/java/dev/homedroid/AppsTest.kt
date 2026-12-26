@@ -8,7 +8,7 @@ class AppsTest {
     @Test fun parsesRealCatalogWithValidUpdateSpecs() {
         val file = listOf(File("src/main/assets/apps.json"), File("app/src/main/assets/apps.json")).first(File::isFile)
         val catalog = Apps.parse(file.readText())
-        assertEquals(88, catalog.size)
+        assertEquals(96, catalog.size)
 
         val byId = catalog.associateBy { it.id }
         listOf(
@@ -20,6 +20,8 @@ class AppsTest {
             "mautrix-whatsapp", "mautrix-telegram", "mautrix-signal",
             "pipecat", "srs", "mediamtx", "pairdrop", "searxng", "changedetection",
             "stirling-pdf", "glance", "it-tools", "homer", "openspeedtest",
+            "apache-answer", "halo", "wikijs", "owncast", "vikunja",
+            "trilium", "wallabag", "nocodb",
         ).forEach { id ->
             assertTrue("Missing catalog app $id", byId.containsKey(id))
         }
@@ -45,6 +47,14 @@ class AppsTest {
         assertEquals(8126, byId.getValue("it-tools").port)
         assertEquals(8127, byId.getValue("homer").port)
         assertEquals(8128, byId.getValue("openspeedtest").port)
+        assertEquals(8129, byId.getValue("apache-answer").port)
+        assertEquals(8130, byId.getValue("halo").port)
+        assertEquals(8131, byId.getValue("wikijs").port)
+        assertEquals(8132, byId.getValue("owncast").port)
+        assertEquals(8133, byId.getValue("vikunja").port)
+        assertEquals(8134, byId.getValue("trilium").port)
+        assertEquals(8135, byId.getValue("wallabag").port)
+        assertEquals(8136, byId.getValue("nocodb").port)
         assertEquals(8008, byId.getValue("synapse").port)
         assertTrue(byId.getValue("synapse").openable)
         assertEquals("oci", byId.getValue("synapse").update.kind)

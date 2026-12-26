@@ -84,6 +84,22 @@ class AuthSecurity(
     @Synchronized fun revokeViewerSessions() { viewers.keys().asSequence().toList().forEach(viewers::remove); persist(state.toString()) }
     @Synchronized fun revokeSessions() { sessions.keys().asSequence().toList().forEach(sessions::remove); persist(state.toString()) }
 
+    /** Counts active admin and viewer sessions after pruning expired entries. */
+    @Synchronized fun activeSessionCounts(): Pair<Int, Int> {
+        prune(clock())
+        return sessions.length() to viewers.length()
+    }
+
+    /** Revokes every admin session except [keepToken] (if it is still active). Returns how many were removed. */
+    @Synchronized fun revokeOtherSessions(keepToken: String?): Int {
+        prune(clock())
+        val keepKey = keepToken?.takeIf { Regex("[0-9a-f]{64}").matches(it) }?.let(::hash)
+        val remove = sessions.keys().asSequence().toList().filter { it != keepKey }
+        remove.forEach(sessions::remove)
+        if (remove.isNotEmpty()) persist(state.toString())
+        return remove.size
+    }
+
     private fun prune(now: Long) {
         peers.keys().asSequence().toList().filter { peers.getJSONObject(it).optLong("until") <= now }.forEach(peers::remove)
         if ((state.optJSONObject("global")?.optLong("until") ?: 0) <= now) state.remove("global")

@@ -301,6 +301,7 @@ class Dashboard(private val ctx: Context) {
             r.method == "POST" && seg == listOf("modules", "discourse", "mail") -> discourseMail.save(r)
             r.method == "POST" && seg == listOf("modules", "discourse", "mail", "test") -> discourseMail.sendTest(r)
             r.method == "GET" && seg == listOf("security", "status") -> Response.json(securityStatusJson())
+            r.method == "POST" && seg == listOf("security", "revoke-sessions") -> revokeSessions(r)
             r.method == "POST" && seg.size == 3 && seg[0] in setOf("modules", "deploys") && seg[2] == "move" -> startMove(seg[0], seg[1], r)
             seg[0] == "deploys" && seg.size >= 3 && seg[2] in DeployApi.ACTIONS -> deployApi.handle(r, seg[1], seg[2], seg.drop(3), peer)
             r.method == "GET" && seg.size == 3 && seg[0] == "deploys" && seg[2] == "config" -> {
@@ -844,6 +845,7 @@ class Dashboard(private val ctx: Context) {
     private fun securityStatusJson(): JSONObject {
         val discourse = apps.catalog.firstOrNull { it.id == "discourse" && apps.isInstalled(it) }
         val mailSettings = if (discourse != null) discourseMail.load(discourse) else DiscourseMailCore.Settings()
+        val (adminSessions, viewerSessions) = synchronized(auth) { auth.activeSessionCounts() }
         return DiscourseMailCore.securityStatus(
             passwordLen = cfg.dashboardPassword.length,
             viewerPasswordSet = cfg.viewerPasswordHash.isNotEmpty(),
@@ -852,6 +854,29 @@ class Dashboard(private val ctx: Context) {
             discourseSmtpReady = discourse != null && discourseMail.isSmtpReady(),
             discourseForceHttps = mailSettings.forceHttps,
             discoursePublicHost = mailSettings.publicHostname,
+        )
+            .put("adminSessions", adminSessions)
+            .put("viewerSessions", viewerSessions)
+            .put("sessionHours", AuthSecurity.SESSION_MS / 3600_000L)
+    }
+
+    private fun revokeSessions(r: Request): Response = synchronized(auth) {
+        val body = r.json()
+        val keepToken = r.cookie(COOKIE)
+        val removedAdmins = auth.revokeOtherSessions(keepToken)
+        var removedViewers = 0
+        if (body.optBoolean("revokeViewers")) {
+            removedViewers = auth.activeSessionCounts().second
+            auth.revokeViewerSessions()
+        }
+        val (adminLeft, viewerLeft) = auth.activeSessionCounts()
+        Response.json(
+            JSONObject()
+                .put("ok", true)
+                .put("removedAdmins", removedAdmins)
+                .put("removedViewers", removedViewers)
+                .put("adminSessions", adminLeft)
+                .put("viewerSessions", viewerLeft),
         )
     }
 

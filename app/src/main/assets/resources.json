@@ -499,5 +499,45 @@
     "ram": "15–60 MB",
     "cpu": "medium",
     "note": "Static nginx speed-test server; CPU spikes only during active upload/download benchmarks."
+  },
+  "apache-answer": {
+    "ram": "35–90 MB",
+    "cpu": "low",
+    "note": "Single Go binary Q&A forum backed by SQLite; very light at idle."
+  },
+  "halo": {
+    "ram": "320–620 MB",
+    "cpu": "medium",
+    "note": "Spring Boot CMS with embedded H2 database capped at 512 MB heap; brief CPU spikes on startup and theme changes."
+  },
+  "wikijs": {
+    "ram": "120–240 MB",
+    "cpu": "low",
+    "note": "Node.js wiki platform backed by SQLite; spikes briefly while rendering or indexing pages."
+  },
+  "owncast": {
+    "ram": "60–220 MB",
+    "cpu": "medium",
+    "note": "Go live-streaming server with SQLite; CPU scales with transcoding and concurrent viewers."
+  },
+  "vikunja": {
+    "ram": "25–75 MB",
+    "cpu": "low",
+    "note": "Single Go binary with SQLite for tasks and Kanban boards; light on battery and RAM."
+  },
+  "trilium": {
+    "ram": "90–190 MB",
+    "cpu": "low",
+    "note": "Node.js hierarchical note and wiki server with SQLite; brief spikes during search indexing."
+  },
+  "wallabag": {
+    "ram": "65–140 MB",
+    "cpu": "low",
+    "note": "PHP-FPM and nginx article archiver with SQLite; brief CPU spikes while fetching web pages."
+  },
+  "nocodb": {
+    "ram": "220–420 MB",
+    "cpu": "medium",
+    "note": "Node.js smart spreadsheet and REST API studio with SQLite; grows with large tables and views."
   }
 }

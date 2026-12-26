@@ -544,6 +544,28 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       if (views[action]) { if (action === 'update' && url.searchParams.has('refresh')) p.update.checkedAt = Math.floor(Date.now() / 1000); return send(res, views[action](p)); }
     }
     if (method === 'GET' && action === 'session') return send(res, {role: 'admin'});
+    if (method === 'GET' && action === 'security/status') {
+      return send(res, {
+        passed: 3, total: 4,
+        adminSessions: p.sessions.size, viewerSessions: p.viewerSessions.size, sessionHours: 24,
+        checks: [
+          {label: 'Admin password', ok: true, detail: 'Strong password configured with brute-force lockout (5 attempts / 15 min).'},
+          {label: 'Viewer role isolation', ok: !!p.viewerPassword, detail: 'Viewer sessions are isolated from admin controls.'},
+          {label: 'Same-origin CSRF guard', ok: true, detail: 'Custom header and Origin verification enabled.'},
+          {label: 'Strict CSP headers', ok: true, detail: 'Frame embedding and external scripts blocked.'},
+        ],
+      });
+    }
+    if (method === 'POST' && action === 'security/revoke-sessions') {
+      const keep = session(req);
+      let removedAdmins = 0;
+      for (const tok of [...p.sessions]) {
+        if (tok !== keep) { p.sessions.delete(tok); removedAdmins++; }
+      }
+      let removedViewers = 0;
+      if (b.revokeViewers) { removedViewers = p.viewerSessions.size; p.viewerSessions.clear(); }
+      return send(res, {ok: true, removedAdmins, removedViewers, adminSessions: p.sessions.size, viewerSessions: p.viewerSessions.size});
+    }
     if (method === 'POST' && action === 'settings/viewer-password') {
       if (b.currentPassword !== p.password) fail(403, 'Incorrect password');
       if (b.clear) p.viewerPassword = '';

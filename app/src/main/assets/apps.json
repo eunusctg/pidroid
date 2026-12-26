@@ -4091,5 +4091,369 @@
     "update": {
       "kind": "oci"
     }
+  },
+  {
+    "id": "apache-answer",
+    "name": "Apache Answer",
+    "description": "Open-source Q&A community forum (StackOverflow-style) with SQLite built in. Works on both non-root (proot) and rooted (chroot) phones on port 8129. Complete first-time setup in the web wizard.",
+    "port": 8129,
+    "openable": true,
+    "size": "≈ 57 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "apache/answer:2.0.4"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "TIMEZONE": "UTC"
+        },
+        "binds": [
+          [
+            "@data/answer",
+            "/data"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /data/conf /data/uploads /data/i18n\nif [ ! -s /data/conf/config.yaml ]; then\n  cat > /data/conf/config.yaml <<'YAML'\nserver:\n  http:\n    addr: 0.0.0.0:8129\nYAML\nelse\n  sed -i -E 's/addr: .*:80$/addr: 0.0.0.0:8129/' /data/conf/config.yaml || true\nfi\n/usr/bin/answer init -C /data/ || true\n/usr/bin/answer upgrade -C /data/ || true\nexec /usr/bin/answer run -C /data/"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "halo",
+    "name": "Halo",
+    "description": "Modern open-source blogging and CMS platform with themes, plugins, and embedded H2 database (JVM heap capped at 512 MB). Works on both non-root (proot) and rooted (chroot) phones on port 8130.",
+    "port": 8130,
+    "openable": true,
+    "size": "≈ 258 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "halohub/halo:2.28.1"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "JVM_OPTS": "-Xmx512m -Djava.io.tmpdir=/tmp",
+          "HALO_WORK_DIR": "/root/.halo2",
+          "TMPDIR": "/tmp",
+          "TZ": "UTC"
+        },
+        "binds": [
+          [
+            "@data/halo",
+            "/root/.halo2"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /root/.halo2 /tmp\ncd /application\nexec java -Xmx512m -Djava.io.tmpdir=/tmp -XX:SharedArchiveFile=application.jsa -jar application.jar --server.port=8130 --spring.r2dbc.url=r2dbc:h2:file:///root/.halo2/db/halo-next --halo.external-url=http://localhost:8130"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "wikijs",
+    "name": "Wiki.js",
+    "description": "Modern, extensible wiki and documentation platform powered by Node.js and SQLite. Works on both non-root (proot) and rooted (chroot) phones on port 8131.",
+    "port": 8131,
+    "openable": true,
+    "size": "≈ 165 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "requarks/wiki:2.5.318"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "DB_TYPE": "sqlite",
+          "DB_FILEPATH": "/wiki/data/content/db.sqlite",
+          "PORT": "8131",
+          "BIND_IP": "0.0.0.0",
+          "NODE_ENV": "production"
+        },
+        "binds": [
+          [
+            "@data/wiki",
+            "/wiki/data/content"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /wiki/data/content /tmp\ncat > /wiki/config.yml <<'YAML'\nport: 8131\ndb:\n  type: sqlite\n  storage: /wiki/data/content/db.sqlite\nbindIP: 0.0.0.0\nlogLevel: info\nlogFormat: default\ndataPath: /wiki/data/content\nYAML\ncd /wiki\nexec node server"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "owncast",
+    "name": "Owncast",
+    "description": "Self-hosted open-source live video streaming and chat server (Twitch alternative). Web UI on port 8132 and RTMP ingest on port 19351. Works on both non-root (proot) and rooted (chroot) phones.",
+    "port": 8132,
+    "openable": true,
+    "size": "≈ 99 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "owncast/owncast:0.3.0"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "binds": [
+          [
+            "@data/owncast",
+            "/app/data"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /app/data\ncd /app\nexec /app/owncast --webserverport 8132 --rtmpserverport 19351 --database /app/data/owncast.db --backupdir /app/data/backup"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "vikunja",
+    "name": "Vikunja",
+    "description": "Open-source to-do app, Kanban boards, Gantt charts, and project manager backed by SQLite. Works on both non-root (proot) and rooted (chroot) phones on port 8133.",
+    "port": 8133,
+    "openable": true,
+    "size": "≈ 54 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "vikunja/vikunja:2.9.1"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "VIKUNJA_SERVICE_INTERFACE": "0.0.0.0:8133",
+          "VIKUNJA_SERVICE_PUBLICURL": "http://localhost:8133",
+          "VIKUNJA_SERVICE_JWTSECRET": "{{secret}}",
+          "VIKUNJA_DATABASE_TYPE": "sqlite",
+          "VIKUNJA_DATABASE_PATH": "/db/vikunja.db",
+          "VIKUNJA_FILES_BASEPATH": "/files",
+          "GODEBUG": "multipathtcp=0"
+        },
+        "binds": [
+          [
+            "@data/db",
+            "/db"
+          ],
+          [
+            "@data/files",
+            "/files"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /db /files\nexec /app/vikunja/vikunja"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "trilium",
+    "name": "TriliumNext Notes",
+    "description": "Hierarchical personal knowledge base, wiki, and rich-text notes server backed by SQLite. Works on both non-root (proot) and rooted (chroot) phones on port 8134.",
+    "port": 8134,
+    "openable": true,
+    "size": "≈ 154 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "triliumnext/trilium:v0.109.0"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "TRILIUM_DATA_DIR": "/home/node/trilium-data",
+          "TRILIUM_NETWORK_HOST": "0.0.0.0",
+          "TRILIUM_NETWORK_PORT": "8134",
+          "NODE_ENV": "production"
+        },
+        "binds": [
+          [
+            "@data/trilium",
+            "/home/node/trilium-data"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /home/node/trilium-data\ncd /usr/src/app\nexec sh ./start-docker.sh"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "wallabag",
+    "name": "Wallabag",
+    "description": "Self-hosted read-it-later app that saves and archives articles and blog posts cleanly offline using SQLite. Works on both non-root (proot) and rooted (chroot) phones on port 8135. Default first login: wallabag / wallabag (change immediately).",
+    "port": 8135,
+    "openable": true,
+    "size": "≈ 109 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "wallabag/wallabag:2.6.19"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "SYMFONY__ENV__DATABASE_DRIVER": "pdo_sqlite",
+          "SYMFONY__ENV__DOMAIN_NAME": "http://localhost:8135",
+          "SYMFONY__ENV__SECRET": "{{secret}}"
+        },
+        "binds": [
+          [
+            "@data/db",
+            "/var/www/wallabag/data"
+          ],
+          [
+            "@data/images",
+            "/var/www/wallabag/web/assets/images"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /var/www/wallabag/data/db /var/www/wallabag/web/assets/images /var/log/nginx /var/run\nsed -i -E 's/listen \\[::\\]:80 ipv6only=off;/listen 0.0.0.0:8135;/g' /etc/nginx/nginx.conf\nsed -i -E 's/^user[[:space:]]+nginx;/# user nginx;/g' /etc/nginx/nginx.conf\nexec /entrypoint.sh wallabag"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
+  },
+  {
+    "id": "nocodb",
+    "name": "NocoDB",
+    "description": "Open-source Airtable alternative that turns SQLite or external databases into smart spreadsheets, forms, and REST APIs. Works on both non-root (proot) and rooted (chroot) phones on port 8136.",
+    "port": 8136,
+    "openable": true,
+    "size": "≈ 234 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "nocodb/nocodb:2026.12.0"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "PORT": "8136",
+          "NODE_ENV": "production",
+          "NC_TOOL_DIR": "/usr/app/data/",
+          "NC_DB": "sqlite3:///usr/app/data/noco.db",
+          "NC_AUTH_JWT_SECRET": "{{secret}}",
+          "NC_DISABLE_TELE": "true"
+        },
+        "binds": [
+          [
+            "@data/nocodb",
+            "/usr/app/data"
+          ]
+        ],
+        "run": [
+          "/bin/sh",
+          "-ec",
+          "mkdir -p /usr/app/data\nexec /usr/src/appEntry/start.sh"
+        ]
+      }
+    ],
+    "update": {
+      "kind": "oci"
+    }
   }
 ]

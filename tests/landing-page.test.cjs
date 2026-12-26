@@ -21,18 +21,35 @@ test('landing page is self-contained, Pi-free, and has valid inline JS', () => {
   assert.ok(!html.includes('Caddy :8080'), 'Header must not display Caddy :8080 badge');
   assert.ok(html.includes('pidroid-release.apk'), 'Expected stable APK download link');
   assert.ok(html.includes('pidroid-debug.apk'), 'Expected debug APK download link');
-  assert.ok(html.includes('Eunus Uddin'), 'Expected developer name');
-  assert.ok(html.includes('eunusuddin@gmail.com'), 'Expected developer email');
-  assert.ok(html.includes('PayPal') && html.includes('eunusctg@gmail.com') && html.includes('eunusctg%40gmail.com'), 'Expected PayPal donation link and email');
-  assert.ok(html.includes('Patreon') && html.includes('Buy Me a Coffee'), 'Expected Patreon and Buy Me a Coffee support');
+  assert.ok(!/eunusuddin@gmail\.com|eunusctg@gmail\.com|eunusctg%40gmail\.com|mailto:/i.test(html), 'Must hide all email addresses and mailto links');
+  assert.ok(!/Eunus Uddin|MOHAMMAD EUNUS/i.test(html), 'Must remove personal developer name from landing page');
+  assert.ok(html.includes('https://www.buymeacoffee.com/eunus'), 'Expected Buy Me a Coffee link');
+  assert.ok(html.includes('Buy Me a Coffee'), 'Expected Buy Me a Coffee label');
+  assert.ok(html.includes('width: 217px') && html.includes('height: 60px'), 'Expected 217x60 Buy Me a Coffee badge dimensions');
   assert.ok(html.includes('Premium Features'), 'Expected upcoming premium features card');
-  assert.ok(html.includes('&copy; 2026'), 'Expected copyright notice in footer');
+  assert.ok(html.includes('&copy; 2026 <strong>PiDroid</strong>'), 'Expected PiDroid-only copyright notice in footer');
   assert.ok(html.includes('backdrop-filter'), 'Expected glassmorphism backdrop blur');
+  assert.ok(html.includes('96+'), 'Expected updated 96+ module count');
+  assert.ok(!/Open Dashboard|navDash|heroDash|ctaDash|8800/i.test(html), 'Landing page must not expose or link to admin panel/port 8800');
   const caddyMentions = (html.match(/Caddy/gi) || []).length;
   assert.ok(caddyMentions <= 1, `Expected minimal Caddy mentions, found ${caddyMentions}`);
   const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
   assert.ok(scriptMatch, 'Expected inline script block');
   assert.doesNotThrow(() => new vm.Script(scriptMatch[1]), 'Inline script must parse cleanly');
+});
+
+test('dashboard.html includes PiDroid copyright footer and modern glass/animation rules', () => {
+  const dash = fs.readFileSync('app/src/main/assets/dashboard.html', 'utf8');
+  assert.ok(dash.includes('&copy; 2026 <strong>PiDroid</strong>'), 'Expected PiDroid copyright footer on dashboard');
+  assert.ok(dash.includes('pd-footer'), 'Expected footer style class');
+  assert.ok(dash.includes('login-footer'), 'Expected sign-in page copyright footer');
+  assert.ok(dash.includes('loginNet') && dash.includes('loginHttpWarn'), 'Expected connection security badge on sign-in');
+  assert.ok(dash.includes('loginCaps') && dash.includes('getModifierState'), 'Expected Caps Lock indicator on sign-in');
+  assert.ok(dash.includes('loginLock') && dash.includes('startLoginLock'), 'Expected lockout countdown UI on sign-in');
+  assert.ok(dash.includes('security/revoke-sessions') && dash.includes('secRevokeBtn'), 'Expected active session revoke button');
+  assert.ok(dash.includes('dlgPop'), 'Expected dialog pop animation');
+  assert.ok(!/MOHAMMAD EUNUS|Eunus Uddin/i.test(dash), 'Dashboard must not contain personal name');
+  assert.ok(!/eunusuddin@gmail\.com|eunusctg@gmail\.com/i.test(dash), 'Dashboard must not expose personal emails');
 });
 
 test('Paths.kt seeds ~/www/index.html from www-landing.html only when missing or legacy stub', () => {
@@ -46,6 +63,9 @@ test('all new catalog modules use unique ports and have resource entries', () =>
     assert.ok(!ports.has(app.port), `Duplicate port ${app.port} on ${app.id} and ${ports.get(app.port)}`);
     ports.set(app.port, app.id);
     assert.ok(resourcesJson[app.id], `Missing resources.json entry for ${app.id}`);
+  }
+  for (const id of ['apache-answer', 'halo', 'wikijs', 'owncast', 'vikunja', 'trilium', 'wallabag', 'nocodb']) {
+    assert.ok(appsJson.some(a => a.id === id), `Missing new module ${id}`);
   }
   const discourse = appsJson.find(a => a.id === 'discourse');
   assert.equal(discourse.connection.usernameFile, '@data/discourse/.homedroid-username');
