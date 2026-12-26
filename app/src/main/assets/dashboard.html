@@ -13152,7 +13152,7 @@ ROOT_UI['chroot'] = {
     en: {
       riskTitle: 'Experimental, and a security trade-off.',
       risk: 'In a chroot, modules run as real root (uid 0) instead of proot’s sandbox, with full access to the phone’s files and hardware. A buggy or compromised module can read or change anything. Turn this on only for modules you trust. proot stays the default: turning this off, or losing root, puts every module back on proot.',
-      scope: 'Only module processes switch. Your shell and terminal, installs and updates, deployments, network tools, pulled container images and modules that need System V IPC stay on proot. Modules restart once when you turn this on or off.',
+      scope: 'Module processes, Alpine setup, installs and updates switch to chroot. Your shell and terminal, deployments, network tools, pulled container images and modules that need System V IPC stay on proot. Modules restart once when you turn this on or off.',
       stActive: 'In use', stIdle: 'Not in use yet',
       running: 'Running in chroot', none: 'No module is running in chroot yet.',
       fellBack: 'Fell back to proot', retry: 'Try chroot again', retried: 'Trying chroot again',
@@ -13166,7 +13166,7 @@ ROOT_UI['chroot'] = {
     'pt-BR': {
       riskTitle: 'Experimental, e com riscos de segurança.',
       risk: 'No chroot, os módulos rodam como root de verdade (uid 0) em vez de no isolamento do proot, com acesso total aos arquivos e ao hardware do celular. Um módulo com defeito ou comprometido pode ler ou alterar qualquer coisa. Ligue só para módulos em que você confia. O proot continua sendo o padrão: desligar isto, ou perder o root, devolve todos os módulos ao proot.',
-      scope: 'Só os processos dos módulos mudam. O shell e o terminal, instalações e atualizações, implantações, ferramentas de rede, imagens de contêiner baixadas e módulos que precisam de System V IPC continuam no proot. Os módulos reiniciam uma vez ao ligar ou desligar.',
+      scope: 'Os processos dos módulos, a configuração do Alpine, instalações e atualizações mudam para o chroot. O shell e o terminal, implantações, ferramentas de rede, imagens de contêiner baixadas e módulos que precisam de System V IPC continuam no proot. Os módulos reiniciam uma vez ao ligar ou desligar.',
       stActive: 'Em uso', stIdle: 'Ainda não está em uso',
       running: 'Rodando no chroot', none: 'Nenhum módulo está rodando no chroot ainda.',
       fellBack: 'Voltou para o proot', retry: 'Tentar o chroot de novo', retried: 'Tentando o chroot de novo',
@@ -13180,7 +13180,7 @@ ROOT_UI['chroot'] = {
     ar: {
       riskTitle: 'تجريبي، وفيه مقايضة أمنية.',
       risk: 'في chroot تعمل الوحدات بصلاحية الروت الحقيقية (uid 0) بدل عزل proot، مع وصول كامل إلى ملفات الهاتف وعتاده. قد تقرأ وحدة معطوبة أو مخترقة أي شيء أو تغيّره. شغّله فقط للوحدات التي تثق بها. يبقى proot هو الافتراضي: إيقاف هذا أو فقدان الروت يعيد كل الوحدات إلى proot.',
-      scope: 'تتغيّر عمليات الوحدات فقط. يبقى الطرف والطرفية والتثبيت والتحديث وعمليات النشر وأدوات الشبكة وصور الحاويات المسحوبة والوحدات التي تحتاج System V IPC على proot. تُعاد الوحدات مرة واحدة عند التشغيل أو الإيقاف.',
+      scope: 'تنتقل عمليات الوحدات وإعداد Alpine والتثبيت والتحديث إلى chroot. يبقى الطرف والطرفية وعمليات النشر وأدوات الشبكة وصور الحاويات المسحوبة والوحدات التي تحتاج System V IPC على proot. تُعاد الوحدات مرة واحدة عند التشغيل أو الإيقاف.',
       stActive: 'قيد الاستخدام', stIdle: 'غير مستخدم بعد',
       running: 'تعمل في chroot', none: 'لا توجد وحدة تعمل في chroot بعد.',
       fellBack: 'عادت إلى proot', retry: 'جرّب chroot مجددًا', retried: 'جارٍ تجربة chroot مجددًا',
@@ -13194,7 +13194,7 @@ ROOT_UI['chroot'] = {
     ru: {
       riskTitle: 'Экспериментально, и это компромисс с безопасностью.',
       risk: 'В chroot модули работают от настоящего root (uid 0), а не в песочнице proot, с полным доступом к файлам и оборудованию телефона. Неисправный или взломанный модуль может прочитать или изменить что угодно. Включайте только для модулей, которым доверяете. По умолчанию остаётся proot: выключение или потеря root возвращает все модули на proot.',
-      scope: 'Переключаются только процессы модулей. Оболочка и терминал, установка и обновление, развёртывания, сетевые инструменты, загруженные образы контейнеров и модули, которым нужен System V IPC, остаются на proot. При включении и выключении модули перезапускаются один раз.',
+      scope: 'На chroot переключаются процессы модулей, настройка Alpine, установка и обновление. Оболочка и терминал, развёртывания, сетевые инструменты, загруженные образы контейнеров и модули, которым нужен System V IPC, остаются на proot. При включении и выключении модули перезапускаются один раз.',
       stActive: 'Используется', stIdle: 'Пока не используется',
       running: 'Работают в chroot', none: 'Пока ни один модуль не работает в chroot.',
       fellBack: 'Вернулись на proot', retry: 'Повторить chroot', retried: 'Повторная попытка chroot',

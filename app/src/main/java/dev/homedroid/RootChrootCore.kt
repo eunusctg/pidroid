@@ -79,6 +79,19 @@ object RootChrootCore {
     /** Only permanent capability failures auto-disable a root feature toggle. */
     fun shouldAutoDisable(outcomeCode: String?): Boolean = outcomeCode == "unsupported"
 
+    /** Explains which Root/Chroot toggle is still blocking the proot bypass. */
+    fun bypassHint(suFound: Boolean, rootEnabled: Boolean, chrootEnabled: Boolean, rootStateId: String): String? = when {
+        !rootEnabled && suFound ->
+            "Root detected, but Root features is OFF — open Settings → Root → turn on Root features, then tap Manage root features → turn on Chroot to bypass proot."
+        rootEnabled && !chrootEnabled ->
+            "Root features is ON, but Chroot is OFF — open Settings → Root → Manage root features and turn on Chroot to bypass proot."
+        rootEnabled && chrootEnabled && rootStateId == "denied" ->
+            "Root and Chroot are ON, but root access was refused — grant PiDroid root access in Magisk/KernelSU/APatch and retry."
+        rootEnabled && chrootEnabled && rootStateId == "pending" ->
+            "Root and Chroot are ON, waiting for root access — accept the prompt in Magisk/KernelSU/APatch and retry."
+        else -> null
+    }
+
     /**
      * Whether a daemon may run in the chroot: only in the Alpine rootfs (pulled OCI images stay on proot
      * for now) and never with System V IPC, which the kernel lacks and proot emulates.

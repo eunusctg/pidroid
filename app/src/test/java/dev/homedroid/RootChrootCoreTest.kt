@@ -270,5 +270,12 @@ class RootChrootCoreTest {
         assertFalse(RootChrootCore.shouldAutoDisable("failed"))
         assertFalse(RootChrootCore.shouldAutoDisable(null))
         assertTrue(RootChrootCore.shouldAutoDisable("unsupported"))
+
+        assertTrue(RootChrootCore.bypassHint(suFound = true, rootEnabled = false, chrootEnabled = false, rootStateId = "off")!!.contains("Root features is OFF"))
+        assertNull(RootChrootCore.bypassHint(suFound = false, rootEnabled = false, chrootEnabled = false, rootStateId = "unavailable"))
+        assertTrue(RootChrootCore.bypassHint(suFound = true, rootEnabled = true, chrootEnabled = false, rootStateId = "granted")!!.contains("Chroot is OFF"))
+        assertTrue(RootChrootCore.bypassHint(suFound = true, rootEnabled = true, chrootEnabled = true, rootStateId = "denied")!!.contains("refused"))
+        assertTrue(RootChrootCore.bypassHint(suFound = true, rootEnabled = true, chrootEnabled = true, rootStateId = "pending")!!.contains("waiting for root"))
+        assertNull(RootChrootCore.bypassHint(suFound = true, rootEnabled = true, chrootEnabled = true, rootStateId = "granted"))
     }
 }

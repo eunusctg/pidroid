@@ -686,6 +686,7 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         if (seccomp.timedOut && !seccomp.reaped) {
             val env = deviceSummary()
             ProotProbeCore.diagnosticHint(seccomp)?.let { log?.invoke("  hint: $it") }
+            logRootBypassHint(log)
             throw IOException(ProotProbeCore.failureMessage(env, seccomp, null, null, null, null))
         }
 
@@ -700,6 +701,7 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         if (plain.timedOut && !plain.reaped) {
             val env = deviceSummary()
             ProotProbeCore.diagnosticHint(seccomp, plain)?.let { log?.invoke("  hint: $it") }
+            logRootBypassHint(log)
             throw IOException(ProotProbeCore.failureMessage(env, seccomp, plain, null, null, null))
         }
 
@@ -713,6 +715,7 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         if (noKill.timedOut && !noKill.reaped) {
             val env = deviceSummary()
             ProotProbeCore.diagnosticHint(seccomp, plain, noKill)?.let { log?.invoke("  hint: $it") }
+            logRootBypassHint(log)
             throw IOException(ProotProbeCore.failureMessage(env, seccomp, plain, noKill, null, null))
         }
 
@@ -761,7 +764,19 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         ProotProbeCore.summarizeOutput(diagProbe.output, maxLines = 12).forEach { log?.invoke("  proot: $it") }
         ProotProbeCore.diagnosticHint(seccomp, plain, noKill, execOnly, forkVerbose, diagProbe)
             ?.let { log?.invoke("  hint: $it") }
+        logRootBypassHint(log)
         throw IOException(ProotProbeCore.failureMessage(env, seccomp, plain, noKill, execOnly, diagProbe))
+    }
+
+    private fun logRootBypassHint(log: ((String) -> Unit)?) {
+        val cfg = Config(ctx)
+        val root = Root.get(ctx)
+        RootChrootCore.bypassHint(
+            suFound = root.suFound(),
+            rootEnabled = cfg.rootEnabled,
+            chrootEnabled = cfg.rootFeatureEnabled(RootChroot.id),
+            rootStateId = root.state().id,
+        )?.let { log?.invoke("  root: $it") }
     }
 
     private fun arch(): String = when (File(ctx.applicationInfo.nativeLibraryDir).name) {
