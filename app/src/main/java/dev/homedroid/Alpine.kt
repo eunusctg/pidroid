@@ -337,7 +337,7 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
                     seccomp = false,
                     killOnExit = mode.killOnExit,
                     includeEnv = true,
-                    verboseLevel = 5,
+                    verboseLevel = 4,
                     timeoutSeconds = ProotProbeCore.DIAG_TIMEOUT_SECONDS,
                 )
                 log("Device: ${deviceSummary()}")
@@ -547,72 +547,122 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         verboseLevel: Int? = null,
         timeoutSeconds: Long = ProotProbeCore.PROBE_TIMEOUT_SECONDS,
     ): ProotProbeCore.ProbeResult {
-        var timedOut = false
-        var exitCode: Int? = null
         val tail = ProotProbeCore.TailBuffer(ProotProbeCore.MAX_OUTPUT_BYTES)
-        try {
-            paths.tmp.mkdirs()
-            paths.home.mkdirs()
-            val pb = ProcessBuilder(command(argv, killOnExit = killOnExit, includeEnv = includeEnv))
-                .directory(paths.home)
-                .redirectErrorStream(true)
-            pb.environment()["PROOT_LOADER"] = paths.exe("proot-loader")
-            File(paths.exe("proot-loader32")).takeIf { it.exists() }?.let {
-                pb.environment()["PROOT_LOADER_32"] = it.path
-            }
-            pb.environment()["PROOT_TMP_DIR"] = paths.tmp.path
-            if (!seccomp) pb.environment()["PROOT_NO_SECCOMP"] = "1"
-            if (verboseLevel != null) pb.environment()["PROOT_VERBOSE"] = verboseLevel.toString()
-            val p = pb.start()
-            runCatching { p.outputStream.close() }
-            val reader = Thread {
-                runCatching {
-                    val buf = ByteArray(4096)
-                    p.inputStream.use { input ->
-                        while (true) {
-                            val n = input.read(buf)
-                            if (n < 0) break
-                            if (n > 0) tail.append(buf, 0, n)
+        val done = java.util.concurrent.CountDownLatch(1)
+        val resultRef = java.util.concurrent.atomic.AtomicReference<ProotProbeCore.ProbeResult?>()
+        val procRef = java.util.concurrent.atomic.AtomicReference<Process?>()
+
+        val worker = Thread {
+            var timedOut = false
+            var reaped = true
+            var exitCode: Int? = null
+            try {
+                paths.tmp.mkdirs()
+                paths.home.mkdirs()
+                val pb = ProcessBuilder(command(argv, killOnExit = killOnExit, includeEnv = includeEnv))
+                    .directory(paths.home)
+                    .redirectErrorStream(true)
+                pb.environment()["PROOT_LOADER"] = paths.exe("proot-loader")
+                File(paths.exe("proot-loader32")).takeIf { it.exists() }?.let {
+                    pb.environment()["PROOT_LOADER_32"] = it.path
+                }
+                pb.environment()["PROOT_TMP_DIR"] = paths.tmp.path
+                if (!seccomp) pb.environment()["PROOT_NO_SECCOMP"] = "1"
+                if (verboseLevel != null) pb.environment()["PROOT_VERBOSE"] = verboseLevel.toString()
+                val p = pb.start()
+                procRef.set(p)
+                runCatching { p.outputStream.close() }
+                val reader = Thread {
+                    runCatching {
+                        val buf = ByteArray(4096)
+                        p.inputStream.use { input ->
+                            while (true) {
+                                val n = input.read(buf)
+                                if (n < 0) break
+                                if (n > 0) tail.append(buf, 0, n)
+                            }
                         }
                     }
+                }.apply {
+                    isDaemon = true
+                    name = "proot-probe-reader"
+                    start()
                 }
-            }.apply {
-                isDaemon = true
-                name = "proot-probe-reader"
-                start()
+                val finished = p.waitFor(timeoutSeconds, java.util.concurrent.TimeUnit.SECONDS)
+                if (!finished) {
+                    timedOut = true
+                    runCatching { p.destroyForcibly() }
+                    reaped = runCatching { p.waitFor(500, java.util.concurrent.TimeUnit.MILLISECONDS) }.getOrDefault(false)
+                    runCatching { p.inputStream.close() }
+                    reader.interrupt()
+                }
+                runCatching { reader.join(250) }
+                exitCode = if (finished) runCatching { p.exitValue() }.getOrNull() else null
+            } catch (e: Exception) {
+                resultRef.set(
+                    ProotProbeCore.ProbeResult(
+                        ok = false,
+                        timedOut = false,
+                        exitCode = null,
+                        output = e.message ?: e.javaClass.simpleName,
+                        reaped = true,
+                    ),
+                )
+                done.countDown()
+                return@Thread
             }
-            val finished = p.waitFor(timeoutSeconds, java.util.concurrent.TimeUnit.SECONDS)
-            if (!finished) {
-                timedOut = true
-                p.destroyForcibly()
-                runCatching { p.waitFor(250, java.util.concurrent.TimeUnit.MILLISECONDS) }
-                reader.interrupt()
+            val captured = tail.snapshot()
+            val out = captured.text
+            val isClockProbe = argv.lastOrNull()?.contains("date +%s") == true
+            val ok = if (isClockProbe) {
+                AlpineClockCore.shouldUseSeccomp(exitCode, timedOut, out, System.currentTimeMillis())
+            } else {
+                !timedOut && exitCode == 0
             }
-            runCatching { reader.join(250) }
-            exitCode = if (finished) runCatching { p.exitValue() }.getOrNull() else null
-        } catch (e: Exception) {
+            resultRef.set(
+                ProotProbeCore.ProbeResult(
+                    ok = ok,
+                    timedOut = timedOut,
+                    exitCode = exitCode,
+                    output = out,
+                    erestartNoIntrCount = captured.erestartNoIntrCount,
+                    getEventMsgError = captured.getEventMsgError,
+                    reaped = reaped,
+                ),
+            )
+            done.countDown()
+        }.apply {
+            isDaemon = true
+            name = "proot-probe-runner"
+            start()
+        }
+
+        val completed = runCatching {
+            done.await(timeoutSeconds + 2, java.util.concurrent.TimeUnit.SECONDS)
+        }.getOrDefault(false)
+        if (!completed) {
+            procRef.get()?.let { p ->
+                runCatching { p.destroyForcibly() }
+                runCatching { p.inputStream.close() }
+            }
+            worker.interrupt()
+            val captured = tail.snapshot()
             return ProotProbeCore.ProbeResult(
                 ok = false,
-                timedOut = false,
+                timedOut = true,
                 exitCode = null,
-                output = e.message ?: e.javaClass.simpleName,
+                output = captured.text,
+                erestartNoIntrCount = captured.erestartNoIntrCount,
+                getEventMsgError = captured.getEventMsgError,
+                reaped = false,
             )
         }
-        val captured = tail.snapshot()
-        val out = captured.text
-        val isClockProbe = argv.lastOrNull()?.contains("date +%s") == true
-        val ok = if (isClockProbe) {
-            AlpineClockCore.shouldUseSeccomp(exitCode, timedOut, out, System.currentTimeMillis())
-        } else {
-            !timedOut && exitCode == 0
-        }
-        return ProotProbeCore.ProbeResult(
-            ok = ok,
-            timedOut = timedOut,
-            exitCode = exitCode,
-            output = out,
-            erestartNoIntrCount = captured.erestartNoIntrCount,
-            getEventMsgError = captured.getEventMsgError,
+        return resultRef.get() ?: ProotProbeCore.ProbeResult(
+            ok = false,
+            timedOut = true,
+            exitCode = null,
+            output = tail.snapshot().text,
+            reaped = false,
         )
     }
 
@@ -625,21 +675,39 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         if (seccomp.ok) {
             return ProotProbeCore.Mode(seccomp = true, killOnExit = true).also { cachedProotMode = it }
         }
-        log?.invoke("proot seccomp probe ${ProotProbeCore.reason(seccomp)}; testing compatibility mode…")
+        log?.invoke("proot seccomp probe ${ProotProbeCore.reason(seccomp)}")
         ProotProbeCore.summarizeOutput(seccomp.output, maxLines = 3).forEach { log?.invoke("  proot: $it") }
+        if (seccomp.timedOut && !seccomp.reaped) {
+            val env = deviceSummary()
+            ProotProbeCore.diagnosticHint(seccomp)?.let { log?.invoke("  hint: $it") }
+            throw IOException(ProotProbeCore.failureMessage(env, seccomp, null, null, null, null))
+        }
 
+        log?.invoke("Checking plain ptrace mode…")
         val plain = runProbe(checkArgv, seccomp = false, killOnExit = true)
         if (plain.ok) {
             log?.invoke("Compatibility mode (plain ptrace) ready")
             return ProotProbeCore.Mode(seccomp = false, killOnExit = true).also { cachedProotMode = it }
         }
-        log?.invoke("proot plain ptrace probe ${ProotProbeCore.reason(plain)}; testing without --kill-on-exit…")
+        log?.invoke("proot plain ptrace probe ${ProotProbeCore.reason(plain)}")
         ProotProbeCore.summarizeOutput(plain.output, maxLines = 3).forEach { log?.invoke("  proot: $it") }
+        if (plain.timedOut && !plain.reaped) {
+            val env = deviceSummary()
+            ProotProbeCore.diagnosticHint(seccomp, plain)?.let { log?.invoke("  hint: $it") }
+            throw IOException(ProotProbeCore.failureMessage(env, seccomp, plain, null, null, null))
+        }
 
+        log?.invoke("Checking plain ptrace without --kill-on-exit…")
         val noKill = runProbe(checkArgv, seccomp = false, killOnExit = false)
         if (noKill.ok) {
             log?.invoke("Compatibility mode (plain ptrace, no kill-on-exit) ready")
             return ProotProbeCore.Mode(seccomp = false, killOnExit = false).also { cachedProotMode = it }
+        }
+        log?.invoke("proot no --kill-on-exit probe ${ProotProbeCore.reason(noKill)}")
+        if (noKill.timedOut && !noKill.reaped) {
+            val env = deviceSummary()
+            ProotProbeCore.diagnosticHint(seccomp, plain, noKill)?.let { log?.invoke("  hint: $it") }
+            throw IOException(ProotProbeCore.failureMessage(env, seccomp, plain, noKill, null, null))
         }
 
         // All modes failed: capture fork-vs-exec and verbose proot tail diagnostics, then fail fast.
@@ -658,12 +726,13 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         } else {
             listOf("/bin/true")
         }
+        log?.invoke("  running verbose fork diagnostic (proot -v 4)…")
         val forkVerbose = runProbe(
             argv = verboseArgv,
             seccomp = false,
             killOnExit = false,
             includeEnv = true,
-            verboseLevel = 5,
+            verboseLevel = 4,
             timeoutSeconds = ProotProbeCore.DIAG_TIMEOUT_SECONDS,
         )
         if (execOnly.ok) {
@@ -675,7 +744,7 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
                 seccomp = false,
                 killOnExit = false,
                 includeEnv = true,
-                verboseLevel = 5,
+                verboseLevel = 4,
                 timeoutSeconds = ProotProbeCore.DIAG_TIMEOUT_SECONDS,
             )
             log?.invoke("  full check (with date): ${if (fullVerbose.ok) "ok" else ProotProbeCore.reason(fullVerbose)}")

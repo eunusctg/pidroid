@@ -107,4 +107,28 @@ class ProotProbeCoreTest {
         assertEquals(null, ProotProbeCore.diagnosticHint(execOk))
         assertTrue(ProotProbeCore.FORK_CHECK_ARGV.last().contains(";"))
     }
+
+    @Test
+    fun unkillableProbeFormatsHintAndOmitsSkippedModes() {
+        val unkillable = ProotProbeCore.ProbeResult(
+            ok = false,
+            timedOut = true,
+            exitCode = null,
+            output = "",
+            reaped = false,
+        )
+        assertEquals("timed out (unkillable)", ProotProbeCore.reason(unkillable))
+        assertTrue(ProotProbeCore.diagnosticHint(unkillable)!!.contains("SIGKILL"))
+        val msg = ProotProbeCore.failureMessage(
+            envSummary = "Android 17 (API 37, aarch64)",
+            seccomp = unkillable,
+            plain = null,
+            noKillOnExit = null,
+            execOnly = null,
+            verbose = null,
+        )
+        assertTrue(msg.contains("unkillable kernel state"))
+        assertTrue(msg.contains("seccomp: timed out (unkillable)"))
+        assertTrue(!msg.contains("plain ptrace:"))
+    }
 }

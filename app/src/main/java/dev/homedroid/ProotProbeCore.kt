@@ -45,6 +45,7 @@ object ProotProbeCore {
         val output: String,
         val erestartNoIntrCount: Int = 0,
         val getEventMsgError: Boolean = false,
+        val reaped: Boolean = true,
     )
 
     /**
@@ -126,6 +127,7 @@ object ProotProbeCore {
 
     /** One-line reason string for a failed probe result. */
     fun reason(result: ProbeResult): String = when {
+        result.timedOut && !result.reaped -> "timed out (unkillable)"
         result.timedOut -> "timed out"
         result.exitCode != null -> "exited ${result.exitCode}"
         else -> "failed to start"
@@ -140,21 +142,26 @@ object ProotProbeCore {
         if (results.any { it?.getEventMsgError == true }) {
             return "Detected ptrace(GETEVENTMSG) error: known kernel ptrace fork-event bug (termux/proot#397). A ROM/kernel update is required."
         }
+        if (results.any { it != null && it.timedOut && !it.reaped }) {
+            return "A timed-out proot process could not be killed by SIGKILL (stuck in kernel R/D state). Stopped extra probes to avoid piling up stuck processes; reboot the phone and check for a ROM/kernel update with Linux commit 05b289263772."
+        }
         return null
     }
 
     /**
      * Classifies the failure when every proot execution mode failed or timed out,
      * distinguishing kernel -ERESTARTNOINTR loops (#417), GETEVENTMSG bugs (#397),
-     * fork/clone hangs, and exec/loader failures.
+     * unkillable kernel D-state hangs, fork/clone hangs, and exec/loader failures.
      */
-    fun classifyFailure(execOnly: ProbeResult?, verbose: ProbeResult?): String {
+    fun classifyFailure(execOnly: ProbeResult?, verbose: ProbeResult?, unkillable: Boolean = false): String {
         val erestartCount = (execOnly?.erestartNoIntrCount ?: 0) + (verbose?.erestartNoIntrCount ?: 0)
         return when {
             erestartCount >= 2 ->
                 "device kernel loops on -ERESTARTNOINTR (-513, seen ${erestartCount}x) during ptrace_stop() — known Linux 4.14 cgroup v2 freezer bug (missing upstream commit 05b289263772)"
             execOnly?.getEventMsgError == true || verbose?.getEventMsgError == true ->
                 "device kernel reports ptrace(GETEVENTMSG) error on fork/clone (known ROM kernel ptrace bug)"
+            unkillable ->
+                "proot hung in an unkillable kernel state (SIGKILL could not reap it; skipped extra probes — reboot recommended)"
             execOnly?.ok == true ->
                 "proot can execute /bin/true directly, but hangs/fails when /bin/sh forks a child process (likely a kernel ptrace fork/clone issue)"
             execOnly?.timedOut == true || verbose?.timedOut == true ->
@@ -168,17 +175,18 @@ object ProotProbeCore {
     fun failureMessage(
         envSummary: String,
         seccomp: ProbeResult,
-        plain: ProbeResult,
+        plain: ProbeResult?,
         noKillOnExit: ProbeResult?,
         execOnly: ProbeResult?,
         verbose: ProbeResult?,
     ): String {
         val parts = buildList {
             add("seccomp: ${reason(seccomp)}")
-            add("plain ptrace: ${reason(plain)}")
+            if (plain != null) add("plain ptrace: ${reason(plain)}")
             if (noKillOnExit != null) add("no --kill-on-exit: ${reason(noKillOnExit)}")
         }.joinToString(", ")
-        val detail = classifyFailure(execOnly, verbose)
+        val unkillable = listOfNotNull(seccomp, plain, noKillOnExit, execOnly, verbose).any { it.timedOut && !it.reaped }
+        val detail = classifyFailure(execOnly, verbose, unkillable = unkillable)
         return "$detail on $envSummary ($parts)"
     }
 }
