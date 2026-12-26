@@ -5,22 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d182a">
 <title>PiDroid — Pocket Self-Hosted Server</title>
-<meta name="description" content="Turn any Android phone into a private, always-on server running 88+ open-source apps on non-root proot or rooted chroot, served by Caddy on port 8080.">
+<meta name="description" content="Turn any Android phone into a private, always-on pocket server running 88+ open-source apps across non-root proot and rooted chroot with web hosting, real-time media, and remote access.">
 <style>
   :root {
-    --bg: #060d18;
+    --bg: #050c17;
     --bg-2: #0d182a;
-    --surface: rgba(15, 29, 52, 0.62);
-    --surface-strong: rgba(15, 29, 52, 0.84);
-    --border: rgba(148, 184, 232, 0.16);
-    --border-bright: rgba(44, 229, 181, 0.42);
+    --glass: linear-gradient(145deg, rgba(255, 255, 255, 0.085) 0%, rgba(16, 30, 56, 0.46) 100%);
+    --glass-strong: linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(13, 25, 48, 0.66) 100%);
+    --glass-border: rgba(255, 255, 255, 0.16);
+    --glass-border-hover: rgba(44, 229, 181, 0.46);
+    --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 1px 0 0 rgba(255, 255, 255, 0.06), 0 22px 54px rgba(0, 0, 0, 0.36);
+    --blur: blur(22px) saturate(160%);
     --text: #eef4fc;
-    --muted: #98aecb;
+    --muted: #a3b6cf;
     --mint: #2ce5b5;
     --cyan: #38bdf8;
-    --violet: #818cf8;
-    --warn: #fbbf24;
-    --radius: 22px;
+    --violet: #a78bfa;
+    --amber: #fbbf24;
+    --radius: 24px;
     --shadow: 0 30px 90px rgba(0, 0, 0, 0.52);
   }
 
@@ -29,14 +31,51 @@
   body {
     margin: 0;
     font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: radial-gradient(circle at 18% 8%, rgba(44, 229, 181, 0.14), transparent 36%),
-                radial-gradient(circle at 82% 16%, rgba(56, 189, 248, 0.16), transparent 40%),
-                radial-gradient(circle at 50% 85%, rgba(129, 140, 248, 0.12), transparent 44%),
-                linear-gradient(180deg, var(--bg) 0%, #091324 52%, var(--bg) 100%);
+    background: radial-gradient(circle at 15% 10%, rgba(44, 229, 181, 0.16), transparent 36%),
+                radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.18), transparent 40%),
+                radial-gradient(circle at 52% 86%, rgba(167, 139, 250, 0.14), transparent 45%),
+                linear-gradient(180deg, var(--bg) 0%, #091426 52%, var(--bg) 100%);
     color: var(--text);
     overflow-x: hidden;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* Ambient glowing orbs behind glass panels so frosting refracts richly */
+  .orbs {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(88px);
+    opacity: 0.42;
+    animation: driftOrb 18s ease-in-out infinite alternate;
+  }
+  .orb.o1 {
+    width: 460px; height: 460px;
+    top: -110px; left: -90px;
+    background: radial-gradient(circle, #2ce5b5, transparent 68%);
+  }
+  .orb.o2 {
+    width: 520px; height: 520px;
+    top: 22%; right: -150px;
+    background: radial-gradient(circle, #38bdf8, transparent 68%);
+    animation-delay: -6s;
+  }
+  .orb.o3 {
+    width: 480px; height: 480px;
+    bottom: -120px; left: 26%;
+    background: radial-gradient(circle, #818cf8, transparent 68%);
+    animation-delay: -11s;
+  }
+  @keyframes driftOrb {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(38px, -28px, 0) scale(1.1); }
   }
 
   /* Full-screen 3D Canvas Constellation */
@@ -47,7 +86,7 @@
     height: 100%;
     z-index: 0;
     pointer-events: none;
-    opacity: 0.9;
+    opacity: 0.85;
   }
 
   /* Subtle perspective grid floor glow */
@@ -60,14 +99,14 @@
     z-index: 0;
     pointer-events: none;
     background-image:
-      linear-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(44, 229, 181, 0.12) 1px, transparent 1px);
+      linear-gradient(rgba(56, 189, 248, 0.12) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(44, 229, 181, 0.1) 1px, transparent 1px);
     background-size: 56px 56px;
     transform: perspective(760px) rotateX(68deg);
     mask-image: radial-gradient(ellipse at 50% 45%, #000 0%, transparent 72%);
     -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 0%, transparent 72%);
     animation: gridScroll 16s linear infinite;
-    opacity: 0.55;
+    opacity: 0.5;
   }
   @keyframes gridScroll {
     from { background-position: 0 0, 0 0; }
@@ -82,7 +121,7 @@
     padding: 0 22px;
   }
 
-  /* Navigation */
+  /* Glass Navigation */
   header {
     position: sticky;
     top: 14px;
@@ -96,13 +135,13 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 12px 18px;
+    padding: 11px 18px;
     border-radius: 999px;
-    background: rgba(10, 20, 36, 0.72);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid var(--border);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.34);
+    background: var(--glass-strong);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
   }
   .brand {
     display: flex;
@@ -133,30 +172,10 @@
     transition: color 0.2s ease;
   }
   .nav-links a:hover { color: var(--text); }
-  .pill-live {
-    display: inline-flex;
+  .nav-actions {
+    display: flex;
     align-items: center;
-    gap: 7px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--mint);
-    background: rgba(44, 229, 181, 0.11);
-    border: 1px solid rgba(44, 229, 181, 0.32);
-    white-space: nowrap;
-  }
-  .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--mint);
-    box-shadow: 0 0 12px var(--mint);
-    animation: pulse 2s ease-in-out infinite;
-  }
-  @keyframes pulse {
-    0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.38); opacity: 0.55; }
+    gap: 9px;
   }
 
   /* Buttons */
@@ -177,21 +196,54 @@
   .btn-primary {
     color: #05131f;
     background: linear-gradient(135deg, var(--mint) 0%, var(--cyan) 100%);
-    box-shadow: 0 12px 32px rgba(44, 229, 181, 0.28);
+    box-shadow: 0 12px 32px rgba(44, 229, 181, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.5);
   }
   .btn-primary:hover {
     transform: translateY(-2px) scale(1.02);
-    box-shadow: 0 18px 42px rgba(56, 189, 248, 0.38);
+    box-shadow: 0 18px 42px rgba(56, 189, 248, 0.42);
   }
   .btn-ghost {
     color: var(--text);
-    background: rgba(255, 255, 255, 0.05);
-    border-color: var(--border);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-color: var(--glass-border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
   }
   .btn-ghost:hover {
     transform: translateY(-2px);
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.28);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+    border-color: rgba(255, 255, 255, 0.32);
+  }
+  .btn-patreon {
+    color: #fff;
+    background: linear-gradient(135deg, rgba(255, 66, 77, 0.88), rgba(225, 29, 72, 0.88));
+    border-color: rgba(255, 160, 170, 0.38);
+    box-shadow: 0 12px 28px rgba(244, 63, 94, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+  .btn-patreon:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 36px rgba(244, 63, 94, 0.38);
+  }
+  .btn-coffee {
+    color: #1f1400;
+    background: linear-gradient(135deg, #ffdd00 0%, #fbbf24 100%);
+    border-color: rgba(255, 255, 255, 0.45);
+    box-shadow: 0 12px 28px rgba(251, 191, 36, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+  .btn-coffee:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 36px rgba(251, 191, 36, 0.38);
+  }
+  .btn-paypal {
+    color: #fff;
+    background: linear-gradient(135deg, #0070ba 0%, #003087 100%);
+    border-color: rgba(125, 211, 252, 0.38);
+    box-shadow: 0 12px 28px rgba(0, 112, 186, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+  .btn-paypal:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 36px rgba(0, 112, 186, 0.44);
   }
   .btn-sm { padding: 8px 15px; font-size: 0.86rem; }
 
@@ -201,7 +253,7 @@
     grid-template-columns: 1.08fr 0.92fr;
     align-items: center;
     gap: 44px;
-    padding: 76px 0 64px;
+    padding: 72px 0 58px;
     min-height: calc(100vh - 96px);
   }
   .eyebrow {
@@ -210,9 +262,12 @@
     gap: 9px;
     padding: 7px 14px;
     border-radius: 999px;
-    background: rgba(56, 189, 248, 0.1);
-    border: 1px solid rgba(56, 189, 248, 0.28);
-    color: #bfe8ff;
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    color: #cdeeff;
     font-size: 0.82rem;
     font-weight: 600;
     letter-spacing: 0.02em;
@@ -226,7 +281,7 @@
     font-weight: 850;
   }
   .grad {
-    background: linear-gradient(120deg, var(--mint) 0%, var(--cyan) 48%, #a5b4fc 100%);
+    background: linear-gradient(120deg, var(--mint) 0%, var(--cyan) 48%, #c4b5fd 100%);
     background-size: 200% auto;
     -webkit-background-clip: text;
     background-clip: text;
@@ -252,11 +307,17 @@
   .hero-note {
     margin-top: 20px;
     font-size: 0.86rem;
-    color: #7e98ba;
+    color: #8ea5c4;
   }
+  .hero-note a {
+    color: var(--cyan);
+    text-decoration: none;
+    border-bottom: 1px dashed rgba(56, 189, 248, 0.45);
+  }
+  .hero-note a:hover { color: var(--mint); border-color: var(--mint); }
   .hero-note code {
     color: var(--mint);
-    background: rgba(44, 229, 181, 0.1);
+    background: rgba(44, 229, 181, 0.12);
     padding: 2px 7px;
     border-radius: 6px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -288,7 +349,7 @@
     position: absolute;
     inset: -38px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(44, 229, 181, 0.28) 0%, rgba(56, 189, 248, 0.14) 38%, transparent 72%);
+    background: radial-gradient(circle, rgba(44, 229, 181, 0.28) 0%, rgba(56, 189, 248, 0.16) 38%, transparent 72%);
     transform: translateZ(-70px);
     filter: blur(18px);
     pointer-events: none;
@@ -311,7 +372,7 @@
     height: 350px;
     margin: -175px 0 0 -175px;
     border-style: solid;
-    border-color: rgba(44, 229, 181, 0.22);
+    border-color: rgba(44, 229, 181, 0.24);
     transform: rotateY(68deg) rotateX(22deg);
     animation: spinRing2 14s linear infinite reverse;
   }
@@ -328,9 +389,11 @@
     position: absolute;
     inset: 0;
     border-radius: 38px;
-    background: linear-gradient(155deg, #162947 0%, #0b1629 65%, #07101f 100%);
-    border: 1.5px solid rgba(137, 196, 255, 0.28);
-    box-shadow: 0 36px 80px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    background: linear-gradient(155deg, rgba(28, 52, 92, 0.72) 0%, rgba(11, 22, 41, 0.78) 65%, rgba(7, 16, 31, 0.85) 100%);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1.5px solid rgba(173, 214, 255, 0.3);
+    box-shadow: 0 36px 80px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.26);
     transform-style: preserve-3d;
     padding: 20px;
     display: flex;
@@ -354,8 +417,8 @@
     height: 18px;
     margin: 0 auto 4px;
     border-radius: 999px;
-    background: #040911;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(4, 9, 17, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -370,13 +433,13 @@
   }
   .blade {
     transform: translateZ(26px);
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025));
-    border: 1px solid rgba(148, 196, 255, 0.22);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.035));
+    border: 1px solid rgba(186, 218, 255, 0.26);
     border-radius: 16px;
     padding: 13px 14px;
-    backdrop-filter: blur(10px);
-    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.34);
-    transition: transform 0.35s ease, border-color 0.35s ease;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
   }
   .blade:nth-child(3) { transform: translateZ(42px); }
   .blade:nth-child(4) { transform: translateZ(34px); }
@@ -393,7 +456,7 @@
   .blade-bar {
     height: 7px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.1);
     overflow: hidden;
   }
   .blade-fill {
@@ -427,19 +490,20 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
 
-  /* Orbiting 3D Floating Chips */
+  /* Orbiting 3D Glass Chips */
   .chip3d {
     position: absolute;
     padding: 8px 13px;
     border-radius: 14px;
-    background: rgba(9, 21, 39, 0.86);
-    border: 1px solid rgba(44, 229, 181, 0.36);
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 24px rgba(44, 229, 181, 0.16);
+    background: var(--glass-strong);
+    border: 1px solid rgba(44, 229, 181, 0.38);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 24px rgba(44, 229, 181, 0.14);
     font-size: 0.8rem;
     font-weight: 700;
     color: var(--text);
     white-space: nowrap;
-    backdrop-filter: blur(12px);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     display: flex;
     align-items: center;
     gap: 7px;
@@ -450,37 +514,39 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   .c1 { top: 28px; left: -66px; transform: translateZ(86px); animation: bob 5.2s ease-in-out infinite; }
-  .c2 { top: 132px; right: -78px; transform: translateZ(96px); border-color: rgba(56, 189, 248, 0.42); animation: bob 6s ease-in-out infinite 0.9s; }
-  .c3 { bottom: 112px; left: -72px; transform: translateZ(78px); border-color: rgba(129, 140, 248, 0.42); animation: bob 5.6s ease-in-out infinite 1.7s; }
+  .c2 { top: 132px; right: -78px; transform: translateZ(96px); border-color: rgba(56, 189, 248, 0.44); animation: bob 6s ease-in-out infinite 0.9s; }
+  .c3 { bottom: 112px; left: -72px; transform: translateZ(78px); border-color: rgba(167, 139, 250, 0.44); animation: bob 5.6s ease-in-out infinite 1.7s; }
   .c4 { bottom: 26px; right: -56px; transform: translateZ(84px); animation: bob 4.8s ease-in-out infinite 2.3s; }
   @keyframes bob {
     0%, 100% { margin-top: 0; }
     50% { margin-top: -12px; }
   }
 
-  /* Metrics strip */
+  /* Glass Metrics strip */
   .metrics {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 14px;
-    margin: 12px 0 80px;
+    margin: 12px 0 74px;
   }
   .metric {
     padding: 20px;
-    border-radius: 18px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    backdrop-filter: blur(14px);
+    border-radius: 20px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
     text-align: center;
     transition: transform 0.25s ease, border-color 0.25s ease;
   }
   .metric:hover {
     transform: translateY(-4px);
-    border-color: var(--border-bright);
+    border-color: var(--glass-border-hover);
   }
   .metric strong {
     display: block;
-    font-size: 1.85rem;
+    font-size: 1.8rem;
     letter-spacing: -0.03em;
     color: var(--mint);
     line-height: 1.15;
@@ -493,8 +559,8 @@
   /* Section Headings */
   section { padding: 48px 0; }
   .section-head {
-    max-width: 680px;
-    margin: 0 auto 36px;
+    max-width: 690px;
+    margin: 0 auto 34px;
     text-align: center;
   }
   .section-head .kicker {
@@ -518,7 +584,7 @@
     font-size: 1.02rem;
   }
 
-  /* Bento 3D Tilt Cards */
+  /* Glass Bento 3D Tilt Cards */
   .bento {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -528,9 +594,11 @@
     position: relative;
     padding: 26px;
     border-radius: var(--radius);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    backdrop-filter: blur(16px);
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
     transform-style: preserve-3d;
     transition: transform 0.2s cubic-bezier(.22,1,.36,1), border-color 0.25s ease, box-shadow 0.25s ease;
     overflow: hidden;
@@ -539,28 +607,54 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(44, 229, 181, 0.16), transparent 46%);
+    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(44, 229, 181, 0.18), transparent 46%);
     opacity: 0;
     transition: opacity 0.25s ease;
     pointer-events: none;
   }
   .card3d:hover {
-    border-color: var(--border-bright);
-    box-shadow: 0 24px 54px rgba(0, 0, 0, 0.42);
+    border-color: var(--glass-border-hover);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 26px 58px rgba(0, 0, 0, 0.44);
   }
   .card3d:hover::before { opacity: 1; }
   .card3d.wide { grid-column: span 2; }
+  .card3d.pro {
+    background: linear-gradient(145deg, rgba(167, 139, 250, 0.18) 0%, rgba(56, 189, 248, 0.09) 52%, rgba(16, 30, 56, 0.5) 100%);
+    border-color: rgba(167, 139, 250, 0.36);
+  }
+  .card3d.pro:hover { border-color: rgba(196, 181, 253, 0.65); }
+  .badge-soon {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #fde68a;
+    background: rgba(251, 191, 36, 0.15);
+    border: 1px solid rgba(251, 191, 36, 0.36);
+    margin-bottom: 12px;
+  }
   .icon-box {
     width: 44px;
     height: 44px;
     border-radius: 13px;
     display: grid;
     place-items: center;
-    background: linear-gradient(135deg, rgba(44, 229, 181, 0.18), rgba(56, 189, 248, 0.16));
-    border: 1px solid rgba(44, 229, 181, 0.3);
+    background: linear-gradient(135deg, rgba(44, 229, 181, 0.2), rgba(56, 189, 248, 0.16));
+    border: 1px solid rgba(44, 229, 181, 0.34);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
     color: var(--mint);
     margin-bottom: 16px;
     transform: translateZ(20px);
+  }
+  .icon-box.violet {
+    background: linear-gradient(135deg, rgba(167, 139, 250, 0.26), rgba(56, 189, 248, 0.18));
+    border-color: rgba(167, 139, 250, 0.45);
+    color: #ddd6fe;
   }
   .icon-box svg { width: 22px; height: 22px; }
   .card3d h3 {
@@ -575,14 +669,24 @@
     font-size: 0.95rem;
     transform: translateZ(8px);
   }
+  .card3d code {
+    color: var(--mint);
+    background: rgba(44, 229, 181, 0.1);
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+  }
 
-  /* Animated Terminal */
+  /* Animated Glass Terminal */
   .terminal-wrap {
     margin-top: 22px;
-    border-radius: 22px;
-    background: rgba(5, 11, 22, 0.92);
-    border: 1px solid rgba(56, 189, 248, 0.26);
-    box-shadow: var(--shadow);
+    border-radius: 24px;
+    background: linear-gradient(155deg, rgba(10, 20, 38, 0.72), rgba(5, 11, 22, 0.84));
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: var(--glass-shadow);
     overflow: hidden;
     transform: perspective(1100px) rotateX(4deg);
     transition: transform 0.35s cubic-bezier(.22,1,.36,1);
@@ -593,8 +697,8 @@
     align-items: center;
     gap: 8px;
     padding: 12px 16px;
-    background: rgba(255, 255, 255, 0.04);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     font-size: 0.8rem;
     color: var(--muted);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -652,8 +756,11 @@
     gap: 8px;
     padding: 10px 16px;
     border-radius: 999px;
-    background: var(--surface-strong);
-    border: 1px solid var(--border);
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
     font-size: 0.9rem;
     font-weight: 600;
     color: var(--text);
@@ -669,6 +776,76 @@
   .mod-pill.c i { background: var(--cyan); }
   .mod-pill.v i { background: var(--violet); }
 
+  /* Two-column Download & Contact/Support Grids */
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+  .dl-meta {
+    margin: 14px 0 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .meta-tag {
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #cfe0f5;
+  }
+  .small-links {
+    margin-top: 12px;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  .small-links a {
+    color: var(--cyan);
+    text-decoration: none;
+  }
+  .small-links a:hover { color: var(--mint); text-decoration: underline; }
+
+  .contact-list {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 18px;
+    display: grid;
+    gap: 10px;
+  }
+  .contact-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.92rem;
+  }
+  .contact-item strong { color: var(--text); font-weight: 600; }
+  .contact-item a { color: var(--mint); text-decoration: none; word-break: break-all; }
+  .contact-item a:hover { text-decoration: underline; }
+  .copy-btn {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .copy-btn:hover { border-color: var(--mint); color: var(--mint); }
+  .support-note {
+    margin-top: 14px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
   /* Steps */
   .steps {
     display: grid;
@@ -681,24 +858,24 @@
     width: 34px;
     height: 34px;
     border-radius: 10px;
-    background: rgba(56, 189, 248, 0.14);
-    border: 1px solid rgba(56, 189, 248, 0.36);
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.38);
     color: var(--cyan);
     font-weight: 800;
     margin-bottom: 12px;
   }
 
-  /* Final CTA */
+  /* Final Glass CTA */
   .cta-box {
     margin: 56px 0 36px;
     padding: 46px 32px;
     border-radius: 30px;
     text-align: center;
-    background: radial-gradient(circle at 20% 20%, rgba(44, 229, 181, 0.2), transparent 44%),
-                radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.2), transparent 44%),
-                rgba(13, 24, 42, 0.85);
-    border: 1px solid rgba(44, 229, 181, 0.32);
-    box-shadow: var(--shadow);
+    background: linear-gradient(145deg, rgba(44, 229, 181, 0.14) 0%, rgba(56, 189, 248, 0.12) 45%, rgba(16, 30, 56, 0.58) 100%);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: var(--glass-shadow);
   }
   .cta-box h2 {
     margin: 0 0 12px;
@@ -711,13 +888,48 @@
     color: var(--muted);
   }
 
+  /* Footer */
   footer {
-    padding: 24px 0 46px;
+    padding: 28px 0 46px;
     text-align: center;
-    font-size: 0.86rem;
-    color: #7c93b2;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 0.88rem;
+    color: #93a9c6;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
   }
+  .foot-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+  .foot-links a {
+    color: #b7c9e2;
+    text-decoration: none;
+  }
+  .foot-links a:hover { color: var(--mint); }
+
+  /* Subtle toast for copy/sponsor notice */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(20px);
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(13, 24, 42, 0.92);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(44, 229, 181, 0.45);
+    color: var(--text);
+    font-size: 0.88rem;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 60;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   /* Scroll Reveal */
   .reveal {
@@ -732,7 +944,7 @@
     .hero { grid-template-columns: 1fr; padding-top: 44px; min-height: auto; text-align: center; }
     .lead { margin-left: auto; margin-right: auto; }
     .cta-row { justify-content: center; }
-    .bento, .steps { grid-template-columns: 1fr; }
+    .bento, .steps, .two-col { grid-template-columns: 1fr; }
     .card3d.wide { grid-column: auto; }
     .metrics { grid-template-columns: repeat(2, 1fr); }
     .nav-links { display: none; }
@@ -756,6 +968,11 @@
 </head>
 <body>
 
+<div class="orbs" aria-hidden="true">
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+</div>
 <canvas id="scene3d" aria-hidden="true"></canvas>
 <div class="grid-horizon" aria-hidden="true"></div>
 
@@ -777,10 +994,11 @@
     <div class="nav-links">
       <a href="#features">Features</a>
       <a href="#modules">Modules</a>
-      <a href="#how">How it works</a>
+      <a href="#download">Download</a>
+      <a href="#contact">Contact</a>
     </div>
-    <div style="display:flex;align-items:center;gap:10px">
-      <span class="pill-live"><span class="dot"></span>Caddy :8080</span>
+    <div class="nav-actions">
+      <a class="btn btn-ghost btn-sm" href="https://github.com/eunusctg/pidroid/releases/latest/download/pidroid-release.apk" download="pidroid-release.apk">Download App</a>
       <a class="btn btn-primary btn-sm" id="navDash" href="http://localhost:8800">Open Dashboard</a>
     </div>
   </nav>
@@ -790,17 +1008,18 @@
   <section class="hero">
     <div>
       <div class="eyebrow">Self-Hosted Pocket Cloud · Non-Root &amp; Root</div>
-      <h1>Your Android phone is now a <span class="grad">3D pocket server.</span></h1>
+      <h1>Your Android phone is now a <span class="grad">pocket server.</span></h1>
       <p class="lead">
-        Host forums, real-time voice AI agents, WebRTC streaming, cloud storage, media servers, and websites
-        directly on Android. Powered by Caddy, Tailscale, Cloudflare Tunnel, and <strong>88+ open-source modules</strong>.
+        Host websites, forums, real-time voice AI agents, WebRTC streaming, cloud storage, and media servers
+        directly on Android. Powered by multi-server stacks (Nginx, Apache, OpenLiteSpeed, Caddy, aaPanel),
+        Tailscale, Cloudflare Tunnel, and <strong>88+ open-source modules</strong>.
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" id="heroDash" href="http://localhost:8800">Launch Dashboard →</a>
-        <a class="btn btn-ghost" href="#modules">Explore 88+ Modules</a>
+        <a class="btn btn-primary" href="https://github.com/eunusctg/pidroid/releases/latest/download/pidroid-release.apk" download="pidroid-release.apk">Download APK ↓</a>
+        <a class="btn btn-ghost" id="heroDash" href="http://localhost:8800">Open Dashboard →</a>
       </div>
       <p class="hero-note">
-        Served live from <code>~/www/index.html</code> via Caddy on port <code>8080</code>. Edit anytime over SFTP or Web Hosting.
+        Android 8.0+ · <a href="#download">See stable &amp; debug builds</a> · Customize <code>~/www/index.html</code> anytime over SFTP or Web Hosting.
       </p>
     </div>
 
@@ -814,9 +1033,9 @@
           <div class="notch"><span></span></div>
 
           <div class="blade">
-            <div class="blade-top"><span>Caddy Web Edge</span><span class="led"></span></div>
+            <div class="blade-top"><span>Web Hosting Edge</span><span class="led"></span></div>
             <div class="blade-bar"><div class="blade-fill" style="width:94%"></div></div>
-            <div class="blade-sub"><span>:8080 ~/www</span><span>TLS ready</span></div>
+            <div class="blade-sub"><span>:8080 ~/www</span><span>Multi-server</span></div>
           </div>
 
           <div class="blade">
@@ -849,15 +1068,15 @@
   <div class="metrics reveal">
     <div class="metric"><strong>88+</strong><span>Open-source modules</span></div>
     <div class="metric"><strong>2 Modes</strong><span>Non-root proot &amp; chroot</span></div>
-    <div class="metric"><strong>:8080</strong><span>Caddy web hosting edge</span></div>
-    <div class="metric"><strong>100%</strong><span>Local ownership &amp; zero ads</span></div>
+    <div class="metric"><strong>Multi-Server</strong><span>Web, media, DB &amp; AI</span></div>
+    <div class="metric"><strong>100%</strong><span>Local data ownership</span></div>
   </div>
 
   <section id="features">
     <div class="section-head reveal">
-      <span class="kicker">Architecture</span>
+      <span class="kicker">Features</span>
       <h2>Built for real hardware, zero cloud bills</h2>
-      <p>Every daemon, reverse proxy, and container runs neatly on your phone with automatic restart isolation, live logs, and installable PWA control.</p>
+      <p>Every server, reverse proxy, and container runs neatly on your phone with automatic restart isolation, live logs, and installable PWA control.</p>
     </div>
 
     <div class="bento">
@@ -881,8 +1100,8 @@
         <div class="icon-box">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
         </div>
-        <h3>Instant Web Hosting</h3>
-        <p>Caddy serves static sites, SPAs, and reverse-proxied apps with automatic HTTPS, custom domains, and SFTP access straight to <code>~/www</code>.</p>
+        <h3>Multi-Server Web Hosting</h3>
+        <p>Host static sites, SPAs, PHP apps, and reverse proxies with automatic HTTPS, custom domains, and SFTP access to <code>~/www</code>—powered by your choice of web servers and panels.</p>
       </article>
 
       <article class="card3d reveal">
@@ -899,6 +1118,15 @@
         </div>
         <h3>Live Control &amp; PWA</h3>
         <p>Install the PiDroid dashboard as a home-screen web app, inspect credentials cleanly, manage backups, and open a browser SSH terminal.</p>
+      </article>
+
+      <article class="card3d pro wide reveal">
+        <span class="badge-soon">★ Coming Soon</span>
+        <div class="icon-box violet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <h3>PiDroid Premium Features — Launching Soon</h3>
+        <p>Core self-hosting stays open-source and free. We are building optional <strong>Premium features</strong>—including advanced automation workflows, priority module updates, enhanced backup/migration helpers, and pro dashboard themes—for power users and supporters on <strong>Patreon</strong> &amp; <strong>Buy Me a Coffee</strong>.</p>
       </article>
     </div>
 
@@ -974,6 +1202,52 @@
     </div>
   </section>
 
+  <section id="download">
+    <div class="section-head reveal">
+      <span class="kicker">Get PiDroid</span>
+      <h2>Download the Android App</h2>
+      <p>Install PiDroid straight from GitHub Releases. Requires Android 8.0+ (64-bit <code>arm64-v8a</code> recommended).</p>
+    </div>
+
+    <div class="two-col">
+      <article class="card3d reveal">
+        <span class="badge-soon" style="color:#a7f3d0;background:rgba(44,229,181,0.14);border-color:rgba(44,229,181,0.36)">Recommended</span>
+        <h3>Stable Release APK</h3>
+        <p>Signed production build for everyday 24/7 home-server use with automatic release update notifications.</p>
+        <div class="dl-meta">
+          <span class="meta-tag">Android 8.0+</span>
+          <span class="meta-tag">Signed APK</span>
+          <span class="meta-tag">Auto update alerts</span>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/eunusctg/pidroid/releases/latest/download/pidroid-release.apk" download="pidroid-release.apk">Download Stable APK ↓</a>
+        </div>
+        <p class="small-links">
+          <a href="https://github.com/eunusctg/pidroid/releases/latest/download/SHA256SUMS.txt" target="_blank" rel="noopener">SHA-256 Checksum</a> ·
+          <a href="https://github.com/eunusctg/pidroid/releases/latest" target="_blank" rel="noopener">Release Notes</a>
+        </p>
+      </article>
+
+      <article class="card3d reveal">
+        <span class="badge-soon" style="color:#bae6fd;background:rgba(56,189,248,0.14);border-color:rgba(56,189,248,0.36)">Preview</span>
+        <h3>Debug / Latest CI APK</h3>
+        <p>Newest features and fixes compiled straight from the latest main branch for early testing and feedback.</p>
+        <div class="dl-meta">
+          <span class="meta-tag">Latest build</span>
+          <span class="meta-tag">GitHub CI</span>
+          <span class="meta-tag">Open source</span>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-ghost" href="https://github.com/eunusctg/pidroid/releases/download/debug-latest/pidroid-debug.apk" download="pidroid-debug.apk">Download Debug APK ↓</a>
+        </div>
+        <p class="small-links">
+          <a href="https://github.com/eunusctg/pidroid/releases/download/debug-latest/SHA256SUMS.txt" target="_blank" rel="noopener">SHA-256 Checksum</a> ·
+          <a href="https://github.com/eunusctg/pidroid/releases/tag/debug-latest" target="_blank" rel="noopener">Build Details</a>
+        </p>
+      </article>
+    </div>
+  </section>
+
   <section id="how">
     <div class="section-head reveal">
       <span class="kicker">Quick Start</span>
@@ -983,7 +1257,7 @@
       <article class="card3d reveal">
         <span class="step-num">1</span>
         <h3>Start PiDroid</h3>
-        <p>Launch the service on your phone. Caddy automatically brings this landing page online on port <code>8080</code> and the control dashboard on <code>8800</code>.</p>
+        <p>Install and launch PiDroid on your phone. Your built-in web server brings this page online on port <code>8080</code> and the dashboard on <code>8800</code>.</p>
       </article>
       <article class="card3d reveal">
         <span class="step-num">2</span>
@@ -998,28 +1272,138 @@
     </div>
   </section>
 
+  <section id="contact">
+    <div class="section-head reveal">
+      <span class="kicker">Contact &amp; Support</span>
+      <h2>Get in touch or back the project</h2>
+      <p>Questions, bug reports, custom deployments, or sponsorships—reach out directly or support ongoing development.</p>
+    </div>
+
+    <div class="two-col">
+      <article class="card3d reveal">
+        <div class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <h3>Developer Contact</h3>
+        <ul class="contact-list">
+          <li class="contact-item">
+            <span><strong>Name:</strong> Eunus Uddin</span>
+          </li>
+          <li class="contact-item">
+            <span><strong>Email:</strong> <a href="mailto:eunusuddin@gmail.com">eunusuddin@gmail.com</a></span>
+            <button type="button" class="copy-btn" data-copy="eunusuddin@gmail.com">Copy</button>
+          </li>
+          <li class="contact-item">
+            <span><strong>GitHub:</strong> <a href="https://github.com/eunusctg/pidroid" target="_blank" rel="noopener">github.com/eunusctg/pidroid</a></span>
+          </li>
+          <li class="contact-item">
+            <span><strong>Issues:</strong> <a href="https://github.com/eunusctg/pidroid/issues" target="_blank" rel="noopener">Report a bug / Request feature</a></span>
+          </li>
+        </ul>
+      </article>
+
+      <article class="card3d reveal">
+        <div class="icon-box violet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+        <h3>Support PiDroid</h3>
+        <p>We gladly accept donations via <strong>PayPal</strong>, <strong>Patreon</strong>, and <strong>Buy Me a Coffee</strong>. Your support helps fund device testing, new modules, and upcoming Premium features.</p>
+        <ul class="contact-list" style="margin-top:16px">
+          <li class="contact-item">
+            <span><strong>PayPal:</strong> <a href="https://www.paypal.com/donate/?business=eunusctg%40gmail.com&amp;no_recurring=0&amp;item_name=Support+PiDroid&amp;currency_code=USD" target="_blank" rel="noopener">eunusctg@gmail.com</a></span>
+            <button type="button" class="copy-btn" data-copy="eunusctg@gmail.com">Copy</button>
+          </li>
+        </ul>
+        <div class="cta-row" style="margin-top:14px">
+          <a class="btn btn-paypal" href="https://www.paypal.com/donate/?business=eunusctg%40gmail.com&amp;no_recurring=0&amp;item_name=Support+PiDroid&amp;currency_code=USD" target="_blank" rel="noopener">Donate with PayPal</a>
+          <a class="btn btn-patreon" id="patreonBtn" href="mailto:eunusuddin@gmail.com?subject=Patreon%20Support%20for%20PiDroid">Support on Patreon</a>
+          <a class="btn btn-coffee" id="coffeeBtn" href="mailto:eunusuddin@gmail.com?subject=Buy%20Me%20a%20Coffee%20for%20PiDroid">Buy Me a Coffee</a>
+        </div>
+        <p class="support-note" id="supportNote">Patreon &amp; Buy Me a Coffee URLs can be added in <code>SUPPORT_LINKS</code> inside <code>~/www/index.html</code> — until then, those two buttons open an email to Eunus Uddin.</p>
+      </article>
+    </div>
+  </section>
+
   <div class="cta-box reveal">
     <h2>Ready to make this site yours?</h2>
-    <p>Open the PiDroid Dashboard to install modules, manage domains, or replace this page by editing <code>~/www/index.html</code> via SFTP or the Web Hosting panel.</p>
+    <p>Download the app, launch the dashboard, or replace this page anytime by editing <code>~/www/index.html</code> over SFTP or Web Hosting.</p>
     <div class="cta-row" style="justify-content:center">
-      <a class="btn btn-primary" id="ctaDash" href="http://localhost:8800">Open PiDroid Dashboard</a>
-      <a class="btn btn-ghost" href="#top">Back to top ↑</a>
+      <a class="btn btn-primary" href="https://github.com/eunusctg/pidroid/releases/latest/download/pidroid-release.apk" download="pidroid-release.apk">Download PiDroid APK</a>
+      <a class="btn btn-ghost" id="ctaDash" href="http://localhost:8800">Open Dashboard</a>
     </div>
   </div>
 </main>
 
 <footer class="wrap">
-  <p>Served locally by Caddy on port 8080 · Powered by <strong>PiDroid</strong> · Open-source self-hosting for Android.</p>
+  <div class="foot-links">
+    <a href="#features">Features</a>
+    <a href="#modules">Modules</a>
+    <a href="#download">Download</a>
+    <a href="#contact">Contact</a>
+    <a href="https://github.com/eunusctg/pidroid" target="_blank" rel="noopener">GitHub</a>
+  </div>
+  <p>&copy; 2026 <strong>Eunus Uddin</strong> · <strong>PiDroid</strong>. All rights reserved. Open-source self-hosting for Android (GPL-3.0).</p>
 </footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (() => {
+  // Optional: fill in your public Patreon / Buy Me a Coffee URLs to link directly.
+  const SUPPORT_LINKS = {
+    patreon: '',
+    buyMeACoffee: '',
+  };
+
   const host = window.location.hostname || 'localhost';
   const proto = window.location.protocol === 'https:' ? 'https:' : 'http:';
   const dashUrl = `${proto}//${host}:8800`;
   ['navDash', 'heroDash', 'ctaDash'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.href = dashUrl;
+  });
+
+  const toast = document.getElementById('toast');
+  let toastTimer = null;
+  const showToast = msg => {
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+  };
+
+  // Wire Patreon / Buy Me a Coffee links when configured
+  const patreonBtn = document.getElementById('patreonBtn');
+  const coffeeBtn = document.getElementById('coffeeBtn');
+  const supportNote = document.getElementById('supportNote');
+  let hasDirectSupport = false;
+  if (patreonBtn && /^https:\/\//.test(SUPPORT_LINKS.patreon)) {
+    patreonBtn.href = SUPPORT_LINKS.patreon;
+    patreonBtn.target = '_blank';
+    patreonBtn.rel = 'noopener';
+    hasDirectSupport = true;
+  }
+  if (coffeeBtn && /^https:\/\//.test(SUPPORT_LINKS.buyMeACoffee)) {
+    coffeeBtn.href = SUPPORT_LINKS.buyMeACoffee;
+    coffeeBtn.target = '_blank';
+    coffeeBtn.rel = 'noopener';
+    hasDirectSupport = true;
+  }
+  if (hasDirectSupport && supportNote) {
+    supportNote.style.display = 'none';
+  }
+
+  // Copy contact email button
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const value = btn.getAttribute('data-copy') || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(value).then(() => showToast(`Copied ${value}`)).catch(() => showToast(value));
+      } else {
+        showToast(value);
+      }
+    });
   });
 
   // Scroll reveal
@@ -1071,7 +1455,7 @@
   // Animated Live Terminal
   const term = document.getElementById('termBody');
   const lines = [
-    ['[caddy]', '  serving ~/www on http://0.0.0.0:8080', 'ok'],
+    ['[web-edge]', ' serving ~/www on http://0.0.0.0:8080', 'ok'],
     ['[discourse]', 'admin ready (email_verification=off, smtp=unlocked) :8094', 'ok'],
     ['[pipecat]', '  pipecat-ai 1.19.0 status & setup server :8114', 'cyan'],
     ['[srs]', '      WebRTC WHIP/WHEP + RTMP + HLS ready :8115', 'cyan'],
