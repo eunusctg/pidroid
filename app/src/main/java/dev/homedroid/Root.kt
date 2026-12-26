@@ -98,6 +98,16 @@ class Root private constructor(context: Context) {
         } catch (_: Exception) {}
     }
 
+    /** Applies one enabled feature on the Root worker thread and waits for its outcome. */
+    fun applyFeatureSync(id: String): RootCore.Outcome? {
+        if (!cfg.rootEnabled || !cfg.rootFeatureEnabled(id)) return null
+        val f = feature(id) ?: return null
+        return onWorker(RootCore.COMMAND_TIMEOUT_MS * 2) {
+            val s = connect() ?: return@onWorker RootCore.Outcome.NO_ROOT
+            applyOne(s, f)
+        } ?: RootCore.Outcome(false, "timeout", "The root check did not finish in time")
+    }
+
     /** The server is stopping: revert features that must not outlive it. Waits briefly. */
     fun stop() {
         if (!ready) return
@@ -187,7 +197,7 @@ class Root private constructor(context: Context) {
                 }
             }
             // A phone that can't do it at all keeps the switch off, so it isn't retried on every refresh.
-            if (on && o?.code == "unsupported") cfg.setRootFeatureEnabled(f.id, false)
+            if (on && RootChrootCore.shouldAutoDisable(o?.code)) cfg.setRootFeatureEnabled(f.id, false)
             val out = json()
             if (o != null && !o.ok) return Response.json(out.put("error", o.detail.ifEmpty { o.code }).put("code", o.code), 502)
             return Response.json(out)

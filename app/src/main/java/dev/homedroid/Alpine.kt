@@ -133,6 +133,7 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
 
     /** Updates the startup file read by new Terminal and SSH sessions. */
     fun refreshShellRc(log: ((String) -> Unit)? = null) {
+        if (RootChroot.active(ctx)) return
         if (installed) paths.writeShellRc(shellCommand(log), shellPrefix(log = log))
         else paths.writeShellRc(null, null)
     }
@@ -176,10 +177,15 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         if (firstInstall) log("Configuring Alpine…")
         refresh()
         // The first module install might fail after Alpine itself was unpacked.
+        val useChroot = RootChroot.ensureActiveForInstall(ctx, log)
         if (firstInstall) {
-            refreshShellRc(log)
-            log("Alpine ready")
-        } else if (cachedProotMode == null) {
+            if (useChroot) {
+                log("Alpine ready (root chroot mode)")
+            } else {
+                refreshShellRc(log)
+                log("Alpine ready")
+            }
+        } else if (!useChroot && cachedProotMode == null) {
             probeProot(log)
         }
     }
@@ -275,15 +281,15 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         progress: Boolean = false,
         binds: List<Pair<String, String>> = emptyList(),
     ): Int {
-        val mode = cachedProotMode ?: probeProot(log)
+        val useChroot = RootChroot.ensureActiveForInstall(ctx, log)
         val argv = listOf("/bin/sh", "-euc", script)
-        val cmd = if (!progress) command(argv, env, binds, killOnExit = mode.killOnExit) else command(
-            argv,
-            env + (JobProgressCore.SHIM_ENV to "1"),
-            binds,
-            baseEnv = BASE_ENV + ("PATH" to JobProgressCore.SHIM_DIR + ":" + BASE_ENV.getValue("PATH")),
-            killOnExit = mode.killOnExit,
-        )
+        val effectiveEnv = if (!progress) env else env + (JobProgressCore.SHIM_ENV to "1")
+        val effectiveBaseEnv = if (!progress) BASE_ENV else BASE_ENV + ("PATH" to JobProgressCore.SHIM_DIR + ":" + BASE_ENV.getValue("PATH"))
+        val chrootCmd = if (useChroot) {
+            RootChroot.installCommand(ctx, paths, this, argv, effectiveEnv, binds, "/root", effectiveBaseEnv)
+        } else null
+        val prootMode = if (chrootCmd == null) cachedProotMode ?: probeProot(log) else null
+        val cmd = chrootCmd ?: command(argv, effectiveEnv, binds, baseEnv = effectiveBaseEnv, killOnExit = prootMode!!.killOnExit)
         val sink: (String) -> Unit = if (!progress) log else { line ->
             val update = if (line.length < 80) JobProgressCore.parseLine(line) else null
             if (update != null) Jobs.report(update) else log(line)
@@ -291,7 +297,7 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         val pb = ProcessBuilder(cmd)
             .directory(paths.home)
             .redirectErrorStream(true)
-        pb.environment().putAll(processEnv(log))
+        if (chrootCmd == null) pb.environment().putAll(processEnv(log))
         val p = pb.start()
         runCatching { p.outputStream.close() }
         val startMs = System.currentTimeMillis()
@@ -331,11 +337,11 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
             reader.interrupt()
             runCatching { reader.join(300) }
             log(stalledReason)
-            if (!sawOutput.get()) {
+            if (!sawOutput.get() && chrootCmd == null) {
                 val diag = runProbe(
                     argv = ProotProbeCore.FORK_CHECK_ARGV,
                     seccomp = false,
-                    killOnExit = mode.killOnExit,
+                    killOnExit = prootMode?.killOnExit ?: true,
                     includeEnv = true,
                     verboseLevel = 4,
                     timeoutSeconds = ProotProbeCore.DIAG_TIMEOUT_SECONDS,

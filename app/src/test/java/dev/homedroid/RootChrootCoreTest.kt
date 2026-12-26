@@ -258,4 +258,17 @@ class RootChrootCoreTest {
         assertEquals(1, install())
         assertFalse(dst.exists()); assertFalse(File(dst.path + ".new").exists())
     }
+
+    @Test fun installRunNamesAndPendingOutcomePreserveToggle() {
+        assertEquals("run-1", RootChrootCore.runName(1))
+        assertEquals("run-1", RootChrootCore.runName(0))
+        assertEquals("run-42", RootChrootCore.runName(42))
+        assertTrue(RootChrootCore.validName(RootChrootCore.runName(7)))
+        assertTrue(RootChrootCore.isRunName(RootChrootCore.runName(7)))
+        assertFalse(RootChrootCore.isRunName("jellyfin"))
+        assertFalse(RootChrootCore.shouldAutoDisable(RootChrootCore.PENDING_CODE))
+        assertFalse(RootChrootCore.shouldAutoDisable("failed"))
+        assertFalse(RootChrootCore.shouldAutoDisable(null))
+        assertTrue(RootChrootCore.shouldAutoDisable("unsupported"))
+    }
 }

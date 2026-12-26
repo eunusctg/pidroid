@@ -143,7 +143,7 @@ object ProotProbeCore {
             return "Detected ptrace(GETEVENTMSG) error: known kernel ptrace fork-event bug (termux/proot#397). A ROM/kernel update is required."
         }
         if (results.any { it != null && it.timedOut && !it.reaped }) {
-            return "A timed-out proot process could not be killed by SIGKILL (stuck in kernel R/D state). Stopped extra probes to avoid piling up stuck processes; reboot the phone and check for a ROM/kernel update with Linux commit 05b289263772."
+            return "A timed-out proot process could not be killed by SIGKILL (stuck in kernel R/D state). Stopped extra probes to avoid piling up stuck processes; reboot the phone. If rooted, enable Root features → Chroot in the web dashboard to bypass proot, or update to a ROM/kernel with Linux commit 05b289263772."
         }
         return null
     }

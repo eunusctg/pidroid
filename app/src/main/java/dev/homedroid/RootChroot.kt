@@ -38,6 +38,7 @@ object RootChroot : RootFeature {
     @Volatile private var shell: RootShell? = null
     @Volatile private var launcherWritten = false
     private val fallback = RootChrootCore.Fallback()
+    private val runSeq = java.util.concurrent.atomic.AtomicLong(0L)
 
     // ---- the cheap side: used while building specs, never calls root --------------------------
 
@@ -54,6 +55,34 @@ object RootChroot : RootFeature {
     /** Whether daemon [name] should run in the chroot now. */
     fun wants(ctx: Context, name: String, alpineRootfs: Boolean, sysvipc: Boolean): Boolean =
         RootChrootCore.eligible(alpineRootfs, sysvipc, name) && !fallback.isFallback(name) && active(ctx)
+
+    /**
+     * Activates chroot on demand during Alpine setup/module installs when the user has enabled
+     * Root + Chroot. Avoids calling proot at all on kernels where ptrace hangs.
+     */
+    fun ensureActiveForInstall(ctx: Context, log: ((String) -> Unit)? = null): Boolean {
+        val cfg = Config(ctx)
+        if (!cfg.rootEnabled || !cfg.rootFeatureEnabled(id)) return false
+        if (active(ctx) && ready) return true
+        if (!File(ctx.filesDir, "alpine/etc/alpine-release").exists()) return false
+        val outcome = Root.get(ctx).applyFeatureSync(id)
+        if (active(ctx)) {
+            log?.invoke("Using root chroot (bypassing proot)")
+            return true
+        }
+        if (outcome != null && !outcome.ok) {
+            log?.invoke("Root chroot unavailable (${outcome.detail.ifEmpty { outcome.code }}); falling back to proot")
+        }
+        return false
+    }
+
+    /** One-shot argv for alpine.run() through the root chroot launcher, or null if unavailable. */
+    fun installCommand(
+        ctx: Context, paths: Paths, alpine: Alpine, argv: List<String>, env: Map<String, String>,
+        binds: List<Pair<String, String>>, workdir: String, baseEnv: Map<String, String>,
+    ): List<String>? = launchCommand(
+        ctx, paths, alpine, RootChrootCore.runName(runSeq.incrementAndGet()), argv, env, binds, workdir, baseEnv,
+    )
 
     /** The argv for [name]; null if the launcher can't be put in place (then the daemon runs under proot). */
     fun launchCommand(
@@ -145,7 +174,7 @@ object RootChroot : RootFeature {
         if (!alpine.installed) {
             markNotReady(app)
             if (was) ServerService.reconcile(app)
-            return RootCore.Outcome.unsupported("Alpine isn't installed yet: install a module first")
+            return RootCore.Outcome(false, RootChrootCore.PENDING_CODE, "Alpine isn't installed yet: it will switch to chroot automatically when you install a module")
         }
         val appCopy = ensureLauncher(app) ?: return RootCore.Outcome.failed("Could not write the launcher")
         val launcher = RootChrootCore.rootLauncherPath(app.packageName)

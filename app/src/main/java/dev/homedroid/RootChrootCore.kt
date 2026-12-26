@@ -64,8 +64,20 @@ object RootChrootCore {
     const val FALLBACK_AFTER = 3
 
     private val NAME = Regex("[A-Za-z0-9._-]{1,80}")
+    private val RUN_NAME = Regex("run-[0-9]+")
+
+    /** Returned by apply() when Alpine is not unpacked yet, so the user's toggle stays enabled. */
+    const val PENDING_CODE = "pending"
 
     fun validName(name: String) = NAME.matches(name)
+
+    /** Unique pid-file name for one-shot alpine.run() commands executed through chroot. */
+    fun runName(seq: Long): String = "run-${seq.coerceAtLeast(1L)}"
+
+    fun isRunName(name: String): Boolean = RUN_NAME.matches(name)
+
+    /** Only permanent capability failures auto-disable a root feature toggle. */
+    fun shouldAutoDisable(outcomeCode: String?): Boolean = outcomeCode == "unsupported"
 
     /**
      * Whether a daemon may run in the chroot: only in the Alpine rootfs (pulled OCI images stay on proot
