@@ -34,6 +34,7 @@ object RootChroot : RootFeature {
     override val id = "chroot"
 
     @Volatile private var ready = false
+    @Volatile private var kernelSysvipc = false
     @Volatile private var probe: RootChrootCore.Probe? = null
     @Volatile private var shell: RootShell? = null
     @Volatile private var launcherWritten = false
@@ -52,7 +53,25 @@ object RootChroot : RootFeature {
         return RootChrootCore.active(true, true, denied, ready, File(dir(ctx), RootChrootCore.READY_FILE).exists())
     }
 
-    /** Whether daemon [name] should run in the chroot now. */
+    /** Whether kernel SysV IPC was detected by the root probe (cached in memory or persisted marker). */
+    fun hasSysvipc(ctx: Context): Boolean = kernelSysvipc || File(dir(ctx), RootChrootCore.SYSVIPC_FILE).exists()
+
+    /** True when [rootfs] contains `/bin/sh` (symlink or regular file, never escaping outside rootfs). */
+    private fun hasGuestShell(rootfs: File): Boolean =
+        runCatching { java.nio.file.Files.exists(File(rootfs, "bin/sh").toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS) }
+            .getOrDefault(false)
+
+    /** Whether daemon [name] should run in the chroot now (supports Alpine and pulled OCI images). */
+    fun wants(ctx: Context, name: String, rootfs: File, alpineRootfs: Boolean, sysvipc: Boolean): Boolean =
+        RootChrootCore.eligibleForChroot(
+            alpineRootfs = alpineRootfs,
+            sysvipc = sysvipc,
+            hasShell = alpineRootfs || hasGuestShell(rootfs),
+            kernelSysvipc = hasSysvipc(ctx),
+            name = name,
+        ) && !fallback.isFallback(name) && active(ctx)
+
+    /** Whether Alpine daemon [name] should run in the chroot now. */
     fun wants(ctx: Context, name: String, alpineRootfs: Boolean, sysvipc: Boolean): Boolean =
         RootChrootCore.eligible(alpineRootfs, sysvipc, name) && !fallback.isFallback(name) && active(ctx)
 
@@ -88,13 +107,16 @@ object RootChroot : RootFeature {
     fun launchCommand(
         ctx: Context, paths: Paths, alpine: Alpine, name: String, argv: List<String>, env: Map<String, String>,
         binds: List<Pair<String, String>>, workdir: String, baseEnv: Map<String, String>,
+        rootfs: File = alpine.root,
     ): List<String>? {
         val launcher = ensureLauncher(ctx) ?: return null
-        val chrootBinds = alpine.chrootBinds(binds)
-        prepareMountPoints(alpine.root, chrootBinds, aliasesFor(alpine.root))
+        val isAlpine = rootfs == alpine.root
+        val chrootBinds = alpine.chrootBinds(binds, includeAndroid = isAlpine)
+        val aliases = if (isAlpine) aliasesFor(rootfs) else emptyList()
+        prepareMountPoints(rootfs, chrootBinds, aliases)
         val su = RootCore.SU_PATHS.firstOrNull { File(it).exists() } ?: RootCore.SU_PATHS.first()
         return RootChrootCore.launchCommand(
-            su, RootChrootCore.rootLauncherPath(ctx.packageName), name, alpine.root.path, workdir, aliasesFor(alpine.root), chrootBinds,
+            su, RootChrootCore.rootLauncherPath(ctx.packageName), name, rootfs.path, workdir, aliases, chrootBinds,
             baseEnv.plus(env).map { (k, v) -> "$k=$v" } + argv,
         )
     }
@@ -197,7 +219,12 @@ object RootChroot : RootFeature {
             return RootCore.Outcome.unsupported("the chroot check failed at: ${p.failed}")
         }
         ready = true
-        runCatching { File(dir(app), RootChrootCore.READY_FILE).writeText("1\n") }
+        kernelSysvipc = p.sysvipc
+        runCatching {
+            File(dir(app), RootChrootCore.READY_FILE).writeText("1\n")
+            val ipcFile = File(dir(app), RootChrootCore.SYSVIPC_FILE)
+            if (p.sysvipc) ipcFile.writeText("1\n") else ipcFile.delete()
+        }
         // Daemons of an earlier app process that no longer exist: end them (gently, then for good).
         val keep = chrootDaemonNames()
         shell.run(RootChrootCore.sweepCommand(launcher, "TERM", keep), 10_000)
@@ -235,8 +262,9 @@ object RootChroot : RootFeature {
         return JSONObject()
             .put("active", active(ctx))
             .put("ready", ready)
+            .put("sysvipc", hasSysvipc(ctx))
             .put("alpine", File(ctx.filesDir, "alpine/etc/alpine-release").exists())
-            .put("probe", if (p == null) JSONObject.NULL else JSONObject().put("ok", p.ok).put("failed", p.failed ?: JSONObject.NULL).put("links", p.links))
+            .put("probe", if (p == null) JSONObject.NULL else JSONObject().put("ok", p.ok).put("failed", p.failed ?: JSONObject.NULL).put("links", p.links).put("sysvipc", p.sysvipc))
             .put("modules", JSONArray(chrootDaemonNames()))
             .put("fallback", JSONArray().also { list ->
                 for ((name, r) in fallback.reasons()) list.put(JSONObject().put("name", name).put("code", r.code).put("exit", r.exit))
@@ -255,15 +283,36 @@ object RootChroot : RootFeature {
 
     private fun markNotReady(ctx: Context) {
         ready = false
-        runCatching { File(dir(ctx), RootChrootCore.READY_FILE).delete() }
+        kernelSysvipc = false
+        runCatching {
+            File(dir(ctx), RootChrootCore.READY_FILE).delete()
+            File(dir(ctx), RootChrootCore.SYSVIPC_FILE).delete()
+        }
     }
 
     /** Names of the supervised daemons that run in the chroot right now. */
     private fun chrootDaemonNames(): List<String> =
         ServerService.supervisor?.daemons.orEmpty().filter { RootChrootCore.isChroot(it.spec.command) }.map { it.spec.name }
 
-    /** Where chroot daemons write as root: the rootfs and the modules' data folders. */
-    private fun chownDirs(paths: Paths) = listOf(File(paths.root, "alpine").path, File(paths.root, "appdata").path)
+    /** Where chroot daemons write as root: the Alpine rootfs, pulled OCI images, and the modules' data folders. */
+    private fun chownDirs(paths: Paths) = listOf(File(paths.root, "alpine").path, File(paths.root, "images").path, File(paths.root, "appdata").path)
+
+    /**
+     * When a chrooted daemon creates a 0600 credential file as root:root, hand just that validated file
+     * back to the app UID (keeping its mode private) so Connection details can read it.
+     */
+    fun ensureFileReadable(ctx: Context, paths: Paths, file: File): Boolean {
+        if (!active(ctx) || !Root.get(ctx).ready) return false
+        val sh = shell ?: return false
+        return runCatching {
+            val canonical = file.canonicalFile
+            val allowedRoots = listOf(File(paths.root, "alpine").canonicalFile, File(paths.root, "appdata").canonicalFile)
+            val contextDir = allowedRoots.firstOrNull { canonical.toPath().startsWith(it.toPath()) } ?: return false
+            if (file.toPath() != canonical.toPath() && java.nio.file.Files.isSymbolicLink(file.toPath())) return false
+            if (!canonical.isFile || canonical.canRead()) return canonical.canRead()
+            sh.run(RootChrootCore.chownFileCommand(Process.myUid(), canonical.path, contextDir.path), 10_000).ok && canonical.canRead()
+        }.getOrDefault(false)
+    }
 
     /** Hands files a root daemon created back to the app, in the background. */
     private fun giveFilesBack(ctx: Context) {

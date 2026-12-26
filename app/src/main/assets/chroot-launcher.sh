@@ -110,6 +110,7 @@ case $1 in
     else
         echo "ok nolinks"
     fi
+    if [ -e /proc/sys/kernel/shmmni ]; then echo "ok sysvipc"; else echo "ok nosysvipc"; fi
     exit 0
     ;;
 esac
@@ -125,7 +126,7 @@ WORK=$4
 shift 4
 case $NAME in '' | *[!A-Za-z0-9._-]*) fail "bad name" ;; esac
 case $WATCH in '' | *[!0-9]*) fail "bad watch pid" ;; esac
-[ -d "$ROOT/bin" ] || fail "the rootfs $ROOT is missing"
+[ -d "$ROOT/bin" ] || [ -d "$ROOT/usr/bin" ] || fail "the rootfs $ROOT is missing"
 ROOTREAL=$(readlink -f "$ROOT") || fail "cannot resolve $ROOT"
 
 OWN=$(ns_of self)
@@ -199,4 +200,4 @@ printf '%s %s\n' "$$" "$OWN" > "$RUN/$NAME.pid.tmp" && mv -f "$RUN/$NAME.pid.tmp
     kill_ns "$OWN" KILL
 ) < /dev/null > /dev/null 2>&1 &
 
-exec chroot "$ROOT" /bin/sh -c 'cd "$1" || exit 112; shift; exec /usr/bin/env -i "$@"' sh "$WORK" "$@"
+exec chroot "$ROOT" /bin/sh -c 'cd "$1" || exit 112; shift; if [ -x /usr/bin/env ]; then exec /usr/bin/env -i "$@"; elif [ -x /bin/env ]; then exec /bin/env -i "$@"; else while [ $# -gt 0 ]; do case $1 in *=*) export "$1"; shift ;; *) break ;; esac; done; exec "$@"; fi' sh "$WORK" "$@"

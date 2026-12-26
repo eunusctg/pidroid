@@ -578,6 +578,7 @@
     <string name="minecraft_plugin_removed">Плагин удалён: %1$s</string>
     <string name="minecraft_plugin_no_picker">Выбор файла недоступен</string>
     <string name="apps_connection_details">Порт %1$d\nИмя пользователя %2$s\nПароль по умолчанию %3$s</string>
+    <string name="apps_connection_pending">Порт %1$d\nИмя пользователя %2$s\nПароль появится после завершения первого запуска модуля.</string>
     <string name="apps_filex_description">Делитесь файлами по ссылкам и запросам файлов, ведите учётные записи с доступом по папкам, работайте через WebDAV.</string>
     <string name="apps_filex_resource_note">Индексация и создание миниатюр нагружают ЦП после больших загрузок.</string>
     <string name="apps_n8n_description">Платформа визуальной автоматизации процессов. Соединяйте приложения, вебхуки, API и расписания в редакторе с перетаскиванием. Откройте с первоначальным входом из «Деталей подключения» и смените этот пароль после первого входа.</string>

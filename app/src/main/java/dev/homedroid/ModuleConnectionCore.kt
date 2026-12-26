@@ -7,6 +7,9 @@ import java.io.IOException
 class ModuleConnection(val username: String, val passwordPath: String) {
     fun password(alpineRoot: File, appDataDir: File? = null): String? =
         SecretFileCore.read(alpineRoot, appDataDir, passwordPath, null)
+
+    fun resolveFile(alpineRoot: File, appDataDir: File? = null): File? =
+        SecretFileCore.resolve(alpineRoot, appDataDir, passwordPath)
 }
 
 /**
@@ -17,6 +20,20 @@ object SecretFileCore {
     private const val MAX_PLAIN_BYTES = 129L
     private const val MAX_SCANNED_BYTES = 65536L
 
+    /** Resolves [path] strictly inside [alpineRoot] or [appDataDir] (for `@data/` paths); null on escapes. */
+    fun resolve(alpineRoot: File, appDataDir: File?, path: String): File? = try {
+        val (base, rel) = if (path.startsWith("@data/")) {
+            (appDataDir ?: return null) to path.removePrefix("@data/")
+        } else {
+            alpineRoot to path.trimStart('/')
+        }
+        val root = base.canonicalFile
+        val file = File(root, rel).canonicalFile
+        if (!file.toPath().startsWith(root.toPath())) null else file
+    } catch (_: IOException) {
+        null
+    }
+
     /**
      * [path] is inside the Alpine root (`/var/lib/app/file`) or, with an `@data/` prefix, inside
      * the app's data directory. Paths that escape their base (`..`, symlinks) and non-files
@@ -25,15 +42,9 @@ object SecretFileCore {
      * secret on one line). The secret must be 1..128 printable ASCII characters.
      */
     fun read(alpineRoot: File, appDataDir: File?, path: String, pattern: Regex?): String? = try {
-        val (base, rel) = if (path.startsWith("@data/")) {
-            (appDataDir ?: return null) to path.removePrefix("@data/")
-        } else {
-            alpineRoot to path.trimStart('/')
-        }
-        val root = base.canonicalFile
-        val file = File(root, rel).canonicalFile
+        val file = resolve(alpineRoot, appDataDir, path) ?: return null
         val limit = if (pattern == null) MAX_PLAIN_BYTES else MAX_SCANNED_BYTES
-        if (!file.toPath().startsWith(root.toPath()) || !file.isFile || file.length() !in 1L..limit) null
+        if (!file.isFile || file.length() !in 1L..limit) null
         else extract(file.readText(), pattern)
     } catch (_: IOException) {
         null

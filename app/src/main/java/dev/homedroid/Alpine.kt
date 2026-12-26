@@ -92,21 +92,27 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         baseEnv: Map<String, String> = BASE_ENV,
         sysvipc: Boolean = false,
     ): List<String> {
-        if (RootChroot.wants(ctx, name, rootfs == root, sysvipc)) {
-            RootChroot.launchCommand(ctx, paths, this, name, argv, env, binds, workdir, baseEnv)?.let { return it }
+        if (RootChroot.wants(ctx, name, rootfs, rootfs == root, sysvipc)) {
+            RootChroot.launchCommand(ctx, paths, this, name, argv, env, binds, workdir, baseEnv, rootfs = rootfs)?.let { return it }
         }
         return command(argv, env, binds, rootfs, workdir, baseEnv, sysvipc)
     }
 
     /** The folders a chroot daemon sees: what proot gets through -b in [command]. */
-    fun chrootBinds(binds: List<Pair<String, String>>): List<RootChrootCore.Bind> = RootChrootCore.binds(
-        systemDirs = BINDS,
-        androidDirs = ANDROID_DIRS.filter { File(it).exists() },
-        linkerConfig = LINKER_CONFIG.takeIf { File(it).canRead() },
-        libDir = paths.libDir.path,
-        volumeRoots = if (Storage.hasAccess(ctx)) Storage.volumes(ctx).map { it.root.path } else emptyList(),
-        specBinds = binds,
-    )
+    fun chrootBinds(binds: List<Pair<String, String>>, includeAndroid: Boolean = true): List<RootChrootCore.Bind> {
+        val volumes = buildList {
+            if (Storage.hasAccess(ctx)) addAll(Storage.volumes(ctx).filterNot { it.privateMount }.map { it.root.path })
+            if (Config(ctx).rootFeatureEnabled("disks")) add(File(ctx.filesDir, RootDisksCore.DIR_NAME).also { it.mkdirs() }.path)
+        }
+        return RootChrootCore.binds(
+            systemDirs = BINDS,
+            androidDirs = if (includeAndroid) ANDROID_DIRS.filter { File(it).exists() } else emptyList(),
+            linkerConfig = if (includeAndroid) LINKER_CONFIG.takeIf { File(it).canRead() } else null,
+            libDir = paths.libDir.path,
+            volumeRoots = volumes,
+            specBinds = binds,
+        ).let { list -> if (includeAndroid) list else list.filterNot { it.guest == paths.libDir.path } }
+    }
 
     /** Environment for the proot process itself. */
     fun processEnv(log: ((String) -> Unit)? = null): Map<String, String> = buildMap {

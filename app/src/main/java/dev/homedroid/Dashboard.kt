@@ -113,8 +113,21 @@ class Dashboard(private val ctx: Context) {
         if (r.method == "GET" && (r.path == "/" || r.path == "/index.html")) return page(r)
         if (r.method == "GET" && r.path == "/favicon.svg") {
             val svg = ctx.assets.open("favicon.svg").use { it.readBytes() }
-            return Response(200, svg, "image/svg+xml", mapOf("Cache-Control" to "max-age=86400"))
+            return Response(200, svg, "image/svg+xml", mapOf("Cache-Control" to "no-cache"))
         }
+        if (r.method == "GET" && r.path == "/favicon.ico") {
+            val ico = ctx.assets.open("pwa/favicon.ico").use { it.readBytes() }
+            return Response(200, ico, "image/x-icon", mapOf("Cache-Control" to "no-cache"))
+        }
+        if (r.method == "GET" && r.path == "/manifest.webmanifest") {
+            val manifest = ctx.assets.open("manifest.webmanifest").use { it.readBytes() }
+            return Response(200, manifest, "application/manifest+json; charset=utf-8", mapOf("Cache-Control" to "no-cache"))
+        }
+        if (r.method == "GET" && r.path == "/sw.js") {
+            val sw = ctx.assets.open("sw.js").use { it.readBytes() }
+            return Response(200, sw, "text/javascript; charset=utf-8", mapOf("Cache-Control" to "no-cache", "Service-Worker-Allowed" to "/"))
+        }
+        if (r.method == "GET" && r.path.startsWith("/pwa/")) return pngAsset("pwa", r.path.removePrefix("/pwa/"))
         if (r.method == "GET" && r.path.startsWith("/vendor/")) return vendor(r)
         if (r.method == "GET" && r.path.startsWith("/guides/")) return pngAsset("guides", r.path.removePrefix("/guides/"))
         if (r.method == "GET" && r.path.startsWith("/module-icons/")) {
@@ -846,17 +859,40 @@ class Dashboard(private val ctx: Context) {
         val app = apps.catalog.firstOrNull { it.id == id && it.connection != null && apps.isInstalled(it) }
             ?: return Response.error(404, "No module connection details")
         val connection = checkNotNull(app.connection)
-        val password = connection.password(alpine.root, apps.dataDir(app))
-            ?: return Response.error(404, "Default credentials are unavailable")
-        return Response.json(JSONObject().put("port", app.port).put("username", connection.username).put("password", password),
-            headers = mapOf("Cache-Control" to "no-store"))
+        val dataDir = apps.dataDir(app)
+        var password = connection.password(alpine.root, dataDir)
+        if (password == null) {
+            connection.resolveFile(alpine.root, dataDir)?.let { file ->
+                if (file.exists() && !file.canRead() && RootChroot.ensureFileReadable(ctx, paths, file)) {
+                    password = connection.password(alpine.root, dataDir)
+                }
+            }
+        }
+        val body = JSONObject()
+            .put("port", app.port)
+            .put("username", connection.username)
+            .put("password", password ?: JSONObject.NULL)
+            .put("pending", password == null)
+        return Response.json(body, headers = mapOf("Cache-Control" to "no-store"))
     }
 
     /** The unmasked generated login of a module, read from its files on request (never part of polled status). */
     private fun moduleNotice(id: String): Response {
         val app = apps.catalog.firstOrNull { it.id == id && it.noticeFields.isNotEmpty() && apps.isInstalled(it) && !cfg.isDisabled(it.id) }
             ?: return Response.error(404, "No login details for this module")
-        val text = apps.fileNotice(app, alpine.root) ?: return Response.error(404, "The login has not been generated yet")
+        val dataDir = apps.dataDir(app)
+        var text = apps.fileNotice(app, alpine.root)
+        if (text == null) {
+            var recovered = false
+            for (f in app.noticeFields) {
+                val file = SecretFileCore.resolve(alpine.root, dataDir, f.path) ?: continue
+                if (file.exists() && !file.canRead() && RootChroot.ensureFileReadable(ctx, paths, file)) {
+                    recovered = true
+                }
+            }
+            if (recovered) text = apps.fileNotice(app, alpine.root)
+        }
+        text ?: return Response.error(404, "The login has not been generated yet")
         return Response.json(JSONObject().put("notice", text), headers = mapOf("Cache-Control" to "no-store"))
     }
 
@@ -1409,7 +1445,7 @@ class Dashboard(private val ctx: Context) {
         private val VENDOR = setOf("xterm.js", "xterm.css", "addon-fit.js", "JetBrainsMono-Regular.woff2")
 
         private val SECURITY_HEADERS = mapOf(
-            "Content-Security-Policy" to "default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; frame-src http: https:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+            "Content-Security-Policy" to "default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src http: https:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
             "X-Frame-Options" to "DENY",
             "Referrer-Policy" to "no-referrer",
             "Permissions-Policy" to "camera=(), microphone=(), geolocation=(), payment=(), usb=()",

@@ -572,6 +572,7 @@
     <string name="minecraft_plugin_removed">Plugin quitado: %1$s</string>
     <string name="minecraft_plugin_no_picker">No hay ningún selector de archivos disponible</string>
     <string name="apps_connection_details">Puerto %1$d\nUsuario %2$s\nContraseña por defecto %3$s</string>
+    <string name="apps_connection_pending">Puerto %1$d\nUsuario %2$s\nLa contraseña aparecerá cuando el módulo termine su primer inicio.</string>
     <string name="apps_filex_description">Comparte archivos con enlaces y solicitudes de archivos, gestiona cuentas con acceso por carpeta y usa WebDAV.</string>
     <string name="apps_filex_resource_note">La indexación y la generación de miniaturas aumentan el uso de CPU tras subidas grandes.</string>
     <string name="apps_n8n_description">Plataforma visual de automatización de flujos. Conecta apps, webhooks, APIs y programaciones con un editor de arrastrar y soltar. Entra con el acceso inicial de Detalles de conexión y cambia esa contraseña tras el primer inicio de sesión.</string>

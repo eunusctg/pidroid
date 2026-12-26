@@ -55,4 +55,15 @@ class ModuleConnectionCoreTest {
         Files.createSymbolicLink(link.toPath(), outside.toPath())
         assertNull(ModuleConnection("admin@homedroid.local", "@data/n8n/link").password(alpine, appData))
     }
+
+    @Test fun resolveFileAcceptsContainedPathsAndRejectsEscapes() {
+        val alpine = tmp.newFolder("alpine2")
+        val appData = tmp.newFolder("appdata2")
+        val dir = appData.resolve("discourse").apply { mkdirs() }
+        val pw = dir.resolve(".homedroid-password").apply { writeText("secret\n") }
+        val conn = ModuleConnection("admin", "@data/discourse/.homedroid-password")
+        assertEquals(pw.canonicalFile, conn.resolveFile(alpine, appData))
+        assertNull(ModuleConnection("admin", "@data/../outside").resolveFile(alpine, appData))
+        assertNull(ModuleConnection("admin", "../../outside").resolveFile(alpine, appData))
+    }
 }

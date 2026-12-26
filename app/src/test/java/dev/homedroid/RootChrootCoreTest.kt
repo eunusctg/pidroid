@@ -278,4 +278,26 @@ class RootChrootCoreTest {
         assertTrue(RootChrootCore.bypassHint(suFound = true, rootEnabled = true, chrootEnabled = true, rootStateId = "pending")!!.contains("waiting for root"))
         assertNull(RootChrootCore.bypassHint(suFound = true, rootEnabled = true, chrootEnabled = true, rootStateId = "granted"))
     }
+
+    @Test fun ociAndSysvipcEligibilityAndProbeParsingAndChownFileCommand() {
+        // OCI images are eligible when they have a shell and don't require unavailable SysV IPC.
+        assertTrue(RootChrootCore.eligibleForChroot(alpineRootfs = false, sysvipc = false, hasShell = true, kernelSysvipc = false, name = "aapanel-server"))
+        assertTrue(RootChrootCore.eligibleForChroot(alpineRootfs = false, sysvipc = false, hasShell = true, kernelSysvipc = false, name = "discourse-server"))
+        assertFalse("distroless OCI without shell stays on proot", RootChrootCore.eligibleForChroot(false, false, false, false, "distroless"))
+        assertFalse("sysvipc stays on proot when kernel lacks it", RootChrootCore.eligibleForChroot(true, true, true, false, "discourse-db"))
+        assertTrue("sysvipc uses chroot when kernel supports it", RootChrootCore.eligibleForChroot(true, true, true, true, "discourse-db"))
+        assertFalse("bad names rejected", RootChrootCore.eligibleForChroot(true, false, true, true, "../bad"))
+
+        // Probe parses optional sysvipc lines without breaking existing probe compatibility.
+        val withIpc = RootChrootCore.parseProbe("ok tools\nok rootfs\nok private\nok bind\nok chroot\nok links\nok sysvipc\n")
+        assertTrue(withIpc.ok); assertTrue(withIpc.sysvipc)
+        val withoutIpc = RootChrootCore.parseProbe("ok tools\nok rootfs\nok private\nok bind\nok chroot\nok nolinks\nok nosysvipc\n")
+        assertTrue(withoutIpc.ok); assertFalse(withoutIpc.sysvipc)
+
+        val chownFile = RootChrootCore.chownFileCommand(10293, "/f/appdata/discourse/discourse/.homedroid-password", "/f/appdata")
+        assertTrue(chownFile.contains("[ -f '/f/appdata/discourse/discourse/.homedroid-password' ]"))
+        assertTrue(chownFile.contains("[ ! -L '/f/appdata/discourse/discourse/.homedroid-password' ]"))
+        assertTrue(chownFile.contains("chown -h 10293:10293"))
+        assertTrue(chownFile.contains("chcon -h"))
+    }
 }

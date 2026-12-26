@@ -4,8 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0D182A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PiDroid">
 <title>PiDroid</title>
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="apple-touch-icon" href="/pwa/apple-touch-icon.png">
 <script data-theme-init>/* Paint the saved theme before first render; the Appearance script applies everything else. */
 try {
   const d = document.documentElement; let p = {}; try { p = JSON.parse(localStorage.getItem('hd.prefs')) || {}; } catch (e) {}
@@ -1326,7 +1333,7 @@ main > section:not([hidden]), .grid > .card { animation: cardRise .32s cubic-bez
 
 <div id="loginView" class="login hidden">
   <form class="card" id="loginForm">
-    <div class="brand"><img src="/favicon.svg" alt="">PiDroid</div>
+    <div class="brand"><img src="/favicon.svg?v=2" alt="">PiDroid</div>
     <div class="muted">Enter the dashboard password shown in the PiDroid app on your phone.</div>
     <label class="field">Password<input id="password" type="password" autocomplete="current-password" required></label>
     <div id="loginError" class="hint" style="color:var(--bad)"></div>
@@ -1337,7 +1344,7 @@ main > section:not([hidden]), .grid > .card { animation: cardRise .32s cubic-bez
 <div id="appView" class="shell hidden">
   <button id="navBackdrop" class="nav-backdrop" aria-label="Close navigation" tabindex="-1" hidden></button>
   <aside class="side" id="sidebar" aria-label="Main navigation" tabindex="-1">
-    <div class="brand"><img src="/favicon.svg" alt=""><span class="brand-name">PiDroid</span><button class="btn ghost icon side-close" id="navClose" aria-label="Close navigation"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="brand"><img src="/favicon.svg?v=2" alt=""><span class="brand-name">PiDroid</span><button class="btn ghost icon side-close" id="navClose" aria-label="Close navigation"><svg class="i"><use href="#i-x"/></svg></button></div>
     <label class="nodesel hidden" data-nodewrap><span class="sr">Phone</span><select data-nodesel aria-label="Phone to manage"></select></label>
     <nav class="nav" aria-label="Sections">
       <!-- How to add a page, step 2: put one <a data-tab> inside the .ng-items of the right group (or add a new .ng group).
@@ -1399,7 +1406,7 @@ main > section:not([hidden]), .grid > .card { animation: cardRise .32s cubic-bez
   </aside>
   <header class="top">
     <button class="btn ghost icon" id="navToggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button>
-    <div class="brand"><img src="/favicon.svg" alt="">PiDroid</div>
+    <div class="brand"><img src="/favicon.svg?v=2" alt="">PiDroid</div>
     <a href="/" class="btn ghost icon solo-only" data-dl="openDashboard" title="Open dashboard" aria-label="Open dashboard"><svg class="i"><use href="#i-overview"/></svg></a>
     <button class="btn ghost icon" id="sidebarCollapse" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="sidebar"><svg class="i"><use href="#i-menu"/></svg></button>
     <span class="context-label">Workspace <b>/</b></span>
@@ -4225,10 +4232,10 @@ const APP_LOGIN_COPY = {
   },
 };
 const moduleConnectionCopy = {
-  en: {mosquitto: 'MQTT broker for Home Assistant, Zigbee2MQTT and other smart home devices.', mosquittoNote: 'Memory use grows with connected devices and queued messages.', connection: 'Connection details', host: 'Host', port: 'Port', user: 'Username', password: 'Default password', failed: 'Connection details are unavailable', close: 'Close'},
-  'pt-BR': {mosquitto: 'Broker MQTT para Home Assistant, Zigbee2MQTT e outros dispositivos de automação residencial.', mosquittoNote: 'O uso de memória aumenta com a quantidade de dispositivos conectados e mensagens na fila.', connection: 'Dados de conexão', host: 'Servidor', port: 'Porta', user: 'Usuário', password: 'Senha padrão', failed: 'Os dados de conexão não estão disponíveis', close: 'Fechar'},
-  ar: {mosquitto: 'وسيط MQTT لأنظمة Home Assistant وZigbee2MQTT وأجهزة المنزل الذكي الأخرى.', mosquittoNote: 'يزداد استخدام الذاكرة مع عدد الأجهزة المتصلة والرسائل في قائمة الانتظار.', connection: 'بيانات الاتصال', host: 'الخادم', port: 'المنفذ', user: 'اسم المستخدم', password: 'كلمة المرور الافتراضية', failed: 'بيانات الاتصال غير متاحة', close: 'إغلاق'},
-  ru: {mosquitto: 'Брокер MQTT для Home Assistant, Zigbee2MQTT и других устройств умного дома.', mosquittoNote: 'Потребление памяти растёт с числом подключённых устройств и сообщений в очереди.', connection: 'Данные подключения', host: 'Сервер', port: 'Порт', user: 'Имя пользователя', password: 'Пароль по умолчанию', failed: 'Данные подключения недоступны', close: 'Закрыть'},
+  en: {mosquitto: 'MQTT broker for Home Assistant, Zigbee2MQTT and other smart home devices.', mosquittoNote: 'Memory use grows with connected devices and queued messages.', connection: 'Connection details', host: 'Host', port: 'Port', user: 'Username', password: 'Default password', pending: 'Password will appear after the module finishes its first start.', copy: 'Copy', copied: 'Copied', failed: 'Connection details are unavailable', close: 'Close'},
+  'pt-BR': {mosquitto: 'Broker MQTT para Home Assistant, Zigbee2MQTT e outros dispositivos de automação residencial.', mosquittoNote: 'O uso de memória aumenta com a quantidade de dispositivos conectados e mensagens na fila.', connection: 'Dados de conexão', host: 'Servidor', port: 'Porta', user: 'Usuário', password: 'Senha padrão', pending: 'A senha aparecerá depois que o módulo concluir a primeira inicialização.', copy: 'Copiar', copied: 'Copiado', failed: 'Os dados de conexão não estão disponíveis', close: 'Fechar'},
+  ar: {mosquitto: 'وسيط MQTT لأنظمة Home Assistant وZigbee2MQTT وأجهزة المنزل الذكي الأخرى.', mosquittoNote: 'يزداد استخدام الذاكرة مع عدد الأجهزة المتصلة والرسائل في قائمة الانتظار.', connection: 'بيانات الاتصال', host: 'الخادم', port: 'المنفذ', user: 'اسم المستخدم', password: 'كلمة المرور الافتراضية', pending: 'ستظهر كلمة المرور بعد أن يكمل هذا المكوّن تشغيله الأول.', copy: 'نسخ', copied: 'تم النسخ', failed: 'بيانات الاتصال غير متاحة', close: 'إغلاق'},
+  ru: {mosquitto: 'Брокер MQTT для Home Assistant, Zigbee2MQTT и других устройств умного дома.', mosquittoNote: 'Потребление памяти растёт с числом подключённых устройств и сообщений в очереди.', connection: 'Данные подключения', host: 'Сервер', port: 'Порт', user: 'Имя пользователя', password: 'Пароль по умолчанию', pending: 'Пароль появится после завершения первого запуска модуля.', copy: 'Копировать', copied: 'Скопировано', failed: 'Данные подключения недоступны', close: 'Закрыть'},
 };
 // Apps whose first-run wizard makes the first visitor the administrator (setupNotice in apps.json).
 const setupNoticeCopy = {
@@ -4334,11 +4341,21 @@ async function showModuleConnection(id) {
   let connection;
   try { connection = await api(`modules/${encodeURIComponent(id)}/connection`); }
   catch { toast(copy.failed, true); return; }
-  const details = [[copy.host, host], [copy.port, connection.port], [copy.user, connection.username], [copy.password, connection.password]];
+  const hasPassword = connection.password !== null && connection.password !== undefined && String(connection.password).length > 0;
+  const details = [[copy.host, host, false], [copy.port, connection.port, false], [copy.user, connection.username, true]];
+  if (hasPassword) details.push([copy.password, connection.password, true]);
   const dialog = $('#modal'), form = $('#modalForm');
+  const rowHtml = ([label, value, copyable]) => `<dt>${esc(label)}</dt><dd class="row" style="gap:8px;align-items:center;margin:0"><span class="mono" style="word-break:break-all">${esc(value)}</span>${copyable ? `<button type="button" class="btn ghost sm" data-copy-val="${esc(value)}">${esc(copy.copy)}</button>` : ''}</dd>`;
+  const pendingHtml = hasPassword ? '' : `<p class="hint" style="margin-top:10px">${esc(copy.pending)}</p>`;
   form.innerHTML = `<div lang="${locale}"><div class="dlg-head"><h3 id="modalTitle">${esc(copy.connection)}</h3></div>
-    <div class="dlg-body"><dl>${details.map(([label, value]) => `<dt>${esc(label)}</dt><dd class="mono">${esc(value)}</dd>`).join('')}</dl></div>
+    <div class="dlg-body"><dl>${details.map(rowHtml).join('')}</dl>${pendingHtml}</div>
     <div class="dlg-foot"><button class="btn primary" value="cancel">${esc(copy.close)}</button></div></div>`;
+  if (form.querySelectorAll) {
+    form.querySelectorAll('[data-copy-val]').forEach(btn => btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(btn.dataset.copyVal); toast(copy.copied); }
+      catch { toast(copy.failed, true); }
+    }));
+  }
   dialog.onclose = () => form.replaceChildren();
   dialog.showModal();
 }
@@ -13152,7 +13169,7 @@ ROOT_UI['chroot'] = {
     en: {
       riskTitle: 'Experimental, and a security trade-off.',
       risk: 'In a chroot, modules run as real root (uid 0) instead of proot’s sandbox, with full access to the phone’s files and hardware. A buggy or compromised module can read or change anything. Turn this on only for modules you trust. proot stays the default: turning this off, or losing root, puts every module back on proot.',
-      scope: 'Module processes, Alpine setup, installs and updates switch to chroot. Your shell and terminal, deployments, network tools, pulled container images and modules that need System V IPC stay on proot. Modules restart once when you turn this on or off.',
+      scope: 'Module processes (including pulled container images), Alpine setup, installs and updates switch to chroot. Daemons needing System V IPC also use chroot when the kernel supports it. Your shell and terminal, deployments and network tools stay on proot. Modules restart once when you turn this on or off.',
       stActive: 'In use', stIdle: 'Not in use yet',
       running: 'Running in chroot', none: 'No module is running in chroot yet.',
       fellBack: 'Fell back to proot', retry: 'Try chroot again', retried: 'Trying chroot again',
@@ -13166,7 +13183,7 @@ ROOT_UI['chroot'] = {
     'pt-BR': {
       riskTitle: 'Experimental, e com riscos de segurança.',
       risk: 'No chroot, os módulos rodam como root de verdade (uid 0) em vez de no isolamento do proot, com acesso total aos arquivos e ao hardware do celular. Um módulo com defeito ou comprometido pode ler ou alterar qualquer coisa. Ligue só para módulos em que você confia. O proot continua sendo o padrão: desligar isto, ou perder o root, devolve todos os módulos ao proot.',
-      scope: 'Os processos dos módulos, a configuração do Alpine, instalações e atualizações mudam para o chroot. O shell e o terminal, implantações, ferramentas de rede, imagens de contêiner baixadas e módulos que precisam de System V IPC continuam no proot. Os módulos reiniciam uma vez ao ligar ou desligar.',
+      scope: 'Os processos dos módulos (incluindo imagens de contêiner baixadas), a configuração do Alpine, instalações e atualizações mudam para o chroot. Daemons que precisam de System V IPC também usam chroot quando o kernel suporta. O shell e o terminal, implantações e ferramentas de rede continuam no proot. Os módulos reiniciam uma vez ao ligar ou desligar.',
       stActive: 'Em uso', stIdle: 'Ainda não está em uso',
       running: 'Rodando no chroot', none: 'Nenhum módulo está rodando no chroot ainda.',
       fellBack: 'Voltou para o proot', retry: 'Tentar o chroot de novo', retried: 'Tentando o chroot de novo',
@@ -13180,7 +13197,7 @@ ROOT_UI['chroot'] = {
     ar: {
       riskTitle: 'تجريبي، وفيه مقايضة أمنية.',
       risk: 'في chroot تعمل الوحدات بصلاحية الروت الحقيقية (uid 0) بدل عزل proot، مع وصول كامل إلى ملفات الهاتف وعتاده. قد تقرأ وحدة معطوبة أو مخترقة أي شيء أو تغيّره. شغّله فقط للوحدات التي تثق بها. يبقى proot هو الافتراضي: إيقاف هذا أو فقدان الروت يعيد كل الوحدات إلى proot.',
-      scope: 'تنتقل عمليات الوحدات وإعداد Alpine والتثبيت والتحديث إلى chroot. يبقى الطرف والطرفية وعمليات النشر وأدوات الشبكة وصور الحاويات المسحوبة والوحدات التي تحتاج System V IPC على proot. تُعاد الوحدات مرة واحدة عند التشغيل أو الإيقاف.',
+      scope: 'تنتقل عمليات الوحدات (بما في ذلك صور الحاويات المسحوبة) وإعداد Alpine والتثبيت والتحديث إلى chroot. وتستخدم الخدمات التي تحتاج System V IPC وضع chroot أيضًا إذا كانت النواة تدعمه. يبقى الطرف والطرفية وعمليات النشر وأدوات الشبكة على proot. تُعاد الوحدات مرة واحدة عند التشغيل أو الإيقاف.',
       stActive: 'قيد الاستخدام', stIdle: 'غير مستخدم بعد',
       running: 'تعمل في chroot', none: 'لا توجد وحدة تعمل في chroot بعد.',
       fellBack: 'عادت إلى proot', retry: 'جرّب chroot مجددًا', retried: 'جارٍ تجربة chroot مجددًا',
@@ -13194,7 +13211,7 @@ ROOT_UI['chroot'] = {
     ru: {
       riskTitle: 'Экспериментально, и это компромисс с безопасностью.',
       risk: 'В chroot модули работают от настоящего root (uid 0), а не в песочнице proot, с полным доступом к файлам и оборудованию телефона. Неисправный или взломанный модуль может прочитать или изменить что угодно. Включайте только для модулей, которым доверяете. По умолчанию остаётся proot: выключение или потеря root возвращает все модули на proot.',
-      scope: 'На chroot переключаются процессы модулей, настройка Alpine, установка и обновление. Оболочка и терминал, развёртывания, сетевые инструменты, загруженные образы контейнеров и модули, которым нужен System V IPC, остаются на proot. При включении и выключении модули перезапускаются один раз.',
+      scope: 'На chroot переключаются процессы модулей (включая загруженные образы контейнеров), настройка Alpine, установка и обновление. Демоны, которым нужен System V IPC, также используют chroot, если ядро это поддерживает. Оболочка и терминал, развёртывания и сетевые инструменты остаются на proot. При включении и выключении модули перезапускаются один раз.',
       stActive: 'Используется', stIdle: 'Пока не используется',
       running: 'Работают в chroot', none: 'Пока ни один модуль не работает в chroot.',
       fellBack: 'Вернулись на proot', retry: 'Повторить chroot', retried: 'Повторная попытка chroot',
@@ -14409,6 +14426,10 @@ if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(ho
     });
   }, {passive: true});
   document.addEventListener('pointerleave', () => { resetCard(tiltCard); tiltCard = null; }, {passive: true});
+}
+if (typeof navigator !== 'undefined' && navigator.serviceWorker && typeof location !== 'undefined' &&
+    (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  navigator.serviceWorker.register('/sw.js', {scope: '/'}).catch(() => {});
 }
 </script>
 </body>

@@ -18,6 +18,8 @@ object RootChrootCore {
     const val PROBE_DIR = "probe"
     /** Present while the last probe passed; lets the next start use chroot at once instead of starting under proot first. */
     const val READY_FILE = "ready"
+    /** Present while the last root probe detected kernel SysV IPC support (/proc/sys/kernel/shmmni). */
+    const val SYSVIPC_FILE = "sysvipc"
 
     /**
      * Root runs the launcher from here, not from the app's files: anything running as the app (proot modules,
@@ -97,6 +99,19 @@ object RootChrootCore {
      * for now) and never with System V IPC, which the kernel lacks and proot emulates.
      */
     fun eligible(alpineRootfs: Boolean, sysvipc: Boolean, name: String) = alpineRootfs && !sysvipc && validName(name)
+
+    /**
+     * Whether a supervised daemon (Alpine or pulled OCI image) may run in the real chroot:
+     * requires a valid name, a shell inside the target rootfs (Alpine always has one), and
+     * kernel SysV IPC support when the daemon requires SysV IPC.
+     */
+    fun eligibleForChroot(
+        alpineRootfs: Boolean,
+        sysvipc: Boolean,
+        hasShell: Boolean,
+        kernelSysvipc: Boolean,
+        name: String,
+    ): Boolean = validName(name) && (alpineRootfs || hasShell) && (!sysvipc || kernelSysvipc)
 
     /** Whether [command] runs the chroot launcher. */
     fun isChroot(command: List<String>) = command.any { it.contains(LAUNCHER_MARK) }
@@ -200,10 +215,21 @@ object RootChrootCore {
             "find $roots -xdev ! -user $uid -exec sh -c 'chown -h $uid:$uid \"\$@\"; [ -n \"\$0\" ] && chcon -h \"\$0\" \"\$@\"' \"\$ctx\" {} +"
     }
 
+    /**
+     * Hands a single regular file created by a root daemon (e.g. a 0600 credential file) back to [uid]
+     * without following symlinks and keeping its existing mode private.
+     */
+    fun chownFileCommand(uid: Int, filePath: String, contextDir: String): String {
+        val f = RootCore.quote(filePath)
+        val ctxDir = RootCore.quote(contextDir)
+        return "if [ -f $f ] && [ ! -L $f ]; then ctx=\$(ls -Zd $ctxDir 2>/dev/null | cut -d' ' -f1); " +
+            "chown -h $uid:$uid $f && { [ -z \"\$ctx\" ] || chcon -h \"\$ctx\" $f; }; fi"
+    }
+
     // ---- probe --------------------------------------------------------------------------------
 
     /** The launcher's `--probe` output: lines such as `ok chroot` or `fail links`. */
-    class Probe(val ok: Boolean, val failed: String?, val links: String, val steps: List<String>)
+    class Probe(val ok: Boolean, val failed: String?, val links: String, val steps: List<String>, val sysvipc: Boolean = false)
 
     /** The steps in order; a probe passes when every one of them printed `ok`. */
     val PROBE_STEPS = listOf("tools", "rootfs", "private", "bind", "chroot", "links")
@@ -212,19 +238,27 @@ object RootChrootCore {
         val ok = mutableListOf<String>()
         var failed: String? = null
         var links = "unchecked"
+        var sysvipc = false
         for (line in output.lines()) {
             val parts = line.trim().split(' ')
             if (parts.size != 2) continue
             when (parts[0]) {
                 "ok" -> {
-                    if (parts[1] == "nolinks") { ok += "links"; links = "none" } else ok += parts[1]
-                    if (parts[1] == "links") links = "ok"
+                    when (parts[1]) {
+                        "nolinks" -> { ok += "links"; links = "none" }
+                        "sysvipc" -> sysvipc = true
+                        "nosysvipc" -> sysvipc = false
+                        else -> {
+                            ok += parts[1]
+                            if (parts[1] == "links") links = "ok"
+                        }
+                    }
                 }
                 "fail" -> { if (failed == null) failed = parts[1]; if (parts[1] == "links") links = "broken" }
             }
         }
         if (failed == null) failed = PROBE_STEPS.firstOrNull { it !in ok }
-        return Probe(failed == null, failed, links, ok)
+        return Probe(failed == null, failed, links, ok, sysvipc)
     }
 
     // ---- when it runs -------------------------------------------------------------------------

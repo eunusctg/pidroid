@@ -662,10 +662,31 @@ class AppsActivity : MobileActivity() {
     private fun manageSheet(app: AppDef) {
         val s = design.sheet(app.name, "Port ${app.port} · ${app.size}")
         app.connection?.let { connection ->
-            connection.password(alpine.root, apps.dataDir(app))?.let { password ->
+            val dataDir = apps.dataDir(app)
+            val password = connection.password(alpine.root, dataDir)
+            if (password != null) {
                 s.body.addView(design.text(getString(R.string.apps_connection_details, app.port, connection.username, password), TypeStyle.BodyMedium).apply {
                     setTextIsSelectable(true)
                 }, design.lp(bottom = Space.MD))
+            } else {
+                val tv = design.text(getString(R.string.apps_connection_pending, app.port, connection.username), TypeStyle.BodyMedium, p.onSurfaceVariant).apply {
+                    setTextIsSelectable(true)
+                }
+                s.body.addView(tv, design.lp(bottom = Space.MD))
+                connection.resolveFile(alpine.root, dataDir)?.let { file ->
+                    if (file.exists() && !file.canRead()) {
+                        Thread {
+                            if (RootChroot.ensureFileReadable(this, Paths(this), file)) {
+                                connection.password(alpine.root, dataDir)?.let { recovered ->
+                                    runOnUiThread {
+                                        tv.setTextColor(p.onSurface)
+                                        tv.text = getString(R.string.apps_connection_details, app.port, connection.username, recovered)
+                                    }
+                                }
+                            }
+                        }.start()
+                    }
+                }
             }
         }
         ModuleResources.of(this, app.id)?.let { resources ->
