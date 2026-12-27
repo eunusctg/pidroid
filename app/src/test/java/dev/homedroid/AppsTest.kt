@@ -140,6 +140,15 @@ class AppsTest {
         assertTrue("Discourse db must guard exec su-exec",
             discourseDbRun.contains("if [ \"\$(id -u)\" = \"0\" ] && command -v su-exec >/dev/null 2>&1;") &&
                 discourseDbRun.contains("exec \"\$PGBIN/postgres\""))
+        assertTrue("Discourse db must clean stale postmaster.pid", discourseDbRun.contains("clear_stale_pid"))
+        assertTrue("Discourse db must avoid /dev/shm and SysV shm",
+            discourseDbRun.contains("shared_memory_type=mmap") && discourseDbRun.contains("dynamic_shared_memory_type=mmap"))
+        assertTrue("Discourse db must skip temp pg_ctl after init",
+            discourseDbRun.contains("if [ ! -f \"\$PGDATA/.discourse-init-done\" ]; then"))
+        assertTrue("Discourse db must not abort on optional extension failure",
+            !discourseDbRun.contains("ON_ERROR_STOP=1") && discourseDbRun.contains("ON_ERROR_STOP=0"))
+        assertTrue("Discourse server must include psql readiness fallback",
+            discourseScript.contains("psql -h \"\$DISCOURSE_DATABASE_HOST\" -p \"\$DISCOURSE_DATABASE_PORT_NUMBER\" -U \"\$DISCOURSE_DATABASE_USER\" -d postgres -c \"SELECT 1\""))
         for (appId in listOf("brightbean", "postgresql", "teldrive", "matrix-auth-service")) {
             val dbRun = byId.getValue(appId).services.first { it.name == "db" }.run!!.joinToString("\n")
             assertTrue("$appId db must guard chown", dbRun.lines().filter { it.trim().startsWith("chown ") }.all { it.contains("|| true") })
