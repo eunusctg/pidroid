@@ -53,6 +53,9 @@ object RootChroot : RootFeature {
         return RootChrootCore.active(true, true, denied, ready, File(dir(ctx), RootChrootCore.READY_FILE).exists())
     }
 
+    /** Whether the root shell session used for chroot lifecycle hooks is currently connected. */
+    fun hasShell(): Boolean = shell != null
+
     /** Whether kernel SysV IPC was detected by the root probe (cached in memory or persisted marker). */
     fun hasSysvipc(ctx: Context): Boolean = kernelSysvipc || File(dir(ctx), RootChrootCore.SYSVIPC_FILE).exists()
 

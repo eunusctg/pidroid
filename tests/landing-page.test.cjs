@@ -50,6 +50,14 @@ test('dashboard.html includes PiDroid copyright footer and modern glass/animatio
   assert.ok(dash.includes('dlgPop'), 'Expected dialog pop animation');
   assert.ok(!/MOHAMMAD EUNUS|Eunus Uddin/i.test(dash), 'Dashboard must not contain personal name');
   assert.ok(!/eunusuddin@gmail\.com|eunusctg@gmail\.com/i.test(dash), 'Dashboard must not expose personal emails');
+  assert.ok(!/Open-source self-hosting for Android \(GPL-3\.0\)\./i.test(dash), 'Dashboard must not include GPL-3.0 footer text');
+  assert.ok(!/Buy Me a Coffee/i.test(dash), 'Dashboard must not include Buy Me a Coffee link');
+  const loginFooter = dash.match(/<footer class="login-footer"[\s\S]*?<\/footer>/)?.[0] || '';
+  const pdFooter = dash.match(/<footer class="pd-footer"[\s\S]*?<\/footer>/)?.[0] || '';
+  assert.ok(loginFooter && pdFooter, 'Expected both login-footer and pd-footer elements');
+  assert.ok(!/github|buy\s*me\s*a\s*coffee|gpl-3\.0/i.test(loginFooter), 'Sign-in footer must not include GitHub, Buy Me a Coffee, or GPL-3.0');
+  assert.ok(!/github|buy\s*me\s*a\s*coffee|gpl-3\.0/i.test(pdFooter), 'Dashboard footer must not include GitHub, Buy Me a Coffee, or GPL-3.0');
+  assert.ok(!dash.includes('login-footer-links') && !dash.includes('pd-footer-links'), 'Unused footer link containers should be removed');
 });
 
 test('Paths.kt seeds ~/www/index.html from www-landing.html only when missing or legacy stub', () => {

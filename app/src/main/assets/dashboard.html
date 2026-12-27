@@ -497,9 +497,6 @@ dialog[open] { animation: pop .14s var(--ease); }
   gap: 6px;
 }
 .login-footer strong { color: var(--text-2); font-weight: 600; }
-.login-footer-links { display: inline-flex; justify-content: center; flex-wrap: wrap; gap: 14px; }
-.login-footer-links a { color: var(--muted); text-decoration: none; }
-.login-footer-links a:hover { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   .login::before, .login::after, .login .card, .login .card.shake, .login-spin { animation: none !important; transition: none !important; }
 }
@@ -1450,15 +1447,13 @@ dialog::backdrop {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  text-align: center;
   gap: 8px 16px;
   font-size: var(--text-xs);
   color: var(--muted);
 }
 .pd-footer strong { color: var(--text-2); font-weight: 600; }
-.pd-footer-links { display: inline-flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.pd-footer-links a { color: var(--muted); text-decoration: none; transition: color .15s ease; }
-.pd-footer-links a:hover { color: var(--accent); text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   .card.mod, .cp-tile, .stat, .card.mod .avatar.module-avatar, .cp-tile .cp-ic, .btn, .nav a, main > section:not([hidden]), .grid > .card, dialog[open], dialog::backdrop, .card {
     animation: none !important; transition: none !important; transform: none !important;
@@ -1591,11 +1586,7 @@ dialog::backdrop {
     </details>
   </form>
   <footer class="login-footer" aria-label="Copyright">
-    <span>&copy; 2026 <strong>PiDroid</strong>. All rights reserved. Open-source self-hosting for Android (GPL-3.0).</span>
-    <span class="login-footer-links">
-      <a href="https://github.com/eunusctg/pidroid" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a href="https://www.buymeacoffee.com/eunus" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>
-    </span>
+    <span>&copy; 2026 <strong>PiDroid</strong>. All rights reserved.</span>
   </footer>
 </div>
 
@@ -2180,11 +2171,7 @@ dialog::backdrop {
         <div id="irSend"></div><div id="irHa"></div></div>
     </section>
     <footer class="pd-footer" aria-label="Copyright">
-      <span>&copy; 2026 <strong>PiDroid</strong>. All rights reserved. Open-source self-hosting for Android (GPL-3.0).</span>
-      <span class="pd-footer-links">
-        <a href="https://github.com/eunusctg/pidroid" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://www.buymeacoffee.com/eunus" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>
-      </span>
+      <span>&copy; 2026 <strong>PiDroid</strong>. All rights reserved.</span>
     </footer>
   </main>
 

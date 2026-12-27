@@ -78,6 +78,8 @@ class AppsActivity : MobileActivity() {
         val open: UiButton,
         val setupLogin: UiButton,
         val turnOn: UiButton,
+        val credentials: UiButton,
+        val secondaryActions: View,
         val update: UiButton,
         val manage: UiButton,
         var installed: Boolean = false,
@@ -281,13 +283,23 @@ class AppsActivity : MobileActivity() {
             setupLoginSheet(app)
         }
         val turnOn = design.button("Turn on", ButtonKind.Filled, compact = true) { setDisabled(app, false) }
-        val update = design.button("Update", ButtonKind.Tonal, compact = true) { confirmUpdate(app) }
-        val manage = design.button("Manage", ButtonKind.Outlined, compact = true) { manageSheet(app) }
-        for (b in listOf(install, open, setupLogin, turnOn, update, manage)) {
+        val credentials = design.button(getString(R.string.apps_login_details), ButtonKind.Tonal, Icon.Key, compact = true) {
+            credentialsSheet(app)
+        }
+        for (b in listOf(install, open, setupLogin, turnOn, credentials)) {
             actions.addView(b, design.lp(0, -2, 1f, start = Space.XXS, end = Space.XXS))
         }
         box.addView(actions, design.lp(top = Space.SM))
-        cards += Card(app, box, pill, notice, progress, storageRow, storage, startsAfter, setupRow, install, open, setupLogin, turnOn, update, manage)
+
+        val secondaryActions = design.row()
+        val update = design.button("Update", ButtonKind.Tonal, compact = true) { confirmUpdate(app) }
+        val manage = design.button("Manage", ButtonKind.Outlined, compact = true) { manageSheet(app) }
+        for (b in listOf(update, manage)) {
+            secondaryActions.addView(b, design.lp(0, -2, 1f, start = Space.XXS, end = Space.XXS))
+        }
+        box.addView(secondaryActions, design.lp(top = Space.XS))
+
+        cards += Card(app, box, pill, notice, progress, storageRow, storage, startsAfter, setupRow, install, open, setupLogin, turnOn, credentials, secondaryActions, update, manage)
         return box
     }
 
@@ -360,14 +372,17 @@ class AppsActivity : MobileActivity() {
 
             val loginPending = installed && !off && d?.state == Supervisor.State.RUNNING &&
                 AppAuth.statusFor(apps, app)?.pending == true
+            val hasCredentials = installed && (app.connection != null || app.noticeFields.isNotEmpty())
             c.install.setVisibleIfChanged(!installed)
             c.open.setVisibleIfChanged(installed && !off && d?.state == Supervisor.State.RUNNING && app.openable && !loginPending)
             c.setupLogin.setVisibleIfChanged(loginPending)
             c.turnOn.setVisibleIfChanged(installed && off)
+            c.credentials.setVisibleIfChanged(hasCredentials)
+            c.secondaryActions.setVisibleIfChanged(installed)
             c.update.setVisibleIfChanged(installed)
             c.manage.setVisibleIfChanged(installed)
             if (installed) applyUpdateButton(c, app, upd, busy)
-            for (b in listOf(c.install, c.setupLogin, c.turnOn, c.manage)) if (b.isEnabled == busy) b.isEnabled = !busy
+            for (b in listOf(c.install, c.setupLogin, c.turnOn, c.credentials, c.manage)) if (b.isEnabled == busy) b.isEnabled = !busy
             c.installed = installed
         }
         applyFilter()
@@ -656,6 +671,94 @@ class AppsActivity : MobileActivity() {
             ServerService.update(this, app)
             design.snackbar("Updating ${app.name}…")
         }
+    }
+
+    /** Shows an installed app's URL, username, and password with one-tap copy buttons. */
+    private fun credentialsSheet(app: AppDef) {
+        val s = design.sheet(app.name, getString(R.string.apps_login_details))
+        val url = "http://127.0.0.1:${app.port}"
+
+        fun addCopyRow(label: String, value: String): TextView {
+            val row = design.row().apply {
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(design.dp(Space.MD), design.dp(Space.SM), design.dp(Space.SM), design.dp(Space.SM))
+                background = design.shape(p.surfaceHighest, Shape.MD)
+            }
+            val col = design.column()
+            col.addView(design.text(label, TypeStyle.LabelSmall, p.onSurfaceVariant))
+            val valView = design.text(value, TypeStyle.BodyMedium).apply {
+                typeface = Typeface.MONOSPACE
+                setTextIsSelectable(true)
+            }
+            col.addView(valView, design.lp(top = 2))
+            row.addView(col, design.lp(0, -2, 1f, end = Space.SM))
+            row.addView(design.button(getString(R.string.common_copy), ButtonKind.Tonal, Icon.Copy, compact = true) {
+                design.copy(label, valView.text.toString(), host = s.frame)
+            }, design.lp(-2, -2))
+            s.body.addView(row, design.lp(bottom = Space.SM))
+            return valView
+        }
+
+        if (app.openable) addCopyRow("URL", url)
+
+        val connection = app.connection
+        if (connection != null) {
+            val dataDir = apps.dataDir(app)
+            val userView = addCopyRow(getString(R.string.apps_setup_login_username), connection.effectiveUsername(alpine.root, dataDir))
+            val initialPw = connection.password(alpine.root, dataDir)
+            val pwLabel = getString(R.string.apps_setup_login_password)
+            val pwView = addCopyRow(pwLabel, initialPw ?: "—")
+            val pendingHint = design.text(
+                getString(R.string.apps_connection_pending, app.port, userView.text.toString()),
+                TypeStyle.BodySmall,
+                p.onSurfaceVariant,
+            ).apply {
+                visibility = if (initialPw == null) View.VISIBLE else View.GONE
+            }
+            s.body.addView(pendingHint, design.lp(bottom = Space.SM))
+
+            val pwFile = connection.resolveFile(alpine.root, dataDir)
+            val userFile = connection.resolveUsernameFile(alpine.root, dataDir)
+            val unreadablePw = initialPw == null && pwFile != null && pwFile.exists() && !pwFile.canRead()
+            val unreadableUser = userFile != null && userFile.exists() && !userFile.canRead()
+            if (unreadablePw || unreadableUser) {
+                Thread {
+                    val p = Paths(this)
+                    var changed = false
+                    if (unreadableUser && userFile != null && RootChroot.ensureFileReadable(this, p, userFile)) changed = true
+                    if (unreadablePw && pwFile != null && RootChroot.ensureFileReadable(this, p, pwFile)) changed = true
+                    if (changed) {
+                        val nextPw = connection.password(alpine.root, dataDir)
+                        val nextUser = connection.effectiveUsername(alpine.root, dataDir)
+                        runOnUiThread {
+                            userView.text = nextUser
+                            if (nextPw != null) {
+                                pwView.text = nextPw
+                                pendingHint.visibility = View.GONE
+                            } else {
+                                pendingHint.text = getString(R.string.apps_connection_pending, app.port, nextUser)
+                                pendingHint.visibility = View.VISIBLE
+                            }
+                        }
+                    }
+                }.start()
+            }
+        } else {
+            val text = apps.fileNotice(app, alpine.root, mask = false)
+                ?: getString(R.string.apps_connection_pending, app.port, app.name)
+            addCopyRow(getString(R.string.apps_login_details), text)
+        }
+
+        if (app.openable) {
+            val openRow = design.row()
+            openRow.addView(design.button("Open", ButtonKind.Filled) {
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                    .onFailure { design.snackbar("Install a browser to open ${app.name}") }
+            }, design.lp(0, -2, 1f))
+            s.body.addView(openRow, design.lp(top = Space.XS, bottom = Space.SM))
+        }
+        s.done()
+        s.show()
     }
 
     /** Less frequent and destructive actions for an installed app. */

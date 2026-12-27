@@ -133,54 +133,68 @@ class WebEngines(
     }
 
     /** Returns supervised daemon [Spec]s for enabled & installed alternative web servers. */
-    fun daemonSpecs(procEnv: Map<String, String>): List<Spec> = buildList {
+    fun daemonSpecs(procEnv: Map<String, String>): List<Spec> = daemonSpecs { procEnv }
+
+    /** Returns supervised daemon [Spec]s, resolving [lazyProotEnv] only for non-chroot commands. */
+    fun daemonSpecs(lazyProotEnv: () -> Map<String, String>?): List<Spec> = buildList {
         if (!alpine.installed) return@buildList
+        fun envFor(name: String, cmd: List<String>): Map<String, String>? {
+            if (RootChrootCore.isChroot(cmd)) return emptyMap()
+            return lazyProotEnv() ?: run {
+                Jobs.line("Skipping $name: proot is unavailable on this device")
+                null
+            }
+        }
         if (cfg.nginxEnabled && nginxInstalled()) {
             syncInstalledConfigs()
+            val name = WebEnginesCore.engineDaemonName("nginx")
             val cmd = alpine.daemonCommand(
-                name = WebEnginesCore.engineDaemonName("nginx"),
+                name = name,
                 argv = listOf(
                     "/bin/sh", "-c",
                     "mkdir -p /tmp/nginx_body /tmp/nginx_proxy /tmp/nginx_fastcgi /tmp/nginx_uwsgi /tmp/nginx_scgi /run/nginx && exec nginx -c /etc/nginx/pidroid-nginx.conf -g 'daemon off;'"
                 ),
                 binds = listOf(paths.www.path to "/mnt/www"),
             )
-            add(Spec(WebEnginesCore.engineDaemonName("nginx"), cmd, procEnv))
+            envFor(name, cmd)?.let { add(Spec(name, cmd, it)) }
         }
         if (cfg.apacheEnabled && apacheInstalled()) {
             syncInstalledConfigs()
+            val name = WebEnginesCore.engineDaemonName("apache")
             val cmd = alpine.daemonCommand(
-                name = WebEnginesCore.engineDaemonName("apache"),
+                name = name,
                 argv = listOf(
                     "/bin/sh", "-c",
                     "mkdir -p /tmp/apache-run /run/apache2 && rm -f /tmp/httpd.pid && exec httpd -f /etc/apache2/pidroid-httpd.conf -DFOREGROUND"
                 ),
                 binds = listOf(paths.www.path to "/mnt/www"),
             )
-            add(Spec(WebEnginesCore.engineDaemonName("apache"), cmd, procEnv))
+            envFor(name, cmd)?.let { add(Spec(name, cmd, it)) }
         }
         if (cfg.olsEnabled && olsInstalled()) {
             syncInstalledConfigs()
+            val name = WebEnginesCore.engineDaemonName("openlitespeed")
             val cmd = alpine.daemonCommand(
-                name = WebEnginesCore.engineDaemonName("openlitespeed"),
+                name = name,
                 argv = listOf(
                     "/bin/sh", "-c",
                     "mkdir -p /usr/local/lsws/logs /tmp/lshttpd && exec /usr/local/lsws/bin/openlitespeed -d"
                 ),
                 binds = listOf(paths.www.path to "/mnt/www"),
             )
-            add(Spec(WebEnginesCore.engineDaemonName("openlitespeed"), cmd, procEnv))
+            envFor(name, cmd)?.let { add(Spec(name, cmd, it)) }
         }
         if (cfg.litespeedEnabled && litespeedInstalled()) {
+            val name = WebEnginesCore.engineDaemonName("litespeed")
             val cmd = alpine.daemonCommand(
-                name = WebEnginesCore.engineDaemonName("litespeed"),
+                name = name,
                 argv = listOf(
                     "/bin/sh", "-c",
                     "mkdir -p /usr/local/lsws/logs /tmp/lshttpd && exec /usr/local/lsws/bin/lshttpd -d"
                 ),
                 binds = listOf(paths.www.path to "/mnt/www"),
             )
-            add(Spec(WebEnginesCore.engineDaemonName("litespeed"), cmd, procEnv))
+            envFor(name, cmd)?.let { add(Spec(name, cmd, it)) }
         }
     }
 

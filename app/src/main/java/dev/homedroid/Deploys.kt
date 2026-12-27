@@ -278,7 +278,11 @@ class Deploys(private val ctx: Context, private val paths: Paths) {
     fun remoteHeadScript() = """git ls-remote "${'$'}REPO" "refs/heads/${'$'}BRANCH" | cut -f1"""
 
     /** How the supervisor runs [d] once built, or null if it hasn't been built yet. */
-    fun spec(d: Deploy, alpine: Alpine): Spec? {
+    fun spec(
+        d: Deploy,
+        alpine: Alpine,
+        lazyProotEnv: () -> Map<String, String>? = { alpine.prootEnvOrNull(Jobs::line) },
+    ): Spec? {
         val st = state(d, alpine)
         if (st.commit == null || st.runtime == null) return null
         if (st.runtime == "static") {
@@ -288,11 +292,15 @@ class Deploys(private val ctx: Context, private val paths: Paths) {
                 listOf(paths.exe("caddy"), "file-server", "--root", root.path, "--listen", ":${d.port}"),
             )
         }
+        val procEnv = lazyProotEnv() ?: run {
+            Jobs.line("Skipping deployment ${d.name}: proot is unavailable on this device")
+            return null
+        }
         val start = d.start.ifEmpty { Runtimes.defaultStart(st.runtime) }
         return Spec(
             d.service,
             alpine.command(listOf("/bin/sh", "-c", "cd /srv/${d.id} && $start"), runEnv(d)),
-            alpine.processEnv(),
+            procEnv,
         )
     }
 

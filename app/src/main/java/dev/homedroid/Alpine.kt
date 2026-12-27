@@ -137,11 +137,26 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         return "$env " + command(argv, bindHome = true).joinToString(" ")
     }
 
+    /** Environment for proot, or null if proot cannot run on this device. */
+    fun prootEnvOrNull(log: ((String) -> Unit)? = null): Map<String, String>? = try {
+        processEnv(log)
+    } catch (e: IOException) {
+        log?.invoke(e.message ?: "proot unavailable")
+        null
+    }
+
     /** Updates the startup file read by new Terminal and SSH sessions. */
     fun refreshShellRc(log: ((String) -> Unit)? = null) {
         if (RootChroot.active(ctx)) return
-        if (installed) paths.writeShellRc(shellCommand(log), shellPrefix(log = log))
-        else paths.writeShellRc(null, null)
+        if (!installed) {
+            paths.writeShellRc(null, null)
+            return
+        }
+        try {
+            paths.writeShellRc(shellCommand(log), shellPrefix(log = log))
+        } catch (e: IOException) {
+            log?.invoke("Skipping shell alias refresh: ${e.message ?: "proot unavailable"}")
+        }
     }
 
     /** Downloads and unpacks the minirootfs if needed, then refreshes per-boot config. */
@@ -680,6 +695,7 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
 
     private fun probeProot(log: ((String) -> Unit)? = null): ProotProbeCore.Mode {
         cachedProotMode?.let { return it }
+        prootFailure?.let { throw IOException(it) }
         log?.invoke("Checking proot compatibility…")
         val checkArgv = listOf("/bin/sh", "-c", "/bin/true; /bin/true; date +%s")
 
@@ -693,7 +709,9 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
             val env = deviceSummary()
             ProotProbeCore.diagnosticHint(seccomp)?.let { log?.invoke("  hint: $it") }
             logRootBypassHint(log)
-            throw IOException(ProotProbeCore.failureMessage(env, seccomp, null, null, null, null))
+            val msg = ProotProbeCore.failureMessage(env, seccomp, null, null, null, null)
+            prootFailure = msg
+            throw IOException(msg)
         }
 
         log?.invoke("Checking plain ptrace mode…")
@@ -708,7 +726,9 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
             val env = deviceSummary()
             ProotProbeCore.diagnosticHint(seccomp, plain)?.let { log?.invoke("  hint: $it") }
             logRootBypassHint(log)
-            throw IOException(ProotProbeCore.failureMessage(env, seccomp, plain, null, null, null))
+            val msg = ProotProbeCore.failureMessage(env, seccomp, plain, null, null, null)
+            prootFailure = msg
+            throw IOException(msg)
         }
 
         log?.invoke("Checking plain ptrace without --kill-on-exit…")
@@ -722,7 +742,9 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
             val env = deviceSummary()
             ProotProbeCore.diagnosticHint(seccomp, plain, noKill)?.let { log?.invoke("  hint: $it") }
             logRootBypassHint(log)
-            throw IOException(ProotProbeCore.failureMessage(env, seccomp, plain, noKill, null, null))
+            val msg = ProotProbeCore.failureMessage(env, seccomp, plain, noKill, null, null)
+            prootFailure = msg
+            throw IOException(msg)
         }
 
         // All modes failed: capture fork-vs-exec and verbose proot tail diagnostics, then fail fast.
@@ -771,7 +793,9 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         ProotProbeCore.diagnosticHint(seccomp, plain, noKill, execOnly, forkVerbose, diagProbe)
             ?.let { log?.invoke("  hint: $it") }
         logRootBypassHint(log)
-        throw IOException(ProotProbeCore.failureMessage(env, seccomp, plain, noKill, execOnly, diagProbe))
+        val msg = ProotProbeCore.failureMessage(env, seccomp, plain, noKill, execOnly, diagProbe)
+        prootFailure = msg
+        throw IOException(msg)
     }
 
     private fun logRootBypassHint(log: ((String) -> Unit)?) {
@@ -864,6 +888,15 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
 
         @Volatile
         private var cachedProotMode: ProotProbeCore.Mode? = null
+
+        @Volatile
+        private var prootFailure: String? = null
+
+        /** Clears cached proot probe results so the next proot operation retries probing. */
+        fun resetProotCache() {
+            cachedProotMode = null
+            prootFailure = null
+        }
 
         private val ANDROID_CA_DIRS = listOf("/apex/com.android.conscrypt/cacerts", "/system/etc/security/cacerts")
         private val BINDS = listOf("/dev", "/proc", "/sys")

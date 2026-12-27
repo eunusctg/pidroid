@@ -18,8 +18,8 @@ object Services {
     /** One process of a multi-service app, in its image's rootfs or in Alpine. */
     private fun serviceSpec(
         app: AppDef, svc: ServiceDef, apps: Apps, alpine: Alpine, p: Paths, storageDir: String?,
-        procEnv: Map<String, String>,
-    ): Spec {
+        lazyProotEnv: () -> Map<String, String>?,
+    ): Spec? {
         val rootfs = svc.image?.let { apps.imageDir(app, it) } ?: alpine.root
         val image = svc.image?.let { ImageConfig.read(rootfs) }
         val argv = (svc.run ?: image?.let { it.entrypoint + it.cmd }.orEmpty()) + svc.args
@@ -37,15 +37,24 @@ object Services {
         }
         val usesStorage = svc.binds.any { it.first == "@storage" }
         val baseEnv = image?.env ?: Alpine.BASE_ENV
+        val name = "${app.id}-${svc.name}"
         val command = alpine.daemonCommand(
-            "${app.id}-${svc.name}", argv, env, binds,
+            name, argv, env, binds,
             rootfs = rootfs,
             workdir = image?.workdir ?: "/root",
             baseEnv = baseEnv,
             sysvipc = svc.sysvipc,
         )
+        val procEnv = if (RootChrootCore.isChroot(command)) {
+            emptyMap()
+        } else {
+            lazyProotEnv() ?: run {
+                Jobs.line("Skipping $name: proot is unavailable on this device")
+                return null
+            }
+        }
         val specEnv = if (Alpine.findGuestEnv(rootfs) != null) procEnv else baseEnv + env + procEnv
-        return Spec("${app.id}-${svc.name}", waitFor(storageDir.takeIf { usesStorage }, command), specEnv)
+        return Spec(name, waitFor(storageDir.takeIf { usesStorage }, command), specEnv)
     }
 
     /**
@@ -105,18 +114,35 @@ object Services {
         Ai.spec(ctx)?.let(::add)
         val alpine = Alpine(ctx, p)
         if (alpine.installed) {
+            var prootTried = false
+            var cachedProotEnv: Map<String, String>? = null
+            val lazyProotEnv: () -> Map<String, String>? = {
+                if (!prootTried) {
+                    prootTried = true
+                    cachedProotEnv = alpine.prootEnvOrNull(Jobs::line)
+                }
+                cachedProotEnv
+            }
             val deploys = Deploys(ctx, p)
-            for (d in deploys.all()) deploys.spec(d, alpine)?.let(::add)
-            addAll(WebHosting(ctx, p, c, alpine, { emptyList() }, File(p.logs, "caddy-access.log"), onEnsureDomains = { null }).workerSpecs())
-            val procEnv = alpine.processEnv()
+            for (d in deploys.all()) deploys.spec(d, alpine, lazyProotEnv)?.let(::add)
+            addAll(WebHosting(ctx, p, c, alpine, { emptyList() }, File(p.logs, "caddy-access.log"), onEnsureDomains = { null }).workerSpecs(lazyProotEnv))
             val apps = Apps(ctx, p)
             for (app in apps.installed().filterNot { c.isDisabled(it.id) || it.id in skipAppIds }) {
                 val dir = app.storagePath?.let { c.storageDir(app) }
                 if (app.services.isEmpty()) {
                     val binds = if (dir != null) listOf(dir to app.storagePath!!) else emptyList()
-                    add(Spec(app.id, waitFor(dir, alpine.daemonCommand(app.id, app.run, app.env, binds)), procEnv))
+                    val command = alpine.daemonCommand(app.id, app.run, app.env, binds)
+                    val procEnv = if (RootChrootCore.isChroot(command)) {
+                        emptyMap()
+                    } else {
+                        lazyProotEnv() ?: run {
+                            Jobs.line("Skipping ${app.name}: proot is unavailable on this device")
+                            continue
+                        }
+                    }
+                    add(Spec(app.id, waitFor(dir, command), procEnv))
                 } else {
-                    for (svc in app.services) add(serviceSpec(app, svc, apps, alpine, p, dir, procEnv))
+                    for (svc in app.services) serviceSpec(app, svc, apps, alpine, p, dir, lazyProotEnv)?.let(::add)
                 }
             }
         }

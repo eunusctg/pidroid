@@ -57,13 +57,22 @@ class WebHosting(
     fun phpWorkerSpecs(): List<Spec> = workerSpecs()
 
     /** Worker and alternative web engine specs for [Services.enabled]. */
-    fun workerSpecs(): List<Spec> {
+    fun workerSpecs(): List<Spec> = workerSpecs { alpine.prootEnvOrNull(Jobs::line) }
+
+    /** Worker and alternative web engine specs, resolving [lazyProotEnv] only for non-chroot commands. */
+    fun workerSpecs(lazyProotEnv: () -> Map<String, String>?): List<Spec> {
         if (!alpine.installed) return emptyList()
-        val procEnv = alpine.processEnv()
-        val engineDaemons = engines.daemonSpecs(procEnv)
+        val engineDaemons = engines.daemonSpecs(lazyProotEnv)
         val sites = load().filter { it.optString("type") in WebHostingCore.WORKER_TYPES && it.optBoolean("enabled", true) }
         val anyWebOn = cfg.webEnabled || cfg.nginxEnabled || cfg.apacheEnabled || cfg.olsEnabled || cfg.litespeedEnabled
         if (!anyWebOn || sites.isEmpty()) return engineDaemons
+        fun envFor(name: String, cmd: List<String>): Map<String, String>? {
+            if (RootChrootCore.isChroot(cmd)) return emptyMap()
+            return lazyProotEnv() ?: run {
+                Jobs.line("Skipping $name: proot is unavailable on this device")
+                null
+            }
+        }
         return engineDaemons + sites.mapNotNull { site ->
             val id = site.getString("id")
             val type = site.optString("type")
@@ -93,7 +102,7 @@ class WebHosting(
                         env = mapOf("PHP_CLI_SERVER_WORKERS" to "4"),
                         binds = listOf(paths.www.path to "/mnt/www"),
                     )
-                    Spec(dName, cmd, procEnv)
+                    envFor(dName, cmd)?.let { Spec(dName, cmd, it) }
                 }
                 "node", "python", "go" -> {
                     val reqBin = if (type == "python") "python3" else type
@@ -114,7 +123,7 @@ class WebHosting(
                         ),
                         binds = listOf(paths.www.path to "/mnt/www"),
                     )
-                    Spec(dName, cmd, procEnv)
+                    envFor(dName, cmd)?.let { Spec(dName, cmd, it) }
                 }
                 else -> null
             }

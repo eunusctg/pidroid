@@ -256,9 +256,9 @@ class ServerService : Service() {
                     dash.start()
                     started = true
                     break
-                } catch (e: java.io.IOException) {
+                } catch (e: Exception) {
                     if (attempt == 3) {
-                        Jobs.line("dashboard could not start: ${e.message}")
+                        Jobs.line("dashboard could not start: ${e.message ?: e.javaClass.simpleName}")
                     } else {
                         runCatching { Thread.sleep(500L) }
                     }
@@ -270,7 +270,9 @@ class ServerService : Service() {
         // IPCam comes back if it was armed when the server last stopped.
         val process = android.app.ActivityManager.RunningAppProcessInfo()
         android.app.ActivityManager.getMyMemoryState(process)
-        CameraService.rearm(this, process.importance == android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND)
+        runCatching {
+            CameraService.rearm(this, process.importance == android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND)
+        }.onFailure { Jobs.line("Camera could not rearm: ${it.message ?: it.javaClass.simpleName}") }
         if (Config(this).keepRunningTrimOthers) {
             val appCtx = applicationContext
             worker.execute {
@@ -388,8 +390,7 @@ class ServerService : Service() {
             } catch (e: Exception) {
                 val msg = e.message ?: e.javaClass.simpleName
                 if (attempt == delays.size) {
-                    Jobs.line("Server startup failed: $msg")
-                    stopSelf()
+                    Jobs.line("Server startup issue: $msg — keeping dashboard running")
                     return
                 }
                 Jobs.line("Server startup attempt ${attempt + 1} failed ($msg); retrying in ${delays[attempt] / 1000}s")
@@ -406,9 +407,15 @@ class ServerService : Service() {
     private fun startSupervisor() {
         val paths = Paths(this).also { it.ensure() }
         val alpine = Alpine(this, paths)
-        refreshAlpine(paths, alpine)
-        alpine.refreshShellRc()
         val cfg = Config(this)
+        runCatching { refreshAlpine(paths, alpine) }
+            .onFailure { Jobs.line("Alpine refresh warning: ${it.message ?: it.javaClass.simpleName}") }
+        if (cfg.rootEnabled && cfg.rootFeatureEnabled(RootChroot.id) && alpine.installed) {
+            runCatching { RootChroot.ensureActiveForInstall(this, Jobs::line) }
+                .onFailure { Jobs.line("Root chroot check warning: ${it.message ?: it.javaClass.simpleName}") }
+        }
+        runCatching { alpine.refreshShellRc(Jobs::line) }
+            .onFailure { Jobs.line("Shell rc refresh warning: ${it.message ?: it.javaClass.simpleName}") }
         val gated = syncDomainsAndGate(paths, alpine, cfg)
         if (cfg.webEnabled) runCatching { dashboard?.syncWebHostingNow() }
         val next = Supervisor(
@@ -518,8 +525,13 @@ class ServerService : Service() {
         }
         val paths = Paths(this)
         val alpine = Alpine(this, paths)
-        refreshAlpine(paths, alpine)
         val cfg = Config(this)
+        runCatching { refreshAlpine(paths, alpine) }
+            .onFailure { Jobs.line("Alpine refresh warning: ${it.message ?: it.javaClass.simpleName}") }
+        if (cfg.rootEnabled && cfg.rootFeatureEnabled(RootChroot.id) && alpine.installed && !RootChroot.hasShell()) {
+            runCatching { RootChroot.ensureActiveForInstall(this, Jobs::line) }
+                .onFailure { Jobs.line("Root chroot check warning: ${it.message ?: it.javaClass.simpleName}") }
+        }
         val gated = syncDomainsAndGate(paths, alpine, cfg)
         if (cfg.webEnabled) runCatching { dashboard?.syncWebHostingNow() }
         val desired = Services.enabled(this, paths, cfg, skipAppIds = gated + PausedApps.snapshot())

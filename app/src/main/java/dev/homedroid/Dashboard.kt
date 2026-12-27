@@ -51,24 +51,28 @@ class Dashboard(private val ctx: Context) {
     private val uiPrefs = UiPrefs(java.io.File(paths.root, "ui-prefs.json"))
     private val directShare = DirectShare(lanNetworks = ::shareNetworks)
 
+    private fun startOptional(name: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (e: Exception) {
+            Jobs.line("$name could not start: ${e.message ?: e.javaClass.simpleName}")
+        }
+    }
+
     fun start() {
         http.start()
         phoneInstance = this
-        ai.start()
-        solver.start()
-        routines.start()
-        batteryGuard.start()
-        domains.start()
-        ssl.start()
-        webHosting.start()
-        ddns.start()
-        portForwards.start()
-        repeater.resume()
-        try {
-            cluster.start()
-        } catch (e: java.io.IOException) {
-            Jobs.line("cluster port could not open: ${e.message}")
-        }
+        startOptional("ai") { ai.start() }
+        startOptional("solver") { solver.start() }
+        startOptional("routines") { routines.start() }
+        startOptional("batteryGuard") { batteryGuard.start() }
+        startOptional("domains") { domains.start() }
+        startOptional("ssl") { ssl.start() }
+        startOptional("webHosting") { webHosting.start() }
+        startOptional("ddns") { ddns.start() }
+        startOptional("portForwards") { portForwards.start() }
+        startOptional("repeater") { repeater.resume() }
+        startOptional("cluster") { cluster.start() }
     }
 
     fun stop() {
