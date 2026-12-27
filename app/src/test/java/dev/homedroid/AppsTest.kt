@@ -93,6 +93,11 @@ class AppsTest {
         assertTrue(aapanel.images.getValue("server").startsWith("aapanel/aapanel@sha256:"))
         assertEquals("aapanel", aapanel.connection?.username)
         assertEquals("@data/aapanel/.homedroid-password", aapanel.connection?.passwordPath)
+        val aapanelRun = aapanel.services.single().run!!.joinToString(" ")
+        assertTrue("aaPanel SQLite locks cannot live in Android's /dev/shm",
+            aapanelRun.contains("/tmp/shm") && aapanelRun.contains("patch_dev_shm()"))
+        assertTrue("aaPanel must never mkdir /dev/shm inside the host's bind-mounted /dev",
+            !aapanelRun.contains("mkdir -p /dev/shm"))
         val mirotalk = byId.getValue("mirotalk")
         assertEquals(8107, mirotalk.port)
         assertTrue(mirotalk.openable)
@@ -110,6 +115,37 @@ class AppsTest {
         assertEquals(listOf("arm64", "armv7", "amd64"), livekit.arches)
         assertEquals("pidroid", livekit.connection?.username)
         assertEquals("/var/lib/livekit/.homedroid-password", livekit.connection?.passwordPath)
+        assertEquals("multipathtcp=0", livekit.env["GODEBUG"])
+        val adguard = byId.getValue("adguard")
+        assertEquals("multipathtcp=0", adguard.env["GODEBUG"])
+        assertTrue(adguard.run.joinToString("\n").contains("--no-permcheck"))
+        val rommApiRun = byId.getValue("romm").services.first { it.name == "api" }.run!!.joinToString(" ")
+        assertTrue("Romm gunicorn must use /tmp instead of missing /dev/shm", rommApiRun.contains("--worker-tmp-dir /tmp"))
+        for ((appId, svcName) in listOf(
+            "romm" to "web",
+            "it-tools" to "server",
+            "openspeedtest" to "server",
+            "element-web" to "server",
+            "fireshare" to "web",
+            "wallabag" to "server",
+        )) {
+            val nginxRun = byId.getValue(appId).services.first { it.name == svcName }.run!!.joinToString("\n")
+            assertTrue("$appId nginx must disable worker privilege-drop", nginxRun.contains("master_process off;"))
+            assertTrue("$appId nginx must create /tmp temp subdirs", nginxRun.contains("/body"))
+            assertTrue("$appId nginx must log to stderr", nginxRun.contains("error_log /dev/stderr"))
+        }
+        val flarumRun = byId.getValue("flarum").services.first { it.name == "server" }.run!!.joinToString("\n")
+        assertTrue("Flarum must discover php binary fallback", flarumRun.contains("command -v php84"))
+        val discourseDbRun = byId.getValue("discourse").services.first { it.name == "db" }.run!!.joinToString("\n")
+        assertTrue("Discourse db must guard exec su-exec",
+            discourseDbRun.contains("if [ \"\$(id -u)\" = \"0\" ] && command -v su-exec >/dev/null 2>&1;") &&
+                discourseDbRun.contains("exec \"\$PGBIN/postgres\""))
+        for (appId in listOf("brightbean", "postgresql", "teldrive", "matrix-auth-service")) {
+            val dbRun = byId.getValue(appId).services.first { it.name == "db" }.run!!.joinToString("\n")
+            assertTrue("$appId db must guard chown", dbRun.lines().filter { it.trim().startsWith("chown ") }.all { it.contains("|| true") })
+            assertTrue("$appId db must guard exec su-exec",
+                dbRun.contains("command -v su-exec") && dbRun.contains("exec postgres "))
+        }
         val coturn = byId.getValue("coturn")
         assertEquals(3478, coturn.port)
         assertFalse(coturn.openable)
@@ -407,7 +443,8 @@ class AppsTest {
         assertTrue(bbDbScript.contains("chmod 700 \"\$PGDATA\" \"\$SOCK\""))
         assertTrue("the shared /tmp and /run/postgresql are not used for the socket",
             !bbDbScript.contains("unix_socket_directories=/tmp") && !bbDbScript.contains("/run/postgresql"))
-        assertTrue(bbDbScript.contains("PGPASSWORD=\"\$POSTGRES_PASSWORD\" su-exec postgres createdb -h \"\$SOCK\""))
+        assertTrue(bbDbScript.contains("PGPASSWORD=\"\$POSTGRES_PASSWORD\" pg_exec createdb -h \"\$SOCK\""))
+        assertTrue(bbDbScript.contains("pg_exec() { if [ \"\$(id -u)\" = \"0\" ] && command -v su-exec >/dev/null 2>&1; then su-exec postgres \"\$@\"; else \"\$@\"; fi; }"))
         assertTrue(brightbean.description.contains("first install takes a while"))
         assertTrue("the venv is built at a .new path, so only venv/bin/python is invoked",
             brightbean.install.contains("Only ever invoke it as venv/bin/python"))
