@@ -26,6 +26,12 @@ android {
       ?: System.currentTimeMillis()
     buildConfigField("long", "BUILD_TIME_MS", "${buildTimeMs}L")
 
+    ndk {
+      // All bundled daemon binaries (proot, sshd, cloudflared, tailscaled, ffmpeg, caddy)
+      // ship only for 64-bit ABIs; exclude incomplete 32-bit libs pulled by transitive deps.
+      abiFilters += listOf("arm64-v8a", "x86_64")
+    }
+
     testInstrumentationRunner = "dev.homedroid.CameraHardwareTest"
   }
 
