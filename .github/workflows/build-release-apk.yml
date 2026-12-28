@@ -156,19 +156,55 @@ jobs:
           grep -Fxq 'lib/arm64-v8a/libcaddy.so' <<< "$ENTRIES"
           grep -Fxq 'lib/x86_64/libcaddy.so' <<< "$ENTRIES"
           echo "Verified both libcaddy.so ABIs inside $APK"
-          AAPT2="${ANDROID_SDK_ROOT}/build-tools/36.0.0/aapt2"
-          if [ -x "$AAPT2" ]; then
-            BADGING="$("$AAPT2" dump badging "$APK")"
+          BT="${ANDROID_SDK_ROOT}/build-tools/36.0.0"
+          if [ -x "$BT/aapt2" ]; then
+            BADGING="$("$BT/aapt2" dump badging "$APK")"
             grep -q "package: name='dev.pidroid'" <<< "$BADGING"
             awk 'NR<=5' <<< "$BADGING"
+            MANIFEST_TREE="$("$BT/aapt2" dump xmltree "$APK" --file AndroidManifest.xml)"
+            if grep -q 'testOnly' <<< "$MANIFEST_TREE"; then
+              echo "::error::APK has android:testOnly=true and will fail normal sideloading!"
+              exit 1
+            fi
+            grep -q 'extractNativeLibs(0x010104ea)=true' <<< "$MANIFEST_TREE"
           fi
-          ZIPALIGN="${ANDROID_SDK_ROOT}/build-tools/36.0.0/zipalign"
-          if [ -x "$ZIPALIGN" ]; then
-            "$ZIPALIGN" -c 4 "$APK"
+          python3 - "$APK" <<'PY'
+          import struct, sys, zipfile
+          expected = {"arm64-v8a": (2, 183), "x86_64": (2, 62)}
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              for name in sorted(z.namelist()):
+                  if not (name.startswith("lib/") and name.endswith(".so")):
+                      continue
+                  parts = name.split("/")
+                  abi, base = parts[1], parts[-1]
+                  if abi not in expected:
+                      raise SystemExit(f"Unexpected ABI directory in APK: {name}")
+                  data = z.read(name)
+                  if data[:4] != b"\x7fELF":
+                      raise SystemExit(f"Not an ELF file: {name}")
+                  ei_class = data[4]
+                  e_machine = struct.unpack_from("<H", data, 18)[0]
+                  if base == "libproot-loader32.so":
+                      aligns = []
+                  else:
+                      if (ei_class, e_machine) != expected[abi]:
+                          raise SystemExit(f"ABI mismatch for {name}: class={ei_class} machine={e_machine}")
+                      e_phoff = struct.unpack_from("<Q", data, 32)[0]
+                      e_phentsize, e_phnum = struct.unpack_from("<HH", data, 54)
+                      aligns = [
+                          hex(struct.unpack_from("<Q", data, e_phoff + i * e_phentsize + 48)[0])
+                          for i in range(e_phnum)
+                          if struct.unpack_from("<I", data, e_phoff + i * e_phentsize)[0] == 1
+                      ]
+                  if base == "libcaddy.so" or aligns:
+                      print(f"ELF OK: {name} cls={ei_class*32} mach={e_machine} PT_LOAD_align={aligns}")
+          PY
+          if [ -x "$BT/zipalign" ]; then
+            "$BT/zipalign" -c 4 "$APK"
+            "$BT/zipalign" -c -P 16 4 "$APK"
           fi
-          APKSIGNER="${ANDROID_SDK_ROOT}/build-tools/36.0.0/apksigner"
-          if [ -x "$APKSIGNER" ]; then
-            "$APKSIGNER" verify --min-sdk-version 26 --print-certs "$APK"
+          if [ -x "$BT/apksigner" ]; then
+            "$BT/apksigner" verify --min-sdk-version 26 --max-sdk-version 36 --verbose --print-certs "$APK"
           fi
 
       - name: Package APK and checksum
