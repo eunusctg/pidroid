@@ -147,6 +147,16 @@ class AppsTest {
             discourseDbRun.contains("if [ ! -f \"\$PGDATA/.discourse-init-done\" ]; then"))
         assertTrue("Discourse db must not abort on optional extension failure",
             !discourseDbRun.contains("ON_ERROR_STOP=1") && discourseDbRun.contains("ON_ERROR_STOP=0"))
+        assertTrue("Discourse db must guard PostgreSQL 18+ io_method=sync",
+            discourseDbRun.contains("io_method=sync"))
+        assertTrue("Discourse db must recover from incomplete initdb without PG_VERSION",
+            discourseDbRun.contains("PGDATA}.incomplete"))
+        assertTrue("Discourse db must clean stale pg_dynshmem files",
+            discourseDbRun.contains("pg_dynshmem"))
+        assertTrue("Discourse db must probe su-exec postgres before using it",
+            discourseDbRun.contains("su-exec postgres true"))
+        assertTrue("Discourse db must guard empty POSTGRES_PASSWORD",
+            discourseDbRun.contains("POSTGRES_PASSWORD is empty"))
         assertTrue("Discourse server must include psql readiness fallback",
             discourseScript.contains("psql -h \"\$DISCOURSE_DATABASE_HOST\" -p \"\$DISCOURSE_DATABASE_PORT_NUMBER\" -U \"\$DISCOURSE_DATABASE_USER\" -d postgres -c \"SELECT 1\""))
         for (appId in listOf("brightbean", "postgresql", "teldrive", "matrix-auth-service")) {

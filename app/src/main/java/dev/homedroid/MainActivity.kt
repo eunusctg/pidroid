@@ -174,7 +174,6 @@ class MainActivity : MobileActivity() {
             design.actionTile(Icon.Keypad, getString(R.string.home_macropads), getString(R.string.home_macropads_body), tone = Tone.Primary, action = { MacroPadActivity.open(this) }),
             design.actionTile(Icon.Keyboard, getString(R.string.home_pc_keyboard), getString(R.string.home_pc_keyboard_body), tone = Tone.Primary, action = { DashboardActivity.open(this, "ssh", showKeyboard = true) }),
             design.actionTile(Icon.Mouse, getString(R.string.home_virtual_mouse), getString(R.string.home_virtual_mouse_body), tone = Tone.Primary, action = { DashboardActivity.open(this, "ssh", showMouse = true) }),
-            design.actionTile(Icon.Terminal, getString(R.string.home_pocketnt), getString(R.string.home_pocketnt_body), tone = Tone.Primary, action = { CompanionApps.openOrDetails(this, design, CompanionAppsCore.POCKETNT) }),
         ))
 
         if (savedInstanceState == null) design.enter(page)
