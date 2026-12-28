@@ -928,6 +928,9 @@ class AppsActivity : MobileActivity() {
         if (app.storagePath != null) g.item(design.listRow(Icon.Folder, "${storageLabel(app)} location", cfg.storageDir(app) ?: "Inside the app") {
             s.close(); chooseStorage(app)
         }.view)
+        if (app.serviceNames.isNotEmpty()) g.item(design.listRow(Icon.Logs, getString(R.string.logs), getString(R.string.home_service_logs_body)) {
+            s.close(); appLogsSheet(app)
+        }.view)
         advanced?.let { s.body.addView(it, design.lp()) }
         val danger = design.group(s.body)
         (danger.layoutParams as? LinearLayout.LayoutParams)?.topMargin = design.dp(Space.MD)
@@ -937,6 +940,67 @@ class AppsActivity : MobileActivity() {
         }.view)
         s.done()
         s.show()
+    }
+
+    private fun appLogsSheet(app: AppDef) {
+        val names = app.serviceNames
+        if (names.isEmpty()) return
+        fun labelOf(svcName: String): String {
+            val part = svcName.removePrefix("${app.id}-")
+            return if (svcName == app.id || part == "server") app.name else "${app.name} · $part"
+        }
+        fun tailLog(svcName: String, maxLines: Int): List<String> {
+            ServerService.supervisor?.daemons?.firstOrNull { it.spec.name == svcName }?.let {
+                return it.log.tail(maxLines)
+            }
+            if (LogStore.memoryOnly) return emptyList()
+            val f = File(Paths(this).logs, "$svcName.log")
+            if (!f.isFile) return emptyList()
+            return runCatching {
+                val maxBytes = 64L * 1024L
+                java.io.RandomAccessFile(f, "r").use { raf ->
+                    val len = raf.length()
+                    val start = (len - maxBytes).coerceAtLeast(0L)
+                    raf.seek(start)
+                    val buf = ByteArray((len - start).toInt())
+                    raf.readFully(buf)
+                    val text = String(buf, Charsets.UTF_8)
+                    val lines = text.lines()
+                    (if (start > 0L && lines.size > 1) lines.drop(1) else lines).takeLast(maxLines)
+                }
+            }.getOrDefault(emptyList())
+        }
+        fun showLog(title: String, subtitle: String?, output: String) {
+            val s = design.sheet(title, subtitle)
+            s.body.addView(design.text(output, TypeStyle.BodySmall, p.onSurfaceVariant).apply {
+                typeface = Typeface.MONOSPACE; textSize = 11.5f; setTextIsSelectable(true)
+                background = design.shape(p.surfaceHighest, Shape.MD)
+                setPadding(design.dp(Space.MD), design.dp(Space.MD), design.dp(Space.MD), design.dp(Space.MD))
+            }, design.lp(top = Space.SM))
+            val r = design.row()
+            r.addView(design.button(getString(R.string.common_copy), ButtonKind.Tonal, Icon.Copy) {
+                design.copy(title, output, host = s.frame)
+            })
+            s.body.addView(r, design.lp(top = Space.MD))
+            s.done()
+            s.show()
+        }
+        if (names.size == 1) {
+            val svc = names[0]
+            showLog(labelOf(svc), svc, tailLog(svc, 160).joinToString("\n").ifEmpty { getString(R.string.home_no_output) })
+            return
+        }
+        val options = listOf(getString(R.string.home_logs_all) to null as String?) + names.map { labelOf(it) to it }
+        design.choose(getString(R.string.home_service_logs), options, -1, getString(R.string.home_logs_choose)) { index ->
+            if (index == 0) {
+                val output = names.flatMap { svc -> tailLog(svc, 60).map { "[$svc] $it" } }
+                    .joinToString("\n").ifEmpty { getString(R.string.home_no_output) }
+                showLog(app.name, getString(R.string.home_logs_all), output)
+            } else {
+                val svc = names[index - 1]
+                showLog(labelOf(svc), svc, tailLog(svc, 160).joinToString("\n").ifEmpty { getString(R.string.home_no_output) })
+            }
+        }
     }
 
     /**

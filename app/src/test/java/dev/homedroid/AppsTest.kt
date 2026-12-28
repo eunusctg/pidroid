@@ -157,6 +157,14 @@ class AppsTest {
             discourseDbRun.contains("su-exec postgres true"))
         assertTrue("Discourse db must guard empty POSTGRES_PASSWORD",
             discourseDbRun.contains("POSTGRES_PASSWORD is empty"))
+        assertTrue("Discourse db must match PostgreSQL 17+ initdb -c, --set help format",
+            discourseDbRun.contains("-c([,[:space:]]|\\$)"))
+        assertTrue("Discourse db must keep PostgreSQL logs on stderr",
+            discourseDbRun.contains("logging_collector=off"))
+        assertTrue("Discourse db must retry initdb without --locale=C.UTF-8 on failure",
+            discourseDbRun.contains("retrying with default locale"))
+        assertTrue("Discourse db must install missing su-exec when running as root",
+            discourseDbRun.contains("su-exec missing; installing su-exec"))
         assertTrue("Discourse server must include psql readiness fallback",
             discourseScript.contains("psql -h \"\$DISCOURSE_DATABASE_HOST\" -p \"\$DISCOURSE_DATABASE_PORT_NUMBER\" -U \"\$DISCOURSE_DATABASE_USER\" -d postgres -c \"SELECT 1\""))
         for (appId in listOf("brightbean", "postgresql", "teldrive", "matrix-auth-service")) {
