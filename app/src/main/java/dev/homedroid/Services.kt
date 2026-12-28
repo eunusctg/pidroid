@@ -17,7 +17,7 @@ object Services {
 
     /** One process of a multi-service app, in its image's rootfs or in Alpine. */
     private fun serviceSpec(
-        app: AppDef, svc: ServiceDef, apps: Apps, alpine: Alpine, p: Paths, storageDir: String?,
+        ctx: Context, app: AppDef, svc: ServiceDef, apps: Apps, alpine: Alpine, p: Paths, storageDir: String?,
         lazyProotEnv: () -> Map<String, String>?,
     ): Spec? {
         val rootfs = svc.image?.let { apps.imageDir(app, it) } ?: alpine.root
@@ -49,7 +49,12 @@ object Services {
             emptyMap()
         } else {
             lazyProotEnv() ?: run {
-                Jobs.line("Skipping $name: proot is unavailable on this device")
+                val reason = if (svc.sysvipc && RootChroot.active(ctx) && !RootChroot.hasSysvipc(ctx)) {
+                    "requires SysV IPC (kernel lacks /proc/sys/kernel/shmmni) and proot is unavailable"
+                } else {
+                    "proot is unavailable on this device"
+                }
+                Jobs.line("Skipping $name: $reason")
                 return null
             }
         }
@@ -142,7 +147,7 @@ object Services {
                     }
                     add(Spec(app.id, waitFor(dir, command), procEnv))
                 } else {
-                    for (svc in app.services) serviceSpec(app, svc, apps, alpine, p, dir, lazyProotEnv)?.let(::add)
+                    for (svc in app.services) serviceSpec(ctx, app, svc, apps, alpine, p, dir, lazyProotEnv)?.let(::add)
                 }
             }
         }

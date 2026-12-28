@@ -985,20 +985,37 @@ class AppsActivity : MobileActivity() {
             s.done()
             s.show()
         }
+        fun statusLines(svcName: String): List<String> {
+            val daemon = ServerService.supervisor?.daemons?.firstOrNull { it.spec.name == svcName }
+            if (daemon != null) {
+                return listOf("! state=${daemon.state.name.lowercase()} restarts=${daemon.restarts} (${getString(R.string.home_no_output)})")
+            }
+            val skipHint = Jobs.log.tail(120).lastOrNull { svcName in it }
+            val chroot = RootChroot.active(this)
+            val sysv = RootChroot.hasSysvipc(this)
+            return buildList {
+                add("! not running in Supervisor (server=${ServerService.running}, chroot=$chroot, kernelSysvipc=$sysv)")
+                if (skipHint != null) add("! job: $skipHint")
+            }
+        }
+        fun serviceLines(svcName: String, maxLines: Int): List<String> {
+            val lines = tailLog(svcName, maxLines)
+            return lines.ifEmpty { statusLines(svcName) }
+        }
         if (names.size == 1) {
             val svc = names[0]
-            showLog(labelOf(svc), svc, tailLog(svc, 160).joinToString("\n").ifEmpty { getString(R.string.home_no_output) })
+            showLog(labelOf(svc), svc, serviceLines(svc, 160).joinToString("\n").ifEmpty { getString(R.string.home_no_output) })
             return
         }
         val options = listOf(getString(R.string.home_logs_all) to null as String?) + names.map { labelOf(it) to it }
         design.choose(getString(R.string.home_service_logs), options, -1, getString(R.string.home_logs_choose)) { index ->
             if (index == 0) {
-                val output = names.flatMap { svc -> tailLog(svc, 60).map { "[$svc] $it" } }
+                val output = names.flatMap { svc -> serviceLines(svc, 60).map { "[$svc] $it" } }
                     .joinToString("\n").ifEmpty { getString(R.string.home_no_output) }
                 showLog(app.name, getString(R.string.home_logs_all), output)
             } else {
                 val svc = names[index - 1]
-                showLog(labelOf(svc), svc, tailLog(svc, 160).joinToString("\n").ifEmpty { getString(R.string.home_no_output) })
+                showLog(labelOf(svc), svc, serviceLines(svc, 160).joinToString("\n").ifEmpty { getString(R.string.home_no_output) })
             }
         }
     }
