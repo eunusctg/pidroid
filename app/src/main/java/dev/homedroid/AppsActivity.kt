@@ -28,6 +28,8 @@ class AppsActivity : MobileActivity() {
     // A location picked before storage access was granted, applied once it is.
     private var pending: Pair<AppDef, File>? = null
     private val cards = mutableListOf<Card>()
+    private val companionCards = mutableListOf<CompanionCard>()
+    private lateinit var companionHeader: View
     private var query = ""
     private lateinit var noMatches: TextView
     private var filter = 0
@@ -86,6 +88,16 @@ class AppsActivity : MobileActivity() {
         var updateVisualKey: String = "",
     )
 
+    private class CompanionCard(
+        val app: CompanionAppsCore.CompanionApp,
+        val view: LinearLayout,
+        val pill: MobileUi.Pill,
+        val status: TextView,
+        val open: UiButton,
+        val getApk: UiButton,
+        var installed: Boolean = false,
+    )
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val paths = Paths(this)
@@ -137,6 +149,9 @@ class AppsActivity : MobileActivity() {
         emptyInstalled = design.state(Icon.Apps, "No apps installed yet", "Pick one from the library to get started. Installs run in the background.",
             "Show all apps") { seg.select(0, notify = true) }
         page.addView(emptyInstalled)
+        companionHeader = design.header(getString(R.string.companion_section_title), getString(R.string.companion_section_body))
+        page.addView(companionHeader)
+        CompanionAppsCore.ALL.forEach { page.addView(companionCard(it)) }
         apps.catalog.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }).forEachIndexed { i, app -> page.addView(card(app, i)) }
         if (savedInstanceState == null) design.enter(page)
     }
@@ -303,18 +318,96 @@ class AppsActivity : MobileActivity() {
         return box
     }
 
+    private fun companionCard(app: CompanionAppsCore.CompanionApp): View {
+        val box = design.card(kind = CardKind.Elevated, padding = Space.MD)
+        design.depthPress(box)
+        val head = design.row().apply { gravity = Gravity.TOP }
+        val bg = p.tertiaryContainer
+        val fg = p.onTertiaryContainer
+        head.addView(FrameLayout(this).apply {
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Palette.mix(bg, fg, if (p.dark) 0.14f else 0.06f), bg)
+            ).apply {
+                cornerRadius = design.dpf((Shape.MD + 2).toFloat())
+                setStroke(design.dpf(0.75f).toInt().coerceAtLeast(1), p.alpha(fg, 0.18f))
+            }
+            elevation = design.dpf(2f)
+            addView(IconView(this@AppsActivity, Icon.Terminal, fg),
+                FrameLayout.LayoutParams(design.dp(22), design.dp(22), Gravity.CENTER))
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, design.lp(design.dp(42), design.dp(42), end = Space.SM))
+        val words = design.column()
+        words.addView(design.text(app.name, TypeStyle.TitleMedium).apply { if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true })
+        words.addView(design.text(getString(R.string.pocketnt_meta, app.license), TypeStyle.BodySmall, p.onSurfaceVariant), design.lp(top = 2))
+        head.addView(words, design.lp(0, -2, 1f))
+        val pill = design.pill()
+        head.addView(pill.view, design.lp(-2, -2, start = Space.SM))
+        box.addView(head)
+
+        box.addView(
+            design.text(getString(R.string.pocketnt_description_short), TypeStyle.BodyMedium, p.onSurfaceVariant),
+            design.lp(top = Space.SM),
+        )
+        val status = design.text(CompanionApps.summaryLine(this, app), TypeStyle.BodySmall, p.onSurfaceVariant)
+        box.addView(status, design.lp(top = Space.XS))
+
+        val actions = design.row()
+        val open = design.button(getString(R.string.pocketnt_action_open), ButtonKind.Filled, Icon.OpenExternal, compact = true) {
+            if (!CompanionApps.launch(this, app)) {
+                design.snackbar(getString(R.string.pocketnt_launch_failed))
+            }
+        }
+        val getApk = design.button(getString(R.string.pocketnt_action_get_apk), ButtonKind.Filled, Icon.Download, compact = true) {
+            design.snackbar(getString(R.string.pocketnt_checking_release))
+            CompanionApps.openLatestRelease(this, app) { msg -> design.snackbar(msg) }
+        }
+        val details = design.button(getString(R.string.pocketnt_action_details), ButtonKind.Outlined, Icon.Info, compact = true) {
+            CompanionApps.showDetailsSheet(this, design, app) { refresh() }
+        }
+        for (b in listOf(open, getApk, details)) {
+            actions.addView(b, design.lp(0, -2, 1f, start = Space.XXS, end = Space.XXS))
+        }
+        box.addView(actions, design.lp(top = Space.SM))
+
+        companionCards += CompanionCard(app, box, pill, status, open, getApk)
+        return box
+    }
+
     private fun applyFilter() {
+        var anyCompanion = false
+        for (c in companionCards) {
+            val visible = CompanionAppsCore.matches(c.app, query, c.installed, filter)
+            c.view.setVisibleIfChanged(visible)
+            if (visible) anyCompanion = true
+        }
+        companionHeader.setVisibleIfChanged(anyCompanion)
         for (c in cards) {
             val visible = AppLibraryCore.matches(c.app.name, c.app.id, query, c.installed, filter)
             c.view.setVisibleIfChanged(visible)
         }
-        emptyInstalled.setVisibleIfChanged(query.isEmpty() && filter == 1 && cards.none { it.installed })
-        noMatches.setVisibleIfChanged(query.isNotEmpty() && cards.none { it.view.visibility == View.VISIBLE })
+        val anyInstalled = cards.any { it.installed } || companionCards.any { it.installed }
+        val anyVisible = anyCompanion || cards.any { it.view.visibility == View.VISIBLE }
+        emptyInstalled.setVisibleIfChanged(query.isEmpty() && filter == 1 && !anyInstalled)
+        noMatches.setVisibleIfChanged(query.isNotEmpty() && !anyVisible)
     }
 
     private fun refresh() {
         val busy = Jobs.running
         val running = ServerService.supervisor?.daemons.orEmpty().associateBy { it.spec.name }
+        for (cc in companionCards) {
+            val installed = CompanionApps.isInstalled(this, cc.app)
+            cc.installed = installed
+            val compat = CompanionApps.deviceCompatibility(this, cc.app)
+            when {
+                installed -> cc.pill.set(getString(R.string.pocketnt_pill_installed), Tone.Success)
+                compat.supported -> cc.pill.set(getString(R.string.pocketnt_pill_ready), Tone.Primary)
+                else -> cc.pill.set(getString(R.string.pocketnt_pill_incompatible), Tone.Warning)
+            }
+            cc.status.setTextIfChanged(CompanionApps.summaryLine(this, cc.app))
+            cc.open.setVisibleIfChanged(installed)
+            cc.getApk.setVisibleIfChanged(!installed)
+        }
         var installedCount = 0
         val eligible = mutableListOf<AppDef>()
         for (c in cards) {

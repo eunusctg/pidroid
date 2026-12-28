@@ -868,4 +868,37 @@
     <string name="ssl_alg_rsa">RSA 2048</string>
     <string name="ssl_challenge_http">HTTP-01</string>
     <string name="ssl_challenge_dns">DNS-01</string>
+
+    <!-- Companion Android apps (PocketNT). -->
+    <string name="home_pocketnt">PocketNT</string>
+    <string name="home_pocketnt_body">原生 Windows ARM64 應用程式</string>
+    <string name="companion_section_title">配套應用程式</string>
+    <string name="companion_section_body">可與 PiDroid 搭配使用的獨立 Android 應用程式</string>
+    <string name="pocketnt_meta">獨立 Android 應用程式 · %1$s</string>
+    <string name="pocketnt_description_short">透過使用者模式 NT 核心在 Android 上執行原生 Windows ARM64 程式 — 不需要虛擬機器或 root。</string>
+    <string name="pocketnt_description_full">PocketNT（everettjf/PocketNT）是一款開源 Android 應用程式，內建使用者模式 NT 核心，可在手機上直接載入 Windows ARM64 執行檔與 Microsoft DLL，無需虛擬機器或 root。由於它使用獨立的 Android 圖形堆疊與原生核心，因此會以單獨的 APK 安裝，而非在 Alpine 內執行。</string>
+    <string name="pocketnt_sheet_subtitle">Windows ARM64 相容層</string>
+    <string name="pocketnt_pill_installed">已安裝</string>
+    <string name="pocketnt_pill_ready">可用</string>
+    <string name="pocketnt_pill_incompatible">不相容</string>
+    <string name="pocketnt_status_compatible">與此裝置相容 · %1$s</string>
+    <string name="pocketnt_status_wrong_abi">需要 ARM64（arm64-v8a）裝置</string>
+    <string name="pocketnt_status_old_android">需要 Android 12 或更新版本</string>
+    <string name="pocketnt_status_16k_pages">不支援 16 KB 記憶體分頁</string>
+    <string name="pocketnt_status_low_storage">建議保留約 13 GB 可用空間（目前 %1$s）</string>
+    <string name="pocketnt_req_android">Android 12 或更新版本</string>
+    <string name="pocketnt_req_arm64">64 位元 ARM（arm64-v8a）處理器</string>
+    <string name="pocketnt_req_pagesize">4 KB 記憶體分頁大小</string>
+    <string name="pocketnt_req_storage">建議約有 13 GB 可用儲存空間</string>
+    <string name="pocketnt_req_storage_free">建議約有 13 GB 可用儲存空間（目前 %1$s）</string>
+    <string name="pocketnt_license_note">開源（%1$s）。APK 不包含 Windows 檔案；首次啟動時 PocketNT 會直接從 Microsoft 下載 Windows 11 ARM64（約 6.4 GB）。您需要有效的 Windows 授權。</string>
+    <string name="pocketnt_action_open">開啟</string>
+    <string name="pocketnt_action_get_apk">取得 APK</string>
+    <string name="pocketnt_action_details">詳細資料</string>
+    <string name="pocketnt_action_github">開啟 GitHub</string>
+    <string name="pocketnt_checking_release">正在檢查 GitHub 最新版本…</string>
+    <string name="pocketnt_opening_release">正在瀏覽器中開啟 PocketNT %1$s</string>
+    <string name="pocketnt_opening_releases">正在瀏覽器中開啟 PocketNT 版本頁面</string>
+    <string name="pocketnt_open_browser_failed">找不到可用來開啟連結的瀏覽器</string>
+    <string name="pocketnt_launch_failed">無法啟動 PocketNT</string>
 </resources>

@@ -889,4 +889,37 @@
     <string name="ssl_alg_rsa">RSA 2048</string>
     <string name="ssl_challenge_http">HTTP-01</string>
     <string name="ssl_challenge_dns">DNS-01</string>
+
+    <!-- Companion Android apps (PocketNT). -->
+    <string name="home_pocketnt">PocketNT</string>
+    <string name="home_pocketnt_body">تطبيقات Windows ARM64 أصلية</string>
+    <string name="companion_section_title">تطبيقات مصاحبة</string>
+    <string name="companion_section_body">تطبيقات أندرويد مستقلة تعمل إلى جانب PiDroid</string>
+    <string name="pocketnt_meta">تطبيق أندرويد مستقل · %1$s</string>
+    <string name="pocketnt_description_short">شغّل برامج Windows ARM64 الأصلية على أندرويد عبر نواة NT في وضع المستخدم — بدون آلة افتراضية أو صلاحيات روت.</string>
+    <string name="pocketnt_description_full">PocketNT (everettjf/PocketNT) هو تطبيق أندرويد مفتوح المصدر مزوّد بنواة NT في وضع المستخدم لتحميل ملفات Windows ARM64 ومكتبات Microsoft DLL مباشرةً على هاتفك بدون آلة افتراضية أو روت. ونظرًا لاعتماده على رسوميات أندرويد ونواته الخاصة، يُثبَّت كملف APK مستقل بدلًا من داخل Alpine.</string>
+    <string name="pocketnt_sheet_subtitle">طبقة توافق Windows ARM64</string>
+    <string name="pocketnt_pill_installed">مثبّت</string>
+    <string name="pocketnt_pill_ready">جاهز</string>
+    <string name="pocketnt_pill_incompatible">غير متوافق</string>
+    <string name="pocketnt_status_compatible">متوافق مع هذا الجهاز · %1$s</string>
+    <string name="pocketnt_status_wrong_abi">يتطلب جهازًا بمعالج ARM64 (arm64-v8a)</string>
+    <string name="pocketnt_status_old_android">يتطلب أندرويد 12 أو أحدث</string>
+    <string name="pocketnt_status_16k_pages">غير متوافق مع صفحات ذاكرة 16 كيلوبايت</string>
+    <string name="pocketnt_status_low_storage">يحتاج إلى نحو 13 غيغابايت فارغة (%1$s متاحة)</string>
+    <string name="pocketnt_req_android">أندرويد 12 أو أحدث</string>
+    <string name="pocketnt_req_arm64">معالج ARM بمعمارية 64 بت (arm64-v8a)</string>
+    <string name="pocketnt_req_pagesize">حجم صفحة ذاكرة 4 كيلوبايت</string>
+    <string name="pocketnt_req_storage">يوصى بنحو 13 غيغابايت مساحة تخزين فارغة</string>
+    <string name="pocketnt_req_storage_free">يوصى بنحو 13 غيغابايت مساحة تخزين فارغة (%1$s متاحة)</string>
+    <string name="pocketnt_license_note">مفتوح المصدر (%1$s). لا يتضمن ملف APK ملفات Windows؛ عند التشغيل الأول يحمّل PocketNT نظام Windows 11 ARM64 (~6.4 غيغابايت) مباشرةً من Microsoft. يلزم ترخيص Windows صالح.</string>
+    <string name="pocketnt_action_open">فتح</string>
+    <string name="pocketnt_action_get_apk">تنزيل APK</string>
+    <string name="pocketnt_action_details">التفاصيل</string>
+    <string name="pocketnt_action_github">فتح GitHub</string>
+    <string name="pocketnt_checking_release">جارٍ التحقق من أحدث إصدار على GitHub…</string>
+    <string name="pocketnt_opening_release">جارٍ فتح PocketNT %1$s في المتصفح</string>
+    <string name="pocketnt_opening_releases">جارٍ فتح إصدارات PocketNT في المتصفح</string>
+    <string name="pocketnt_open_browser_failed">لا يوجد متصفح متاح لفتح الرابط</string>
+    <string name="pocketnt_launch_failed">تعذّر تشغيل PocketNT</string>
 </resources>

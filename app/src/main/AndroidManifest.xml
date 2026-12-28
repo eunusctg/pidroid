@@ -51,6 +51,7 @@
 
     <queries>
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+        <package android:name="com.pocketnt.app" />
     </queries>
 
     <!-- Cleartext HTTP is allowed: the app talks to its own servers on 127.0.0.1 (llama.cpp on

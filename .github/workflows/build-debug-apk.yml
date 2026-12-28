@@ -74,12 +74,14 @@ jobs:
             if [ -s debug.keystore.base64 ]; then
               tr -d '[:space:]' < debug.keystore.base64 | base64 -d > debug.keystore
             else
+              echo "::warning::debug.keystore.base64 is missing; generating a new temporary debug keystore (this APK will not install over builds signed with another key without uninstalling first)."
               keytool -genkeypair -v -keystore debug.keystore \
                 -storepass android -alias androiddebugkey -keypass android \
                 -keyalg RSA -keysize 2048 -validity 10000 \
                 -dname "CN=Android Debug,O=Android,C=US"
             fi
           fi
+          keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey | grep -E "SHA1:|SHA256:|Valid"
 
       - name: Ensure bundled libcaddy.so binaries
         run: |
@@ -134,11 +136,17 @@ jobs:
           grep -Fxq 'lib/arm64-v8a/libcaddy.so' <<< "$ENTRIES"
           grep -Fxq 'lib/x86_64/libcaddy.so' <<< "$ENTRIES"
           echo "Verified both libcaddy.so ABIs inside $APK"
-          AAPT2="${ANDROID_SDK_ROOT}/build-tools/36.0.0/aapt2"
-          if [ -x "$AAPT2" ]; then
-            BADGING="$("$AAPT2" dump badging "$APK")"
+          BT="${ANDROID_SDK_ROOT}/build-tools/36.0.0"
+          if [ -x "$BT/aapt2" ]; then
+            BADGING="$("$BT/aapt2" dump badging "$APK")"
             grep -q "package: name='dev.pidroid'" <<< "$BADGING"
             awk 'NR<=5' <<< "$BADGING"
+          fi
+          if [ -x "$BT/zipalign" ]; then
+            "$BT/zipalign" -c 4 "$APK"
+          fi
+          if [ -x "$BT/apksigner" ]; then
+            "$BT/apksigner" verify --min-sdk-version 26 --print-certs "$APK"
           fi
 
       - name: Package APK and checksum
