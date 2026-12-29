@@ -165,6 +165,15 @@ class AppsTest {
             discourseDbRun.contains("retrying with default locale"))
         assertTrue("Discourse db must install missing su-exec when running as root",
             discourseDbRun.contains("su-exec missing; installing su-exec"))
+        val discourseDbSvc = byId.getValue("discourse").services.first { it.name == "db" }
+        assertFalse("Discourse db must not require kernel SysV IPC so Root Chroot runs it without proot",
+            discourseDbSvc.sysvipc)
+        assertTrue("Discourse db must provide pg-shm-shim-v1.so fallback when /proc/sys/kernel/shmmni is absent",
+            discourseDbRun.contains("/proc/sys/kernel/shmmni") &&
+                discourseDbRun.contains("pg-shm-shim-v1.so") &&
+                discourseDbRun.contains("LD_PRELOAD="))
+        assertTrue("Discourse db must invoke timeout on postgres binary directly, not shell function",
+            discourseDbRun.contains("pg_probe_cfg()") && !discourseDbRun.contains("run_timed 15 pg_exec"))
         assertTrue("Discourse server must include psql readiness fallback",
             discourseScript.contains("psql -h \"\$DISCOURSE_DATABASE_HOST\" -p \"\$DISCOURSE_DATABASE_PORT_NUMBER\" -U \"\$DISCOURSE_DATABASE_USER\" -d postgres -c \"SELECT 1\""))
         for (appId in listOf("brightbean", "postgresql", "teldrive", "matrix-auth-service")) {
