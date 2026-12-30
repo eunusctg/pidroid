@@ -180,6 +180,21 @@ class AppsTest {
                 discourseDbRun.contains("pg_diag_access"))
         assertTrue("Discourse server must include psql readiness fallback",
             discourseScript.contains("psql -h \"\$DISCOURSE_DATABASE_HOST\" -p \"\$DISCOURSE_DATABASE_PORT_NUMBER\" -U \"\$DISCOURSE_DATABASE_USER\" -d postgres -c \"SELECT 1\""))
+        assertTrue("Discourse server must always set developer_emails to avoid missing admin email warning",
+            discourseScript.contains("export DISCOURSE_DEVELOPER_EMAILS=\"\${DEVELOPER_EMAIL}\"") &&
+                discourseScript.contains("developer_emails = \${DEVELOPER_EMAIL}"))
+        assertTrue("Discourse server must ignore system/bot admin accounts (id <= 0) and verify password",
+            discourseScript.contains("User.where(\"id > 0 AND admin = ?\", true)") &&
+                discourseScript.contains("admin.id.to_i <= 0") &&
+                discourseScript.contains("confirm_password?(password)") &&
+                discourseScript.contains(".admin-verified-v3"))
+        assertTrue("Discourse server must auto-activate new users without disabling reset/change email tokens",
+            discourseScript.contains("pidroid_auto_activate.rb") &&
+                discourseScript.contains("pidroid_auto_activate_new_user") &&
+                discourseScript.contains("EmailToken.scopes[:signup]") &&
+                discourseScript.contains("self[:scope] == signup_scope") &&
+                discourseScript.contains("must_approve_users") &&
+                discourseScript.contains("pidroid_auto_confirm_signup"))
         for (appId in listOf("brightbean", "postgresql", "teldrive", "matrix-auth-service")) {
             val dbRun = byId.getValue(appId).services.first { it.name == "db" }.run!!.joinToString("\n")
             assertTrue("$appId db must guard chown", dbRun.lines().filter { it.trim().startsWith("chown ") }.all { it.contains("|| true") })
