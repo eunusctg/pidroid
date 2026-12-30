@@ -242,7 +242,7 @@ function runBootstrap({
   const sockPath = prepareSetupSocket(configDir);
   writeFileAtomic(statePath, `${STATE_PENDING}\n`);
   fs.rmSync(promotePath, { force: true });
-  console.log('Homedroid audiobookshelf: First-run setup required — port 13378 stays closed until you set up the admin login in Homedroid.');
+  console.log('PiDroid audiobookshelf: First-run setup required — port 13378 stays closed until you set up the admin login in PiDroid.');
 
   // Upstream Audiobookshelf binds only a Unix domain socket when HOST starts with "unix/",
   // leaving TCP PORT closed so direct/proxied/tunnelled loopback routes cannot reach /init.
@@ -348,7 +348,7 @@ function runBootstrap({
 
           writeFileAtomic(statePath, `${STATE_CONFIGURED}\n`);
           fs.rmSync(promotePath, { force: true });
-          console.log('Homedroid audiobookshelf: Admin account created; Audiobookshelf is now reachable on your network.');
+          console.log('PiDroid audiobookshelf: Admin account created; Audiobookshelf is now reachable on your network.');
           finish(0);
           return;
         }

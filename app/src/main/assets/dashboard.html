@@ -1751,7 +1751,7 @@ dialog::backdrop {
           <div class="hint">Push to your own phone, also away from home: <b>ntfy</b> (install the ntfy app and subscribe to a hard-to-guess topic) or a <b>Telegram</b> bot (create one with @BotFather, then message it once; the chat id is your user id, from @userinfobot).</div>
           <div class="ai-row">
             <label class="field">ntfy server<input name="ntfyServer" value="https://ntfy.sh" spellcheck="false"></label>
-            <label class="field">ntfy topic<input name="ntfyTopic" placeholder="homedroid-7f3k2q" spellcheck="false"></label>
+            <label class="field">ntfy topic<input name="ntfyTopic" placeholder="pidroid-7f3k2q" spellcheck="false"></label>
             <label class="field">ntfy token (optional)<input name="ntfyToken" type="password" autocomplete="off"></label>
             <label class="field">Telegram bot token<input name="tgToken" type="password" autocomplete="off" placeholder="123456:ABC…"></label>
             <label class="field">Telegram chat id<input name="tgChat" placeholder="123456789" spellcheck="false"></label>
@@ -5917,7 +5917,7 @@ function tailscaleDialog(turnOn) {
   const f = form.elements;
   f.hostname.value = t.hostname; f.loginServer.value = t.loginServer || ''; f.serve.value = t.serve; f.exitNode.checked = t.exitNode;
   f.routes.value = t.routes.replaceAll(',', ', '); f.tags.value = t.tags; f.proxy.checked = t.proxy;
-  const host = () => $('[data-host]', form).textContent = f.hostname.value || 'homedroid';
+  const host = () => $('[data-host]', form).textContent = f.hostname.value || 'pidroid';
   f.hostname.oninput = host; host();
   return new Promise(resolve => {
     dlg.onclose = () => resolve(dlg.returnValue !== 'ok' ? null : {
@@ -5954,7 +5954,7 @@ const GUIDES = {
     {title: 'Create a tunnel', html: () => `
       <ol><li>Open ${ext('https://one.dash.cloudflare.com/', 'Cloudflare Zero Trust')} and pick your account. The first time, choose a team name and the Free plan.</li>
       <li>Go to <b>Networks → Tunnels</b> and click <b>Create a tunnel</b>.</li>
-      <li>Choose <b>Cloudflared</b>, name it (for example <span class="mono">homedroid</span>) and click <b>Save tunnel</b>.</li></ol>`},
+      <li>Choose <b>Cloudflared</b>, name it (for example <span class="mono">pidroid</span>) and click <b>Save tunnel</b>.</li></ol>`},
     {title: 'Copy the tunnel token', html: () => `
       <ol><li>Cloudflare now shows <b>Install and run a connector</b>. Any operating system tab is fine; you won't run the command.</li>
       <li>Copy the command and keep only the long part after <span class="mono">--token</span>. It starts with <span class="mono">eyJ</span>.</li>
@@ -5976,7 +5976,7 @@ const GUIDES = {
   ]},
   tailscale: {title: 'Set up Tailscale', steps: [
     {title: 'What you get', html: () => `
-      <p>Tailscale puts the phone on your private network (your <b>tailnet</b>). From your laptop or other phone you can open every app at <span class="mono">http://homedroid:&lt;port&gt;</span> and SSH to <span class="mono">homedroid</span>, from anywhere, without publishing anything on the internet.</p>
+      <p>Tailscale puts the phone on your private network (your <b>tailnet</b>). From your laptop or other phone you can open every app at <span class="mono">http://pidroid:&lt;port&gt;</span> and SSH to <span class="mono">pidroid</span>, from anywhere, without publishing anything on the internet.</p>
       <ul><li>No port forwarding; works on mobile data and behind CGNAT.</li>
       <li>PiDroid runs Tailscale in userspace mode: it needs no root and doesn't take the phone's VPN slot, so other VPN apps keep working.</li>
       <li>The free Personal plan is enough.</li></ul>`},
@@ -5997,13 +5997,13 @@ const GUIDES = {
       <p class="hint">If your tailnet requires approval, approve the phone under ${ext('https://login.tailscale.com/admin/machines', 'Machines')}.</p>`},
     {title: 'Connect from your devices', html: () => `
       <p>On any device signed in to Tailscale:</p>
-      <ul><li>Dashboard: <span class="mono">http://homedroid:8800</span></li>
-      <li>Apps: <span class="mono">http://homedroid:&lt;port&gt;</span>, for example Jellyfin on 8096</li>
-      <li>SSH and SFTP: <span class="mono">ssh -p ${sshPort()} homedroid</span></li></ul>
+      <ul><li>Dashboard: <span class="mono">http://pidroid:8800</span></li>
+      <li>Apps: <span class="mono">http://pidroid:&lt;port&gt;</span>, for example Jellyfin on 8096</li>
+      <li>SSH and SFTP: <span class="mono">ssh -p ${sshPort()} pidroid</span></li></ul>
       <p>Tailscale logs devices out after 180 days by default. In ${ext('https://login.tailscale.com/admin/machines', 'Machines')}, open the phone's <b>…</b> menu and choose <b>Disable key expiry</b> so it stays connected.</p>`},
     {title: 'Optional extras', html: () => `
-      <ul><li><b>HTTPS dashboard:</b> choose <i>Tailnet only</i> under Settings for an <span class="mono">https://homedroid.&lt;tailnet&gt;.ts.net</span> address. Turn on <b>MagicDNS</b> and <b>HTTPS Certificates</b> on the ${ext('https://login.tailscale.com/admin/dns', 'DNS page')} first.</li>
-      <li><b>App HTTPS addresses:</b> the same Settings dialog lists every installed app. Set one to <i>Tailnet</i> for a private <span class="mono">https://homedroid.&lt;tailnet&gt;.ts.net:&lt;port&gt;</span> address, or to <i>Public</i> to publish it with Funnel. PiDroid re-applies these routes after every restart and update.</li>
+      <ul><li><b>HTTPS dashboard:</b> choose <i>Tailnet only</i> under Settings for an <span class="mono">https://pidroid.&lt;tailnet&gt;.ts.net</span> address. Turn on <b>MagicDNS</b> and <b>HTTPS Certificates</b> on the ${ext('https://login.tailscale.com/admin/dns', 'DNS page')} first.</li>
+      <li><b>App HTTPS addresses:</b> the same Settings dialog lists every installed app. Set one to <i>Tailnet</i> for a private <span class="mono">https://pidroid.&lt;tailnet&gt;.ts.net:&lt;port&gt;</span> address, or to <i>Public</i> to publish it with Funnel. PiDroid re-applies these routes after every restart and update.</li>
       <li><b>Funnel</b> makes an address public. The tailnet policy must allow Funnel; if it doesn't, the card shows the link to turn it on.</li>
       <li><b>Exit node</b> and <b>subnet routes</b> need approving under the phone's <b>Edit route settings</b> in Machines.</li>
       <li><b>Local proxy</b> lets programs on the phone (in Alpine, for example) reach your other devices through <span class="mono">127.0.0.1:1055</span>.</li></ul>`},
@@ -6054,7 +6054,7 @@ const GUIDES = {
       <ol><li>Turn on the <b>Tailscale</b> module and sign in.</li>
       <li>In the ${ext('https://login.tailscale.com/admin/dns', 'Tailscale admin console, DNS')}, enable both <b>MagicDNS</b> and <b>HTTPS Certificates</b>.</li>
       <li>On the <b>Tailscale</b> card open <b>Settings</b>, find <b>App HTTPS addresses</b> and set <b>Vaultwarden</b> to <b>Tailnet</b> (or <b>Public</b> to publish it on the internet with Funnel), then click <b>Save</b>. No command to type.</li></ol>
-      <p>Your vault is now at <span class="mono">https://${esc(tsDns() || 'homedroid.<tailnet>.ts.net')}:8000</span> for devices on your tailnet.</p>
+      <p>Your vault is now at <span class="mono">https://${esc(tsDns() || 'pidroid.<tailnet>.ts.net')}:8000</span> for devices on your tailnet.</p>
       <p class="hint">PiDroid saves that route and re-applies it after every restart, update and settings change, so there is nothing to re-run. Tailnet keeps the app private to your tailnet; Public publishes it on port <span class="mono">8443</span> or <span class="mono">10000</span>. Cloudflare Tunnel (Option A) stays the way to reach the vault at your own domain.</p>`},
     {title: 'Create your account and lock down signups', html: () => `
       <ol><li>New installs have open sign-up turned off, so nobody who finds the address can register. To create your own account, do steps 2 and 3 first, then in <span class="mono">/admin</span> open <b>Users</b>, invite your own email address (no mail server needed), and click <b>Create account</b> on your private (or Access-protected) <span class="mono">https://...</span> Vaultwarden URL with that address and a strong master password. Installs from before this change keep their sign-up setting: uncheck <b>Allow new signups</b> there once your accounts exist.</li>
@@ -6065,7 +6065,7 @@ const GUIDES = {
       <p>Official Bitwarden clients work straight against your phone:</p>
       <ol><li>Install the Bitwarden app on Android/iOS, desktop, or browser extension.</li>
       <li>On the login screen, open <b>Logging in on</b> (Server URL) and choose <b>Self-hosted</b>.</li>
-      <li>Enter your Vaultwarden URL (for example <span class="mono">https://vault.example.com</span> or <span class="mono">https://${esc(tsDns() || 'homedroid.<tailnet>.ts.net')}:8000</span>) and save.</li>
+      <li>Enter your Vaultwarden URL (for example <span class="mono">https://vault.example.com</span> or <span class="mono">https://${esc(tsDns() || 'pidroid.<tailnet>.ts.net')}:8000</span>) and save.</li>
       <li>Sign in with your email and master password, then turn on Autofill and biometrics/PIN unlock in the Bitwarden app.</li></ol>`},
     {title: 'Backups and good to know', html: () => `
       <ul><li>All vault data lives in <span class="mono">/var/lib/vaultwarden</span> inside Alpine (<span class="mono">db.sqlite3</span>, <span class="mono">rsa_key.pem</span>, <span class="mono">attachments</span>, <span class="mono">config.json</span>). Use <b>Tools → Export vault</b> (password-protected JSON) regularly and keep a copy off the phone.</li>
@@ -8172,7 +8172,7 @@ function openWidgetSettings(id) {
 // ---- Actions for the customization UI ----
 const exportPrefs = () => {
   const url = URL.createObjectURL(new Blob([JSON.stringify(prefs, null, 2)], {type: 'application/json'})), a = document.createElement('a');
-  a.href = url; a.download = 'homedroid-dashboard.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  a.href = url; a.download = 'pidroid-dashboard.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
 };
 $('#custFile').onchange = async e => {
   const file = e.target.files[0]; e.target.value = ''; if (!file) return;
@@ -8504,7 +8504,7 @@ const runBusy = r => r && (r.status === 'queued' || r.status === 'running');
 function mcpSnippets(url, token) {
   const t = token || 'hdm_…';
   return {
-    claude: `claude mcp add --transport http homedroid ${url} \\\n  --header "Authorization: Bearer ${t}"`,
+    claude: `claude mcp add --transport http pidroid ${url} \\\n  --header "Authorization: Bearer ${t}"`,
     desktop: JSON.stringify({mcpServers: {homedroid: {command: 'npx', args: ['-y', 'mcp-remote', url, '--allow-http', '--header', 'Authorization: Bearer ${HOMEDROID_MCP_TOKEN}'], env: {HOMEDROID_MCP_TOKEN: t}}}}, null, 2),
     cursor: JSON.stringify({mcpServers: {homedroid: {url, headers: {Authorization: 'Bearer ' + t}}}}, null, 2),
     vscode: JSON.stringify({inputs: [{type: 'promptString', id: 'homedroid-token', description: 'PiDroid MCP token', password: true}], servers: {homedroid: {type: 'http', url, headers: {Authorization: 'Bearer ${input:homedroid-token}'}}}}, null, 2),
@@ -13231,7 +13231,7 @@ ROOT_UI['keep-alive'] = {
     ru: {title: 'Без root', hint: 'Телефон без root получит тот же эффект, если один раз выполнить эти команды с компьютера через adb.', copy: 'Копировать команды', copied: 'Команды скопированы'},
   },
   body(f, c) {
-    const st = f.status || {}, text = rtKaCommands(st.package || 'dev.homedroid', st.phantom !== false).join('\n');
+    const st = f.status || {}, text = rtKaCommands(st.package || 'dev.pidroid', st.phantom !== false).join('\n');
     return `<div class="stack" style="gap:6px"><div class="title" style="font-weight:600">${esc(c.title)}</div><div class="hint">${esc(c.hint)}</div>
       <pre class="mono" dir="ltr" translate="no" style="white-space:pre-wrap;overflow:auto;margin:0">${esc(text)}</pre>
       <div><button type="button" class="btn sm" data-act="rtKaCopy" data-text="${esc(text)}" data-what="${esc(c.copied)}">${icon('copy')}${esc(c.copy)}</button></div></div>`;
@@ -13768,7 +13768,7 @@ async function diagnosticsFetch() {
   const res = await fetch(apiBase() + 'diagnostics', {headers: {'X-Homedroid-Request': '1'}});
   if (res.status === 401) { showLogin(); throw new Error('Log in first'); }
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.statusText);
-  return {text: await res.text(), name: /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '')?.[1] || 'homedroid-diagnostics.txt'};
+  return {text: await res.text(), name: /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '')?.[1] || 'pidroid-diagnostics.txt'};
 }
 async function diagnosticsCopyReport() {
   try { await copyText((await diagnosticsFetch()).text, diagText.copied); } catch (e) { toast(e.message, true); }
@@ -14522,7 +14522,7 @@ function sslCard(c) {
 
 function sslSelfSignedDialog() {
   const defs = sslState.defaults || {};
-  const defDomains = (defs.suggestedDomains || ['homedroid.local', 'localhost']).slice(0, 3).join(', ');
+  const defDomains = (defs.suggestedDomains || ['pidroid.local', 'localhost']).slice(0, 3).join(', ');
   const defIps = (defs.suggestedIps || ['127.0.0.1']).join(', ');
   const webPort = connectionSettings?.webPort || 8080;
   formDialog({
@@ -14531,7 +14531,7 @@ function sslSelfSignedDialog() {
     wide: true,
     body: `
       <label class="field">Domains (comma-separated)
-        <input name="domains" required value="${esc(defDomains)}" placeholder="homedroid.local, localhost" spellcheck="false" autocomplete="off">
+        <input name="domains" required value="${esc(defDomains)}" placeholder="pidroid.local, localhost" spellcheck="false" autocomplete="off">
         <span class="hint">Wildcards like <span class="mono">*.home.local</span> are supported when not bound directly in Caddy.</span>
       </label>
       <label class="field">SAN IP addresses (optional)

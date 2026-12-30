@@ -818,7 +818,7 @@
     <string name="ssl_expired_ago">Expirado</string>
     <string name="ssl_bound_caddy">Caddy HTTPS :%1$d → :%2$d</string>
     <string name="ssl_domains_label">Domínios (separados por vírgula)</string>
-    <string name="ssl_domains_support">Exemplo: homedroid.local, localhost</string>
+    <string name="ssl_domains_support">Exemplo: pidroid.local, localhost</string>
     <string name="ssl_ips_label">Endereços IP SAN (opcional)</string>
     <string name="ssl_ips_support">Exemplo: 127.0.0.1, 192.168.1.50</string>
     <string name="ssl_validity_label">Validade (dias)</string>

@@ -823,7 +823,7 @@
     <string name="ssl_expired_ago">Expired</string>
     <string name="ssl_bound_caddy">Caddy HTTPS :%1$d → :%2$d</string>
     <string name="ssl_domains_label">Domains (comma-separated)</string>
-    <string name="ssl_domains_support">Example: homedroid.local, localhost</string>
+    <string name="ssl_domains_support">Example: pidroid.local, localhost</string>
     <string name="ssl_ips_label">SAN IP addresses (optional)</string>
     <string name="ssl_ips_support">Example: 127.0.0.1, 192.168.1.50</string>
     <string name="ssl_validity_label">Validity (days)</string>

@@ -72,7 +72,7 @@ test('grouping records and checks, and splitting long TXT values', () => {
 
 // ---- the repeater ----
 test('repeater names, passphrases and traffic rates', () => {
-  assert.equal(H.repeaterName(''), 'DIRECT-hd-piDroid'); assert.equal(H.repeaterName('Guest net'), 'DIRECT-hd-Guest net'); assert.equal(H.repeaterName('DIRECT-ab-Mine'), 'DIRECT-ab-Mine');
+  assert.equal(H.repeaterName(''), 'DIRECT-hd-PiDroid'); assert.equal(H.repeaterName('Guest net'), 'DIRECT-hd-Guest net'); assert.equal(H.repeaterName('DIRECT-ab-Mine'), 'DIRECT-ab-Mine');
   assert.equal(H.repeaterName('DIRECT-Mine'), 'DIRECT-hd-Mine'); assert.equal(H.repeaterName('x'.repeat(40)), 'DIRECT-hd-' + 'x'.repeat(22)); assert.equal(H.repeaterName('Café'), 'DIRECT-hd-Caf');
   assert.equal(H.repeaterPassOk('abcd-efgh-jkmn'), true); assert.equal(H.repeaterPassOk('short'), false); assert.equal(H.repeaterPassOk('x'.repeat(64)), false); assert.equal(H.repeaterPassOk('pässword12'), false);
   assert.deepEqual(plain(H.repeaterRates({bytesUp: 1000, bytesDown: 5000}, {bytesUp: 3000, bytesDown: 9000}, 2000)), {up: 1000, down: 2000});
@@ -159,14 +159,14 @@ test('QR: encode, decode and read back, from version 1 to 10', () => {
   assert.equal(seen.size, 10, 'all ten versions used');
 });
 test('QR: a real Wi-Fi payload, accents and the size limit', () => {
-  const payload = 'WIFI:T:WPA;S:DIRECT-hd-Homedroid;P:abcd-efgh-jkmn;;', q = H.qrEncode(payload), d = decode(q.modules.map(r => [...r]));
+  const payload = 'WIFI:T:WPA;S:DIRECT-hd-PiDroid;P:abcd-efgh-jkmn;;', q = H.qrEncode(payload), d = decode(q.modules.map(r => [...r]));
   assert.equal(d.text, payload); assert.ok(q.version <= 4);
   assert.equal(decode(H.qrEncode('Café ☕').modules.map(r => [...r])).text, 'Café ☕');
   const longest = 'WIFI:T:WPA;S:' + 'DIRECT-hd-' + 'n'.repeat(22) + ';P:' + 'p'.repeat(63) + ';;'; assert.ok(longest.length < 213); assert.equal(decode(H.qrEncode(longest).modules.map(r => [...r])).text, longest);
   assert.throws(() => H.qrEncode('x'.repeat(214)), /too long/);
 });
 test('QR: the SVG is a black-on-white square with a four-module quiet zone', () => {
-  const q = H.qrEncode('WIFI:T:WPA;S:DIRECT-hd-Homedroid;P:abcd-efgh-jkmn;;'), side = q.size + 8;
+  const q = H.qrEncode('WIFI:T:WPA;S:DIRECT-hd-PiDroid;P:abcd-efgh-jkmn;;'), side = q.size + 8;
   const svg = H.qrSvg(q, 'Wi-Fi "join" code'); assert.ok(svg.startsWith(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${side} ${side}"`)); assert.ok(svg.includes('fill="#fff"') && svg.includes('fill="#000"')); assert.ok(!svg.includes('"join"'));
   const dark = [...svg.matchAll(/h(\d+)v1/g)].reduce((s, x) => s + +x[1], 0); assert.equal(dark, q.modules.flat().filter(Boolean).length);
   assert.ok(Number.isFinite(q.penalty) && q.mask >= 0 && q.mask < 8);
@@ -231,7 +231,7 @@ test('mock mail: accounts, passwords and the certificate', async t => {
 });
 test('mock repeater: switch, permission, settings and traffic', async t => {
   const r = await mock(t), s = (await r('repeater')).data;
-  assert.equal(s.state, 'off'); assert.equal(s.enabled, false); assert.equal(s.network.name, 'DIRECT-hd-piDroid'); assert.equal(s.proxy.allowLan, false); assert.equal(s.instructions.length, 6); assert.ok(s.limits.length >= 4);
+  assert.equal(s.state, 'off'); assert.equal(s.enabled, false); assert.equal(s.network.name, 'DIRECT-hd-PiDroid'); assert.equal(s.proxy.allowLan, false); assert.equal(s.instructions.length, 6); assert.ok(s.limits.length >= 4);
   assert.equal(s.wifiQr, `WIFI:T:WPA;S:${s.network.name};P:${s.network.passphrase};;`);
   assert.equal((await r('repeater', 'POST', {passphrase: 'short'})).status, 400); assert.equal((await r('repeater', 'POST', {band: '6'})).status, 400);
   const set = (await r('repeater', 'POST', {name: 'Guest', band: '5', allowLan: true})).data; assert.equal(set.network.name, 'DIRECT-hd-Guest'); assert.equal(set.network.band, '5'); assert.equal(set.proxy.allowLan, true);

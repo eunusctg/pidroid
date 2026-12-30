@@ -174,6 +174,10 @@ class AppsTest {
                 discourseDbRun.contains("LD_PRELOAD="))
         assertTrue("Discourse db must invoke timeout on postgres binary directly, not shell function",
             discourseDbRun.contains("pg_probe_cfg()") && !discourseDbRun.contains("run_timed 15 pg_exec"))
+        assertTrue("Discourse db must ensure parent dirs are traversable and start from / for su-exec postgres",
+            discourseDbRun.contains("cd / 2>/dev/null || true") &&
+                discourseDbRun.contains("chmod 755 /var /var/lib /var/lib/discourse /run") &&
+                discourseDbRun.contains("pg_diag_access"))
         assertTrue("Discourse server must include psql readiness fallback",
             discourseScript.contains("psql -h \"\$DISCOURSE_DATABASE_HOST\" -p \"\$DISCOURSE_DATABASE_PORT_NUMBER\" -U \"\$DISCOURSE_DATABASE_USER\" -d postgres -c \"SELECT 1\""))
         for (appId in listOf("brightbean", "postgresql", "teldrive", "matrix-auth-service")) {
@@ -181,6 +185,8 @@ class AppsTest {
             assertTrue("$appId db must guard chown", dbRun.lines().filter { it.trim().startsWith("chown ") }.all { it.contains("|| true") })
             assertTrue("$appId db must guard exec su-exec",
                 dbRun.contains("command -v su-exec") && dbRun.contains("exec postgres "))
+            assertTrue("$appId db must ensure parent dirs are traversable and start from /",
+                dbRun.contains("cd / 2>/dev/null || true") && dbRun.contains("chmod 755 /var /var/lib"))
         }
         val coturn = byId.getValue("coturn")
         assertEquals(3478, coturn.port)
@@ -301,7 +307,7 @@ class AppsTest {
         assertNull(abs.storageShared)
         assertEquals("audiobookshelf", abs.authSetup?.kind)
         assertEquals("config", abs.authSetup?.dataDir)
-        assertEquals("msg", abs.noticePattern!!.find("Homedroid audiobookshelf: msg")!!.groupValues[1])
+        assertEquals("msg", abs.noticePattern!!.find("PiDroid audiobookshelf: msg")!!.groupValues[1])
         assertEquals("$1", abs.noticeText)
         val server = abs.services.single()
         assertEquals(abs.port.toString(), server.env["PORT"])

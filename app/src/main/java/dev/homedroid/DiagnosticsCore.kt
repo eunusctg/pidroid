@@ -210,7 +210,7 @@ object DiagnosticsCore {
 
     /** A file-name safe form of [stamp] (like 20261210-134501) for the download. */
     fun fileName(stamp: String) =
-        "homedroid-diagnostics-${stamp.filter { (it in 'a'..'z') || (it in 'A'..'Z') || (it in '0'..'9') || it == '-' }.take(32)}.txt"
+        "pidroid-diagnostics-${stamp.filter { (it in 'a'..'z') || (it in 'A'..'Z') || (it in '0'..'9') || it == '-' }.take(32)}.txt"
 
     /** The report as plain text, at most [maxBytes] of UTF-8. Every log line is redacted. */
     fun format(report: Report, maxBytes: Int = MAX_BYTES): String {
@@ -219,7 +219,7 @@ object DiagnosticsCore {
             if (out.isNotEmpty()) out.add("")
             out.add("== $title ==")
         }
-        out.add("Homedroid diagnostics")
+        out.add("PiDroid diagnostics")
         out.add("Generated: ${field(report.generatedAt)}")
         out.add("Passwords, keys, tokens, public IP addresses, emails and device IDs are removed from the logs. Read the report before you share it.")
         section("App")

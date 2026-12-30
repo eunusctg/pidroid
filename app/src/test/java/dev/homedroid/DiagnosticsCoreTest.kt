@@ -164,7 +164,7 @@ class DiagnosticsCoreTest {
             ),
         )
         val expected = """
-            Homedroid diagnostics
+            PiDroid diagnostics
             Generated: 2026-12-10T12:00:00Z
             Passwords, keys, tokens, public IP addresses, emails and device IDs are removed from the logs. Read the report before you share it.
 
@@ -247,7 +247,7 @@ class DiagnosticsCoreTest {
         val text = DiagnosticsCore.format(report(services = services))
         assertTrue(text.toByteArray().size <= DiagnosticsCore.MAX_BYTES)
         assertTrue(text.trimEnd().endsWith("[truncated: the report is limited to 256 KB]"))
-        assertTrue(text.startsWith("Homedroid diagnostics"))
+        assertTrue(text.startsWith("PiDroid diagnostics"))
 
         val small = DiagnosticsCore.format(report(services = services.take(3)), maxBytes = 2048)
         assertTrue(small.toByteArray().size <= 2048)
@@ -270,8 +270,8 @@ class DiagnosticsCoreTest {
         assertEquals("5m", DiagnosticsCore.duration(300))
         assertEquals("1h 1m", DiagnosticsCore.duration(3660))
         assertEquals("1d 2h 3m", DiagnosticsCore.duration(93784))
-        assertEquals("homedroid-diagnostics-20261210-134501.txt", DiagnosticsCore.fileName("20261210-134501"))
-        assertEquals("homedroid-diagnostics-ab.txt", DiagnosticsCore.fileName("a/../b\"\n"))
+        assertEquals("pidroid-diagnostics-20261210-134501.txt", DiagnosticsCore.fileName("20261210-134501"))
+        assertEquals("pidroid-diagnostics-ab.txt", DiagnosticsCore.fileName("a/../b\"\n"))
     }
 
     @Test

@@ -18,7 +18,7 @@ object RepeaterCore {
     const val HTTP_PORT = 8282
     const val PAC_PORT = 8283
     const val SOCKS_PORT = 8284
-    const val DEFAULT_NAME = "DIRECT-hd-Homedroid"
+    const val DEFAULT_NAME = "DIRECT-hd-PiDroid"
     const val MAX_NAME_BYTES = 32
     /** Every group name [networkName] builds starts with this, so a group carrying it is one Homedroid made. */
     const val OWN_PREFIX = "DIRECT-hd-"
@@ -65,7 +65,7 @@ object RepeaterCore {
         if (Regex("DIRECT-[A-Za-z0-9]{2}-.{1,21}").matches(given) && given.toByteArray().size <= MAX_NAME_BYTES && given.all { it.code in 32..126 }) return given
         val tail = given.removePrefix("DIRECT-").filter { it.code in 32..126 }.trim()
             .replace(Regex("^[A-Za-z0-9]{2}-(?=.)"), "")
-        val clean = tail.ifEmpty { "Homedroid" }.take(MAX_NAME_BYTES - "DIRECT-hd-".length).trim().ifEmpty { "Homedroid" }
+        val clean = tail.ifEmpty { "PiDroid" }.take(MAX_NAME_BYTES - "DIRECT-hd-".length).trim().ifEmpty { "PiDroid" }
         return "DIRECT-hd-$clean"
     }
 

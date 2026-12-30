@@ -23,7 +23,7 @@ function render(allowed) {
 test('the Updates card explains the permission and offers to open it on the phone while not allowed', async () => {
   const out = await render(false);
   assert.match(out, /id="installAccessNotice"/);
-  assert.match(out, /Allow piDroid to install its own updates/);
+  assert.match(out, /Allow PiDroid to install its own updates/);
   assert.match(out, /SHA256SUMS/);
   assert.match(out, /installs nothing else/);
   assert.match(out, /data-act="updAllow"/);
@@ -41,7 +41,7 @@ test('updAllow posts to update/allow-installs and the strings are translated', a
   const ctx = vm.createContext({api: async (p, o) => { calls.push([p, o]); return {}; }, toast() {}, renderUpdate() {}});
   await vm.runInContext(`const ACT = {${script.slice(start, script.indexOf('\n  tsSettings', start)).replace(/,\s*$/, '')}}; ACT.updAllow()`, ctx);
   assert.equal(calls[0][0], 'update/allow-installs'); assert.equal(calls[0][1].method, 'POST');
-  for (const key of ['Allow piDroid to install its own updates', 'Show on the phone'])
+  for (const key of ['Allow PiDroid to install its own updates', 'Show on the phone'])
     assert.ok(script.includes(`['${key}', `), `${key} has a catalogue row`);
   void end;
 });

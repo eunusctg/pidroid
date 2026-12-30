@@ -534,7 +534,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
     }
     if (method === 'GET' && action === 'diagnostics') {
       const t = new Date(), pad = n => String(n).padStart(2, '0');
-      const name = `homedroid-diagnostics-${t.getUTCFullYear()}${pad(t.getUTCMonth() + 1)}${pad(t.getUTCDate())}-${pad(t.getUTCHours())}${pad(t.getUTCMinutes())}${pad(t.getUTCSeconds())}.txt`;
+      const name = `pidroid-diagnostics-${t.getUTCFullYear()}${pad(t.getUTCMonth() + 1)}${pad(t.getUTCDate())}-${pad(t.getUTCHours())}${pad(t.getUTCMinutes())}${pad(t.getUTCSeconds())}.txt`;
       const body = Buffer.from(F.diagnostics(p, t));
       res.writeHead(200, {'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': `attachment; filename="${name}"`, 'Cache-Control': 'no-store', 'Content-Length': body.length});
       return res.end(body);

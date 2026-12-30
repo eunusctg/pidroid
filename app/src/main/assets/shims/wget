@@ -1,8 +1,8 @@
 #!/bin/sh
-# Homedroid progress shim for wget. Installed at /usr/local/lib/homedroid/shim, first on PATH only
+# PiDroid progress shim for wget. Installed at /usr/local/lib/homedroid/shim, first on PATH only
 # while an install or update job runs (HOMEDROID_JOB=1). For "wget [-q] -O file URL" it also reports
 # how many bytes of file exist, once a second, as "@@homedroid-progress bytes <done> <total>" on
-# stderr (total 0 when the server sends no Content-Length); Homedroid shows that as a progress bar and
+# stderr (total 0 when the server sends no Content-Length); PiDroid shows that as a progress bar and
 # drops the lines from the log. Arguments, output and exit status are those of the real wget.
 PATH=${PATH#"${0%/*}":}
 [ -n "$HOMEDROID_JOB" ] || exec wget "$@"

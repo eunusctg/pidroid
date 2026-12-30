@@ -24,7 +24,7 @@ function load(language, fetchImpl) {
   vm.runInContext(section, ctx);
   return {ctx, els, copied, toasts, downloads, clicks};
 }
-const reply = (text, {status = 200, name = 'homedroid-diagnostics-20261210-120000.txt'} = {}) => async (url, opts) => ({
+const reply = (text, {status = 200, name = 'pidroid-diagnostics-20261210-120000.txt'} = {}) => async (url, opts) => ({
   status, ok: status < 400, statusText: 'Err', url, opts,
   headers: {get: h => h.toLowerCase() === 'content-disposition' ? `attachment; filename="${name}"` : null},
   text: async () => text, json: async () => ({error: 'nope'}),
@@ -85,9 +85,9 @@ test('Copy report fetches the selected phone\'s report and copies it', async () 
 });
 
 test('Download saves the report under the file name the phone sends', async () => {
-  const d = load('pt-BR', reply('REPORT', {name: 'homedroid-diagnostics-20261210-130000.txt'}));
+  const d = load('pt-BR', reply('REPORT', {name: 'pidroid-diagnostics-20261210-130000.txt'}));
   await vm.runInContext('diagnosticsDownload()', d.ctx);
-  assert.deepEqual(d.clicks, ['homedroid-diagnostics-20261210-130000.txt']);
+  assert.deepEqual(d.clicks, ['pidroid-diagnostics-20261210-130000.txt']);
   assert.equal(d.downloads[0].parts[0], 'REPORT');
   assert.match(d.downloads[0].type, /^text\/plain/);
   assert.deepEqual(d.toasts, [{msg: 'Relatório baixado', bad: undefined}]);

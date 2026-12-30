@@ -131,11 +131,34 @@ object RootChroot : RootFeature {
      * Creates the mount points as the app, not as root: folders root made would be owned by root, and proot and the
      * app's own deletes couldn't remove them. Mount points that can't be made are skipped by the launcher.
      */
+    private fun ensureTraversableDirs(rootfs: File, dir: File) {
+        val rootCanon = runCatching { rootfs.canonicalFile }.getOrElse { rootfs }
+        val chain = mutableListOf<File>()
+        var cur: File? = dir.parentFile
+        while (cur != null) {
+            val canon = runCatching { cur.canonicalFile }.getOrNull() ?: break
+            if (canon == rootCanon || !canon.toPath().startsWith(rootCanon.toPath())) break
+            chain.add(cur)
+            cur = cur.parentFile
+        }
+        for (d in chain.asReversed()) {
+            if (!d.exists()) d.mkdir()
+            val rel = d.relativeToOrNull(rootfs)?.path ?: continue
+            // Android's umask (0077) creates 0700 dirs owned by the app UID, which blocks
+            // non-root chroot daemons (e.g. postgres via su-exec) from traversing parents.
+            if (d.isDirectory && rel.isNotEmpty() && rel != "root" && !rel.startsWith("root/") && rel != "tmp") {
+                d.setReadable(true, false)
+                d.setExecutable(true, false)
+            }
+        }
+    }
+
     private fun prepareMountPoints(rootfs: File, binds: List<RootChrootCore.Bind>, aliases: List<String>) {
         fun inRoot(guest: String) = File(rootfs, guest.trimStart('/'))
         for (a in aliases) runCatching { inRoot(a).mkdirs() }
         for (b in binds) runCatching {
             val target = inRoot(b.guest)
+            ensureTraversableDirs(rootfs, target)
             if (target.exists()) return@runCatching
             val host = File(b.host)
             if (host.isDirectory) target.mkdirs()

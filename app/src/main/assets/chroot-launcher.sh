@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Homedroid's experimental chroot launcher. The app writes this file on every start; edits are overwritten.
+# PiDroid's experimental chroot launcher. The app writes this file on every start; edits are overwritten.
 #
 # Runs as REAL root (through the user's `su`), never as the app. Modules started this way see the
 # phone's kernel directly instead of going through proot, which is faster for I/O, but they run as
