@@ -83,24 +83,71 @@ jobs:
           fi
           keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey | grep -E "SHA1:|SHA256:|Valid"
 
-      - name: Ensure bundled libcaddy.so binaries
+      - name: Ensure intact bundled native libraries
         run: |
           set -euo pipefail
-          if [ ! -s app/src/main/jniLibs/arm64-v8a/libcaddy.so ] || [ ! -s app/src/main/jniLibs/x86_64/libcaddy.so ]; then
+          CHECK_PY='
+          import os, struct, sys
+          for path in sys.argv[1:]:
+              if not os.path.isfile(path) or os.path.getsize(path) < 64:
+                  raise SystemExit(1)
+              d = open(path, "rb").read()
+              if d[:4] != b"\x7fELF":
+                  raise SystemExit(1)
+              cls = d[4]
+              if cls == 2:
+                  e_shoff = struct.unpack_from("<Q", d, 40)[0]
+                  e_shentsize, e_shnum = struct.unpack_from("<HH", d, 58)
+                  e_phoff = struct.unpack_from("<Q", d, 32)[0]
+                  e_phentsize, e_phnum = struct.unpack_from("<HH", d, 54)
+                  max_ph = max((struct.unpack_from("<Q", d, e_phoff + i * e_phentsize + 8)[0] + struct.unpack_from("<Q", d, e_phoff + i * e_phentsize + 32)[0]) for i in range(e_phnum)) if e_phnum else 0
+              else:
+                  e_shoff = struct.unpack_from("<I", d, 32)[0]
+                  e_shentsize, e_shnum = struct.unpack_from("<HH", d, 46)
+                  e_phoff = struct.unpack_from("<I", d, 28)[0]
+                  e_phentsize, e_phnum = struct.unpack_from("<HH", d, 42)
+                  max_ph = max((struct.unpack_from("<I", d, e_phoff + i * e_phentsize + 4)[0] + struct.unpack_from("<I", d, e_phoff + i * e_phentsize + 16)[0]) for i in range(e_phnum)) if e_phnum else 0
+              sh_end = e_shoff + e_shentsize * e_shnum if e_shoff and e_shnum else 0
+              if sh_end > len(d) or max_ph > len(d):
+                  print(f"Truncated/corrupt ELF: {path} (size={len(d)}, sh_end={sh_end}, max_ph={max_ph})")
+                  raise SystemExit(1)
+          '
+          NEED_ARM=0
+          NEED_X86=0
+          for f in libcaddy.so libcloudflared.so libffmpeg.so; do
+            python3 -c "$CHECK_PY" "app/src/main/jniLibs/arm64-v8a/$f" || NEED_ARM=1
+            python3 -c "$CHECK_PY" "app/src/main/jniLibs/x86_64/$f" || NEED_X86=1
+          done
+          if [ "$NEED_ARM" = 1 ] || [ "$NEED_X86" = 1 ]; then
             mkdir -p /tmp/hd_libs app/src/main/jniLibs/arm64-v8a app/src/main/jniLibs/x86_64
             curl -fsSL -o /tmp/hd_libs/SHA256SUMS https://github.com/sudiptacmd/homedroid/releases/download/v2.0.1/SHA256SUMS
-            curl -fsSL -o /tmp/hd_libs/homedroid-2.0.1-arm64-v8a.apk https://github.com/sudiptacmd/homedroid/releases/download/v2.0.1/homedroid-2.0.1-arm64-v8a.apk
-            curl -fsSL -o /tmp/hd_libs/homedroid-2.0.1-x86_64.apk https://github.com/sudiptacmd/homedroid/releases/download/v2.0.1/homedroid-2.0.1-x86_64.apk
-            (cd /tmp/hd_libs && grep -E 'arm64-v8a\.apk|x86_64\.apk' SHA256SUMS | sha256sum -c -)
-            unzip -o /tmp/hd_libs/homedroid-2.0.1-arm64-v8a.apk 'lib/arm64-v8a/libcaddy.so' -d /tmp/hd_libs
-            unzip -o /tmp/hd_libs/homedroid-2.0.1-x86_64.apk 'lib/x86_64/libcaddy.so' -d /tmp/hd_libs
-            cp /tmp/hd_libs/lib/arm64-v8a/libcaddy.so app/src/main/jniLibs/arm64-v8a/libcaddy.so
-            cp /tmp/hd_libs/lib/x86_64/libcaddy.so app/src/main/jniLibs/x86_64/libcaddy.so
+            if [ "$NEED_ARM" = 1 ]; then
+              curl -fsSL -o /tmp/hd_libs/homedroid-2.0.1-arm64-v8a.apk https://github.com/sudiptacmd/homedroid/releases/download/v2.0.1/homedroid-2.0.1-arm64-v8a.apk
+              (cd /tmp/hd_libs && grep -E 'homedroid-2\.0\.1-arm64-v8a\.apk$' SHA256SUMS | sha256sum -c -)
+              for f in libcaddy.so libcloudflared.so libffmpeg.so; do
+                if ! python3 -c "$CHECK_PY" "app/src/main/jniLibs/arm64-v8a/$f"; then
+                  unzip -o /tmp/hd_libs/homedroid-2.0.1-arm64-v8a.apk "lib/arm64-v8a/$f" -d /tmp/hd_libs
+                  cp "/tmp/hd_libs/lib/arm64-v8a/$f" "app/src/main/jniLibs/arm64-v8a/$f"
+                fi
+              done
+            fi
+            if [ "$NEED_X86" = 1 ]; then
+              curl -fsSL -o /tmp/hd_libs/homedroid-2.0.1-x86_64.apk https://github.com/sudiptacmd/homedroid/releases/download/v2.0.1/homedroid-2.0.1-x86_64.apk
+              (cd /tmp/hd_libs && grep -E 'homedroid-2\.0\.1-x86_64\.apk$' SHA256SUMS | sha256sum -c -)
+              for f in libcaddy.so libcloudflared.so libffmpeg.so; do
+                if ! python3 -c "$CHECK_PY" "app/src/main/jniLibs/x86_64/$f"; then
+                  unzip -o /tmp/hd_libs/homedroid-2.0.1-x86_64.apk "lib/x86_64/$f" -d /tmp/hd_libs
+                  cp "/tmp/hd_libs/lib/x86_64/$f" "app/src/main/jniLibs/x86_64/$f"
+                fi
+              done
+            fi
             rm -rf /tmp/hd_libs
           fi
-          test -s app/src/main/jniLibs/arm64-v8a/libcaddy.so
-          test -s app/src/main/jniLibs/x86_64/libcaddy.so
-          ls -lh app/src/main/jniLibs/arm64-v8a/libcaddy.so app/src/main/jniLibs/x86_64/libcaddy.so
+          for f in libcaddy.so libcloudflared.so libffmpeg.so; do
+            python3 -c "$CHECK_PY" "app/src/main/jniLibs/arm64-v8a/$f"
+            python3 -c "$CHECK_PY" "app/src/main/jniLibs/x86_64/$f"
+          done
+          ls -lh app/src/main/jniLibs/arm64-v8a/*.so app/src/main/jniLibs/x86_64/*.so
 
       - name: Restore google-services.json (optional secret)
         env:
@@ -165,19 +212,38 @@ jobs:
                   ei_class = data[4]
                   e_machine = struct.unpack_from("<H", data, 18)[0]
                   if base == "libproot-loader32.so":
+                      e_shoff = struct.unpack_from("<I", data, 32)[0]
+                      e_shentsize, e_shnum = struct.unpack_from("<HH", data, 46)
+                      e_phoff = struct.unpack_from("<I", data, 28)[0]
+                      e_phentsize, e_phnum = struct.unpack_from("<HH", data, 42)
+                      max_ph = max(
+                          (struct.unpack_from("<I", data, e_phoff + i * e_phentsize + 4)[0] +
+                           struct.unpack_from("<I", data, e_phoff + i * e_phentsize + 16)[0])
+                          for i in range(e_phnum)
+                      ) if e_phnum else 0
                       aligns = []
                   else:
                       if (ei_class, e_machine) != expected[abi]:
                           raise SystemExit(f"ABI mismatch for {name}: class={ei_class} machine={e_machine}")
+                      e_shoff = struct.unpack_from("<Q", data, 40)[0]
+                      e_shentsize, e_shnum = struct.unpack_from("<HH", data, 58)
                       e_phoff = struct.unpack_from("<Q", data, 32)[0]
                       e_phentsize, e_phnum = struct.unpack_from("<HH", data, 54)
+                      max_ph = max(
+                          (struct.unpack_from("<Q", data, e_phoff + i * e_phentsize + 8)[0] +
+                           struct.unpack_from("<Q", data, e_phoff + i * e_phentsize + 32)[0])
+                          for i in range(e_phnum)
+                      ) if e_phnum else 0
                       aligns = [
                           hex(struct.unpack_from("<Q", data, e_phoff + i * e_phentsize + 48)[0])
                           for i in range(e_phnum)
                           if struct.unpack_from("<I", data, e_phoff + i * e_phentsize)[0] == 1
                       ]
+                  sh_end = e_shoff + e_shentsize * e_shnum if e_shoff and e_shnum else 0
+                  if sh_end > len(data) or max_ph > len(data):
+                      raise SystemExit(f"Truncated/corrupt ELF in APK: {name} (size={len(data)}, sh_end={sh_end}, max_ph={max_ph})")
                   if base == "libcaddy.so" or aligns:
-                      print(f"ELF OK: {name} cls={ei_class*32} mach={e_machine} PT_LOAD_align={aligns}")
+                      print(f"ELF OK: {name} cls={ei_class*32} mach={e_machine} size={len(data)} PT_LOAD_align={aligns}")
           PY
           if [ -x "$BT/zipalign" ]; then
             "$BT/zipalign" -c 4 "$APK"
