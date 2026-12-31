@@ -248,4 +248,21 @@ class DomainsCoreTest {
         assertNull(DomainsCore.pendingLoginBlock(JSONObject().put("type", "app").put("id", "audiobookshelf"), emptyList()))
         assertNull(DomainsCore.pendingLoginBlock(JSONObject().put("type", "port").put("port", 13378), emptyList()))
     }
+
+    @Test fun hostForAppMatchesAppAndPortTargets() {
+        val list = listOf(
+            JSONObject().put("host", "static.example.com").put("target", JSONObject().put("type", "static").put("path", "")),
+            JSONObject().put("host", "other.example.com").put("target", JSONObject().put("type", "port").put("port", 9000)),
+            JSONObject().put("host", " TrickBD.EU.ORG ").put("target", JSONObject().put("type", "app").put("id", "discourse")),
+        )
+        assertEquals("trickbd.eu.org", DomainsCore.hostForApp(list, "discourse", 8094))
+        assertEquals("other.example.com", DomainsCore.hostForApp(list, "jellyfin", 9000))
+        assertNull(DomainsCore.hostForApp(list, "nextcloud", 8090))
+
+        val byPort = listOf(
+            JSONObject().put("host", "forum.example.com").put("target", JSONObject().put("type", "port").put("port", 8094)),
+        )
+        assertEquals("forum.example.com", DomainsCore.hostForApp(byPort, "discourse", 8094))
+        assertNull(DomainsCore.hostForApp(emptyList(), "discourse", 8094))
+    }
 }

@@ -10907,13 +10907,13 @@ async function discourseMailSettings() {
   form.innerHTML = `
     <div class="stack">
       <div class="row"><h2 class="grow" style="margin:0">Discourse Email &amp; Admin</h2><button type="button" class="btn ghost sm" value="cancel">Close</button></div>
-      <div class="hint">Configure your Discourse admin email, Cloudflare Tunnel domain, and outgoing SMTP notifications directly here—no SSH required. Saving &amp; restarting starts Discourse’s Sidekiq worker so signup confirmation emails are delivered automatically.</div>
+      <div class="hint">Configure your Discourse public domain (for login redirects, icons, and links), admin email, and optional outgoing SMTP notifications directly here—no SSH required. Saving &amp; restarting starts Discourse’s Sidekiq worker so signup confirmation emails are delivered automatically.</div>
       <div class="two">
         <label class="field">Admin email<input name="adminEmail" type="email" required value="${esc(d.adminEmail || '')}" placeholder="you@example.com" autocomplete="email"></label>
         <label class="field">Notification “From” email<input name="notificationEmail" type="email" value="${esc(d.notificationEmail || '')}" placeholder="noreply@yourdomain.com" autocomplete="off"><span class="hint">Optional. Defaults to admin email.</span></label>
       </div>
       <div class="two">
-        <label class="field">Public Cloudflare Tunnel domain<input name="publicHostname" value="${esc(d.publicHostname || '')}" placeholder="forum.example.com" spellcheck="false" autocomplete="off"><span class="hint">Used for email links and password resets.</span></label>
+        <label class="field">Public Cloudflare Tunnel domain<input name="publicHostname" value="${esc(d.publicHostname || '')}" placeholder="${esc(d.detectedHostname || 'forum.example.com')}" spellcheck="false" autocomplete="off"><span class="hint">${d.detectedHostname && !d.publicHostname ? `Auto-detected from Domains: <b>${esc(d.detectedHostname)}</b> (leave blank to use it). ` : ''}Fixes login redirects, icons, email links, and password resets.</span></label>
         <label class="check" style="align-self:end;padding-bottom:10px"><input name="forceHttps" type="checkbox" style="width:auto" ${d.forceHttps !== false ? 'checked' : ''}> Force HTTPS links</label>
       </div>
       <div class="two">

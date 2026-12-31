@@ -71,13 +71,14 @@ class DiscourseMail(
         return s.smtpConfigured && s.adminEmail.isNotBlank() && (s.smtpAuth == "none" || hasPassword())
     }
 
-    fun statusJson(): JSONObject {
+    fun statusJson(detectedHostname: String = ""): JSONObject {
         val a = app() ?: return JSONObject().put("installed", false)
         val s = load(a)
         val running = a.serviceNames.mapNotNull(daemonState).any { it == Supervisor.State.RUNNING }
         return s.toJson(hasPassword())
             .put("installed", true)
             .put("running", running)
+            .put("detectedHostname", detectedHostname)
     }
 
     @Synchronized fun save(r: Request): Response {

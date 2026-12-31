@@ -301,7 +301,11 @@ class Dashboard(private val ctx: Context) {
             r.method == "POST" && seg == listOf("modules", "minecraft", "plugin") -> minecraftPlugin(r)
             r.method == "POST" && seg == listOf("modules", "minecraft", "plugin", "upload") -> minecraftPluginUpload(r)
             r.method == "POST" && seg == listOf("modules", "minecraft", "plugin", "delete") -> minecraftPluginDelete(r)
-            r.method == "GET" && seg == listOf("modules", "discourse", "mail") -> Response.json(discourseMail.statusJson())
+            r.method == "GET" && seg == listOf("modules", "discourse", "mail") -> {
+                val disc = apps.catalog.firstOrNull { it.id == "discourse" }
+                val detected = disc?.let { domains.publicHostForApp(it.id, it.port) }.orEmpty()
+                Response.json(discourseMail.statusJson(detected))
+            }
             r.method == "POST" && seg == listOf("modules", "discourse", "mail") -> discourseMail.save(r)
             r.method == "POST" && seg == listOf("modules", "discourse", "mail", "test") -> discourseMail.sendTest(r)
             r.method == "GET" && seg == listOf("security", "status") -> Response.json(securityStatusJson())
@@ -849,6 +853,9 @@ class Dashboard(private val ctx: Context) {
     private fun securityStatusJson(): JSONObject {
         val discourse = apps.catalog.firstOrNull { it.id == "discourse" && apps.isInstalled(it) }
         val mailSettings = if (discourse != null) discourseMail.load(discourse) else DiscourseMailCore.Settings()
+        val detectedHost = discourse?.let { domains.publicHostForApp(it.id, it.port) }.orEmpty()
+        val effectiveHost = mailSettings.publicHostname.ifBlank { detectedHost }
+        val effectiveForceHttps = if (mailSettings.publicHostname.isNotBlank()) mailSettings.forceHttps else detectedHost.isNotBlank()
         val (adminSessions, viewerSessions) = synchronized(auth) { auth.activeSessionCounts() }
         return DiscourseMailCore.securityStatus(
             passwordLen = cfg.dashboardPassword.length,
@@ -856,8 +863,8 @@ class Dashboard(private val ctx: Context) {
             firewallRuleCount = firewall.rules.size,
             discourseInstalled = discourse != null,
             discourseSmtpReady = discourse != null && discourseMail.isSmtpReady(),
-            discourseForceHttps = mailSettings.forceHttps,
-            discoursePublicHost = mailSettings.publicHostname,
+            discourseForceHttps = effectiveForceHttps,
+            discoursePublicHost = effectiveHost,
         )
             .put("adminSessions", adminSessions)
             .put("viewerSessions", viewerSessions)

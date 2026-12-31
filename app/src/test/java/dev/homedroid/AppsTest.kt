@@ -195,6 +195,13 @@ class AppsTest {
                 discourseScript.contains("self[:scope] == signup_scope") &&
                 discourseScript.contains("must_approve_users") &&
                 discourseScript.contains("pidroid_auto_confirm_signup"))
+        assertTrue("Discourse server must auto-detect Domains public host, never embed port in hostname, install proxy middleware, and refresh icon cache on host change",
+            discourseScript.contains(".homedroid-public-host") &&
+                !discourseScript.contains("EFFECTIVE_HOSTNAME=\"\${DISCOURSE_HOST}:\${DISCOURSE_PORT_NUMBER}\"") &&
+                discourseScript.contains("pidroid_proxy_host.rb") &&
+                discourseScript.contains("svg-sprite|user_avatar") &&
+                discourseScript.contains(".last-hostname") &&
+                discourseScript.contains("SvgSprite.expire_cache"))
         for (appId in listOf("brightbean", "postgresql", "teldrive", "matrix-auth-service")) {
             val dbRun = byId.getValue(appId).services.first { it.name == "db" }.run!!.joinToString("\n")
             assertTrue("$appId db must guard chown", dbRun.lines().filter { it.trim().startsWith("chown ") }.all { it.contains("|| true") })

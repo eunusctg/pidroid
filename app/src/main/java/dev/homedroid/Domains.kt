@@ -136,6 +136,17 @@ object DomainsCore {
         return Upstream.Missing("${blocked.name} login is not set up yet")
     }
 
+    /** First managed domain hostname targeting [appId] directly or via its [port], or null if none. */
+    fun hostForApp(domains: List<JSONObject>, appId: String, port: Int): String? =
+        domains.firstOrNull { d ->
+            val t = d.optJSONObject("target") ?: return@firstOrNull false
+            when (t.optString("type")) {
+                "app" -> t.optString("id") == appId
+                "port" -> port > 0 && t.optInt("port", -1) == port
+                else -> false
+            }
+        }?.optString("host")?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
+
     /** A Caddyfile string token. Values are validated to contain no quotes or backslashes. */
     fun quote(s: String) = "\"" + s.replace("\"", "") + "\""
 
@@ -359,6 +370,9 @@ class Domains(
     /** Hostnames configured under Domains (all served on port 8080). */
     fun listHosts(): Set<String> = load().mapNotNull { it.optString("host").takeIf(String::isNotEmpty) }.toSet()
 
+    /** First managed domain hostname pointing at [appId] directly or via its [port], if any. */
+    fun publicHostForApp(appId: String, port: Int): String? = DomainsCore.hostForApp(load(), appId, port)
+
     @Synchronized private fun save(list: List<JSONObject>) =
         writeDurably(file, JSONObject().put("domains", JSONArray(list)).toString(2).toByteArray())
 
@@ -493,43 +507,69 @@ class Domains(
         }, "domains-auth-gate").apply { isDaemon = true; start() }
     }
 
+    private fun syncDiscoursePublicHost(domains: List<JSONObject>): Boolean {
+        val discourse = apps.catalog.firstOrNull { it.id == "discourse" && apps.isInstalled(it) } ?: return false
+        val host = DomainsCore.hostForApp(domains, "discourse", discourse.port).orEmpty()
+        val f = File(apps.dataDir(discourse), "discourse/.homedroid-public-host")
+        val old = f.takeIf { it.isFile }?.readText()?.trim().orEmpty()
+        if (old == host) return false
+        f.parentFile?.mkdirs()
+        return if (writeDurably(f, (if (host.isEmpty()) "" else "$host\n").toByteArray(Charsets.UTF_8))) {
+            f.setReadable(true, false)
+            f.setWritable(true, true)
+            true
+        } else {
+            false
+        }
+    }
+
     /**
      * Writes the managed config and makes the Caddyfile import it, then has Caddy load it. If
      * Caddy rejects it, both files are put back and the error returned. A no-op when nothing
      * changed, so it is cheap to call at startup. Called by [Firewall] for web rules too.
      */
-    @Synchronized fun apply(): String? = synchronized(CaddySync.lock) {
-        val blocked = unconfiguredApps()
-        val authGateKey = blocked.joinToString(",") { it.id }
-        val sites = load().map { d ->
-            val h = d.optJSONObject("headers") ?: JSONObject()
-            val rs = d.optJSONArray("routes") ?: JSONArray()
-            Site(
-                d.getString("host"), d.getString("token"),
-                h.keys().asSequence().associateWith { h.getString(it) },
-                (0 until rs.length()).map { rs.getJSONObject(it) }.map { Triple(it.getString("path"), it.optBoolean("strip"), resolve(it.getJSONObject("target"), blocked)) },
-                resolve(d.getJSONObject("target"), blocked),
-            )
+    @Synchronized fun apply(): String? {
+        var restartDiscourse = false
+        val error = synchronized(CaddySync.lock) {
+            val blocked = unconfiguredApps()
+            val authGateKey = blocked.joinToString(",") { it.id }
+            val rawDomains = load()
+            val sites = rawDomains.map { d ->
+                val h = d.optJSONObject("headers") ?: JSONObject()
+                val rs = d.optJSONArray("routes") ?: JSONArray()
+                Site(
+                    d.getString("host"), d.getString("token"),
+                    h.keys().asSequence().associateWith { h.getString(it) },
+                    (0 until rs.length()).map { rs.getJSONObject(it) }.map { Triple(it.getString("path"), it.optBoolean("strip"), resolve(it.getJSONObject("target"), blocked)) },
+                    resolve(d.getJSONObject("target"), blocked),
+                )
+            }
+            restartDiscourse = syncDiscoursePublicHost(rawDomains)
+            val config = DomainsCore.caddyConfig(sites, FirewallCore.caddyRules(firewall()), accessLog.path.takeUnless { LogStore.memoryOnly })
+            val oldConfig = managed.takeIf { it.exists() }?.readText()
+            val oldCaddyfile = paths.caddyfile.takeIf { it.exists() }?.readText() ?: return@synchronized "There's no Caddyfile yet"
+            val caddyfile = DomainsCore.ensureCaddyfile(oldCaddyfile)
+            if (config == oldConfig && caddyfile == oldCaddyfile) {
+                synchronized(authGateLock) { lastAuthGateKey = authGateKey }
+                return@synchronized null
+            }
+            managed.parentFile?.mkdirs()
+            if (!writeDurably(managed, config.toByteArray()) || !writeDurably(paths.caddyfile, caddyfile.toByteArray())) return@synchronized "Couldn't write the Caddy config"
+            val err = loadIntoCaddy(caddyfile != oldCaddyfile)
+            if (err != null) {
+                if (oldConfig != null) writeDurably(managed, oldConfig.toByteArray()) else managed.delete()
+                writeDurably(paths.caddyfile, oldCaddyfile.toByteArray())
+            } else {
+                synchronized(authGateLock) { lastAuthGateKey = authGateKey }
+            }
+            applyError = err
+            err
         }
-        val config = DomainsCore.caddyConfig(sites, FirewallCore.caddyRules(firewall()), accessLog.path.takeUnless { LogStore.memoryOnly })
-        val oldConfig = managed.takeIf { it.exists() }?.readText()
-        val oldCaddyfile = paths.caddyfile.takeIf { it.exists() }?.readText() ?: return@synchronized "There's no Caddyfile yet"
-        val caddyfile = DomainsCore.ensureCaddyfile(oldCaddyfile)
-        if (config == oldConfig && caddyfile == oldCaddyfile) {
-            synchronized(authGateLock) { lastAuthGateKey = authGateKey }
-            return@synchronized null
+        if (restartDiscourse && ServerService.supervisor?.daemons?.any { it.spec.name == "discourse-server" && it.state == Supervisor.State.RUNNING } == true) {
+            Thread({ runCatching { ServerService.reconcile(ctx, forceRestart = setOf("discourse-server")) } }, "discourse-host-sync")
+                .apply { isDaemon = true; start() }
         }
-        managed.parentFile?.mkdirs()
-        if (!writeDurably(managed, config.toByteArray()) || !writeDurably(paths.caddyfile, caddyfile.toByteArray())) return@synchronized "Couldn't write the Caddy config"
-        val error = loadIntoCaddy(caddyfile != oldCaddyfile)
-        if (error != null) {
-            if (oldConfig != null) writeDurably(managed, oldConfig.toByteArray()) else managed.delete()
-            writeDurably(paths.caddyfile, oldCaddyfile.toByteArray())
-        } else {
-            synchronized(authGateLock) { lastAuthGateKey = authGateKey }
-        }
-        applyError = error
-        error
+        return error
     }
 
     /**
