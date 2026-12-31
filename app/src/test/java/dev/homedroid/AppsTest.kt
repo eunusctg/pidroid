@@ -202,6 +202,13 @@ class AppsTest {
                 discourseScript.contains("svg-sprite|user_avatar") &&
                 discourseScript.contains(".last-hostname") &&
                 discourseScript.contains("SvgSprite.expire_cache"))
+        assertTrue("Discourse proxy middleware must rewrite auth redirects, destination_url cookies, and JSON redirects to the request origin",
+            discourseScript.contains("detect_origin(env)") &&
+                discourseScript.contains("rewrite_url(") &&
+                discourseScript.contains("rewrite_set_cookie(") &&
+                discourseScript.contains("rewrite_json_redirects(") &&
+                discourseScript.contains("LOOPBACK_HOSTS") &&
+                discourseScript.contains("res || @app.call(env)"))
         for (appId in listOf("brightbean", "postgresql", "teldrive", "matrix-auth-service")) {
             val dbRun = byId.getValue(appId).services.first { it.name == "db" }.run!!.joinToString("\n")
             assertTrue("$appId db must guard chown", dbRun.lines().filter { it.trim().startsWith("chown ") }.all { it.contains("|| true") })
