@@ -134,8 +134,21 @@ class AppsTest {
             assertTrue("$appId nginx must create /tmp temp subdirs", nginxRun.contains("/body"))
             assertTrue("$appId nginx must log to stderr", nginxRun.contains("error_log /dev/stderr"))
         }
+        assertTrue("Standalone mariadb must override Alpine skip-networking to listen on TCP 3306",
+            byId.getValue("mariadb").run.joinToString("\n").let {
+                it.contains("--skip-networking=0") && it.contains("--port=3306")
+            })
+        for ((appId, port) in listOf("smf" to 3311, "woocommerce" to 3312, "opencart" to 3313, "flarum" to 3314)) {
+            val dbRun = byId.getValue(appId).services.first { it.name == "db" }.run!!.joinToString("\n")
+            assertTrue("$appId db must override Alpine skip-networking to listen on TCP $port",
+                dbRun.contains("--skip-networking=0") && dbRun.contains("--port=$port"))
+        }
         val flarumRun = byId.getValue("flarum").services.first { it.name == "server" }.run!!.joinToString("\n")
         assertTrue("Flarum must discover php binary fallback", flarumRun.contains("command -v php84"))
+        assertTrue("Flarum must hide PHP 8.5 deprecation output from responses",
+            flarumRun.contains("~E_DEPRECATED") && flarumRun.contains("display_errors=0"))
+        assertTrue("Flarum router must safely resolve static files inside /opt/flarum/public",
+            flarumRun.contains("realpath(\$docRoot . \$decoded)"))
         val discourseDbRun = byId.getValue("discourse").services.first { it.name == "db" }.run!!.joinToString("\n")
         assertTrue("Discourse db must guard exec su-exec",
             discourseDbRun.contains("if [ \"\$(id -u)\" = \"0\" ] && command -v su-exec >/dev/null 2>&1;") &&
