@@ -1,0 +1,4 @@
+name = Polls
+version = 1.0
+description = Interactive community polls with live animated percentage bars
+manage_path = polls

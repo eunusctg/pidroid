@@ -8,11 +8,11 @@ class AppsTest {
     @Test fun parsesRealCatalogWithValidUpdateSpecs() {
         val file = listOf(File("src/main/assets/apps.json"), File("app/src/main/assets/apps.json")).first(File::isFile)
         val catalog = Apps.parse(file.readText())
-        assertEquals(96, catalog.size)
+        assertEquals(97, catalog.size)
 
         val byId = catalog.associateBy { it.id }
         listOf(
-            "mybb", "smf", "woocommerce", "opencart", "flarum", "teldrive", "qemu",
+            "mybb", "smf", "woocommerce", "opencart", "flarum", "jcow", "teldrive", "qemu",
             "aapanel", "mirotalk", "livekit", "coturn", "conduit", "prosody", "rustfs",
             "synapse", "dendrite", "element-web", "matrix-wellknown", "lk-jwt-service",
             "matrix-auth-service", "sygnal", "sydent", "matrix-hookshot",
@@ -138,11 +138,40 @@ class AppsTest {
             byId.getValue("mariadb").run.joinToString("\n").let {
                 it.contains("--skip-networking=0") && it.contains("--port=3306")
             })
-        for ((appId, port) in listOf("smf" to 3311, "woocommerce" to 3312, "opencart" to 3313, "flarum" to 3314)) {
+        for ((appId, port) in listOf("smf" to 3311, "woocommerce" to 3312, "opencart" to 3313, "flarum" to 3314, "jcow" to 3315)) {
             val dbRun = byId.getValue(appId).services.first { it.name == "db" }.run!!.joinToString("\n")
             assertTrue("$appId db must override Alpine skip-networking to listen on TCP $port",
                 dbRun.contains("--skip-networking=0") && dbRun.contains("--port=$port"))
         }
+        val jcow = byId.getValue("jcow")
+        assertEquals(8116, jcow.port)
+        assertEquals("admin", jcow.connection?.username)
+        assertEquals("@data/jcow/.admin-password", jcow.connection?.passwordPath)
+        assertEquals("stamp", jcow.update.kind)
+        assertEquals("16.2", jcow.update.target)
+        val jcowRun = jcow.services.first { it.name == "server" }.run!!.joinToString("\n")
+        assertTrue("Jcow must configure separate host and port for PDO", jcowRun.contains("'port' => '3315'"))
+        assertTrue("Jcow must auto-import schema and seed admin account",
+            jcowRun.contains("install/data.sql") && jcowRun.contains("INSERT INTO jcow_accounts"))
+        assertTrue("Jcow router must block install.php, upgrade.php, pidroid helpers, PHP uploads, and config files",
+            jcowRun.contains("'/install.php'") && jcowRun.contains("'/upgrade.php'") &&
+                jcowRun.contains("'/includes/libs/pidroid_'") && jcowRun.contains("'/uploads/'"))
+        assertTrue("Jcow must persist modules, themes, plugins, custom, and uploads in /var/lib/jcow",
+            jcowRun.contains("for d in uploads modules themes plugins custom; do") &&
+                jcowRun.contains("jcow-admin-ext.php") &&
+                jcowRun.contains("pidroid_admin_plugins") &&
+                jcowRun.contains("pidroid_admin_files") &&
+                jcowRun.contains("pidroid_admin_quickbar"))
+        assertTrue("Jcow must configure unlimited self-hosted posting/upload limits, PWA, and gkey/gvalue schema",
+            jcowRun.contains("jcow_limit_posting_volume") && jcowRun.contains("gkey") &&
+                jcowRun.contains("gvalue") && !jcowRun.contains("vkey") &&
+                jcowRun.contains("'/manifest.webmanifest'") && jcowRun.contains("'/sw.js'") &&
+                jcowRun.contains("modern_ui-v2") &&
+                jcowRun.contains("stories24 photos groups_hub saved reels polls marketplace"))
+        assertTrue("Jcow must remove Community Edition / Upgrade to Pro footer upsell and user-facing upgrade notices while keeping attribution",
+            jcowRun.contains("Community Edition") && jcowRun.contains("Upgrade to Pro") &&
+                jcowRun.contains("ss.inc.php") && jcowRun.contains("jcow_inline_banner_ad") &&
+                jcowRun.contains("Upgrade your Edition") && jcowRun.contains("friends.module.php"))
         val flarumRun = byId.getValue("flarum").services.first { it.name == "server" }.run!!.joinToString("\n")
         assertTrue("Flarum must discover php binary fallback", flarumRun.contains("command -v php84"))
         assertTrue("Flarum must hide PHP 8.5 deprecation output from responses",

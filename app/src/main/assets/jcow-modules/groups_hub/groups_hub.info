@@ -1,0 +1,4 @@
+name = Groups & Events
+version = 1.0
+description = Facebook-style community groups with discussions and events with RSVPs
+manage_path = groups_hub

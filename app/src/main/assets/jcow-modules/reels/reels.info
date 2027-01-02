@@ -1,0 +1,4 @@
+name = Reels
+version = 1.0
+description = Facebook-style short vertical video reels with uploads, embeds, likes, and comments
+manage_path = reels

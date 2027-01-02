@@ -434,6 +434,7 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         writeFfmpegShim()
         writeMediaStack()
         writeQemuManager()
+        writeJcowAdminExt()
         writeHelpers()
     }
 
@@ -451,6 +452,24 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         f.parentFile!!.mkdirs()
         ctx.assets.open("qemu-manager.py").use { input -> f.outputStream().use { input.copyTo(it) } }
         f.setExecutable(true, false)
+    }
+
+    /** Admin-only plugin/module/theme uploader, file editor, and bundled Facebook-style Jcow modules. */
+    private fun writeJcowAdminExt() {
+        val f = File(root, JCOW_ADMIN_EXT.removePrefix("/"))
+        f.parentFile!!.mkdirs()
+        ctx.assets.open("jcow-admin-ext.php").use { input -> f.outputStream().use { input.copyTo(it) } }
+        val modRoot = File(root, JCOW_MODULES_DIR.removePrefix("/"))
+        val mods = ctx.assets.list("jcow-modules") ?: return
+        for (mod in mods) {
+            val files = ctx.assets.list("jcow-modules/$mod") ?: continue
+            val destDir = File(modRoot, mod)
+            destDir.mkdirs()
+            for (name in files) {
+                val out = File(destDir, name)
+                ctx.assets.open("jcow-modules/$mod/$name").use { input -> out.outputStream().use { input.copyTo(it) } }
+            }
+        }
     }
 
     /** The apk and wget progress shims (see [run]); they do nothing unless a job switches them on. */
@@ -909,6 +928,8 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         const val FFMPEG_SHIM = "/usr/local/lib/homedroid/ffmpeg"
         const val MEDIA_STACK = "/usr/local/lib/homedroid/media-stack"
         const val QEMU_MANAGER = "/usr/local/lib/homedroid/qemu-manager.py"
+        const val JCOW_ADMIN_EXT = "/usr/local/lib/homedroid/jcow-admin-ext.php"
+        const val JCOW_MODULES_DIR = "/usr/local/lib/homedroid/jcow-modules"
         const val AUDIOBOOKSHELF_BOOTSTRAP = "audiobookshelf-bootstrap.cjs"
 
         val BASE_ENV = mapOf(

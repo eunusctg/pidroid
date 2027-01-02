@@ -1,0 +1,4 @@
+name = Stories 24h
+version = 1.0
+description = Facebook-style 24-hour photo and gradient text stories bar above the news feed
+manage_path = stories24

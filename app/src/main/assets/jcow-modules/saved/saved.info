@@ -1,0 +1,4 @@
+name = Saved Posts
+version = 1.0
+description = Facebook-style Save/Bookmark button on every feed post with a Saved library
+manage_path = saved

@@ -325,6 +325,11 @@
     "cpu": "low",
     "note": "Modern PHP forum with MariaDB sidecar; stays snappy with low idle CPU."
   },
+  "jcow": {
+    "ram": "75–170 MB",
+    "cpu": "low",
+    "note": "PHP 8.4 social network with MariaDB sidecar and auto-installed database; light between visits."
+  },
   "teldrive": {
     "ram": "70–160 MB",
     "cpu": "low",

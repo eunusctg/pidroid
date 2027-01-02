@@ -1,0 +1,4 @@
+name = Marketplace
+version = 1.0
+description = Facebook-style community buy and sell listings with photos, filters, and sold status
+manage_path = marketplace

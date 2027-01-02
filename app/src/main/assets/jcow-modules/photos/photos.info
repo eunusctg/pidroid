@@ -1,0 +1,4 @@
+name = Photos
+version = 1.0
+description = Unlimited photo uploads, albums, likes, and comments gallery
+manage_path = photos

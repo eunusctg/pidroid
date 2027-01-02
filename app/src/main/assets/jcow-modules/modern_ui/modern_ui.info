@@ -1,0 +1,4 @@
+name = Modern UI
+version = 2.0
+description = Facebook-style UI, animated icons, PWA install support, mobile bottom bar, and live Admin Theme Customizer
+manage_path = modern_ui
