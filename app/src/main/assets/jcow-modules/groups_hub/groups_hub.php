@@ -49,8 +49,8 @@ class groups_hub {
                 . '<form method="post" action="' . url('groups_hub') . '" style="display:flex;flex-direction:column;gap:8px;">'
                 . '<input type="hidden" name="csrf" value="' . $this->esc($csrf) . '" />'
                 . '<div style="display:flex;flex-wrap:wrap;gap:8px;">'
-                . '<input type="text" name="name" required placeholder="Group name" class="form-control" style="flex:1;min-width:180px;" />'
-                . '<input type="text" name="category" placeholder="Category (e.g. Tech, Sports)" class="form-control" style="max-width:200px;" /></div>'
+                . '<input type="text" name="name" required placeholder="Group name" class="form-control" style="flex:2 1 180px;min-width:0;width:100%;" />'
+                . '<input type="text" name="category" placeholder="Category (e.g. Tech, Sports)" class="form-control" style="flex:1 1 140px;min-width:0;width:100%;" /></div>'
                 . '<textarea name="description" rows="2" placeholder="What is this group about?" class="form-control"></textarea>'
                 . '<div><button type="submit" class="btn btn-primary btn-sm">Create Group</button></div>'
                 . '</form></div>';
@@ -210,8 +210,8 @@ class groups_hub {
                 . '<input type="hidden" name="csrf" value="' . $this->esc($csrf) . '" />'
                 . '<input type="text" name="title" required placeholder="Event title" class="form-control" />'
                 . '<div style="display:flex;flex-wrap:wrap;gap:8px;">'
-                . '<input type="text" name="location" placeholder="Location or online link" class="form-control" style="flex:1;min-width:180px;" />'
-                . '<input type="datetime-local" name="event_time" class="form-control" style="max-width:220px;" /></div>'
+                . '<input type="text" name="location" placeholder="Location or online link" class="form-control" style="flex:2 1 180px;min-width:0;width:100%;" />'
+                . '<input type="datetime-local" name="event_time" class="form-control" style="flex:1 1 160px;min-width:0;width:100%;" /></div>'
                 . '<textarea name="description" rows="2" placeholder="Event details..." class="form-control"></textarea>'
                 . '<div><button type="submit" class="btn btn-primary btn-sm">Create Event</button></div>'
                 . '</form></div>';

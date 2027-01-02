@@ -88,7 +88,7 @@ class reels {
                 . '<input type="text" name="caption" placeholder="Add a caption..." class="form-control" />'
                 . '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">'
                 . '<label style="margin:0;font-weight:normal;">Upload MP4/WebM: <input type="file" name="video" accept="video/mp4,video/webm,video/ogg" /></label>'
-                . '<input type="url" name="video_url" placeholder="or https://youtube.com/shorts/... / .mp4" class="form-control" style="flex:1;min-width:220px;" />'
+                . '<input type="url" name="video_url" placeholder="or https://youtube.com/shorts/... / .mp4" class="form-control" style="flex:1 1 200px;min-width:0;width:100%;" />'
                 . '</div><div><button type="submit" class="btn btn-primary btn-sm fb-anim-btn"><i class="fa fa-upload"></i> Post Reel</button></div>'
                 . '</form></div>';
         }

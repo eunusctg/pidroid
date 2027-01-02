@@ -90,7 +90,7 @@ class marketplace {
         }
         $html .= '<form method="get" action="' . uhome() . '/index.php" style="display:flex;gap:4px;margin-left:auto;">'
             . '<input type="hidden" name="p" value="marketplace" />'
-            . '<input type="text" name="q" value="' . $this->esc($search) . '" placeholder="Search..." class="form-control" style="max-width:150px;" />'
+            . '<input type="text" name="q" value="' . $this->esc($search) . '" placeholder="Search..." class="form-control" style="flex:1 1 130px;min-width:0;max-width:220px;" />'
             . '<button type="submit" class="btn btn-default btn-sm"><i class="fa fa-search"></i></button></form></div>';
 
         $where = [];

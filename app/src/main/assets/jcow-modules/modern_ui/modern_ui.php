@@ -75,7 +75,25 @@ class modern_ui {
                     ],
                 ];
                 @file_put_contents('/opt/jcow/custom/manifest.webmanifest', json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-                $msg = '<div class="alert alert-success">All customization settings and PWA manifest saved!</div>';
+                $initial = htmlspecialchars(mb_strtoupper(mb_substr($brand, 0, 1)) ?: 'C', ENT_QUOTES, 'UTF-8');
+                $pwaSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">'
+                    . '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
+                    . '<stop offset="0" stop-color="' . $primary . '"/><stop offset="1" stop-color="' . $secondary . '"/>'
+                    . '</linearGradient></defs>'
+                    . '<rect width="512" height="512" rx="112" fill="url(#g)"/>'
+                    . '<text x="256" y="340" text-anchor="middle" fill="#fff" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-size="270" font-weight="800">' . $initial . '</text>'
+                    . '</svg>';
+                @file_put_contents('/opt/jcow/custom/pwa-icon.svg', $pwaSvg);
+                $logoSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 48">'
+                    . '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
+                    . '<stop offset="0" stop-color="' . $primary . '"/><stop offset="1" stop-color="' . $secondary . '"/>'
+                    . '</linearGradient></defs>'
+                    . '<circle cx="24" cy="24" r="21" fill="url(#g)"/>'
+                    . '<text x="24" y="32" text-anchor="middle" fill="#fff" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-size="24" font-weight="800">' . $initial . '</text>'
+                    . '<text x="56" y="32" fill="' . $primary . '" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-size="24" font-weight="800">' . $this->esc(mb_substr($brand, 0, 14)) . '</text>'
+                    . '</svg>';
+                @file_put_contents('/opt/jcow/custom/brand-logo.svg', $logoSvg);
+                $msg = '<div class="alert alert-success">All customization settings, brand logo, and PWA manifest saved!</div>';
             }
         }
 

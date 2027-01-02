@@ -92,7 +92,7 @@ class AppsTest {
         assertEquals("/www/wwwroot", aapanel.storagePath)
         assertTrue(aapanel.images.getValue("server").startsWith("aapanel/aapanel@sha256:"))
         assertEquals("aapanel", aapanel.connection?.username)
-        assertEquals("@data/aapanel/.homedroid-password", aapanel.connection?.passwordPath)
+        assertEquals("@data/.secret", aapanel.connection?.passwordPath)
         val aapanelRun = aapanel.services.single().run!!.joinToString(" ")
         assertTrue("aaPanel SQLite locks cannot live in Android's /dev/shm",
             aapanelRun.contains("/tmp/shm") && aapanelRun.contains("patch_dev_shm()"))
@@ -162,11 +162,13 @@ class AppsTest {
                 jcowRun.contains("pidroid_admin_plugins") &&
                 jcowRun.contains("pidroid_admin_files") &&
                 jcowRun.contains("pidroid_admin_quickbar"))
-        assertTrue("Jcow must configure unlimited self-hosted posting/upload limits, PWA, and gkey/gvalue schema",
+        assertTrue("Jcow must configure unlimited self-hosted posting/upload limits, PWA, SVG brand/landing assets, login fix, and gkey/gvalue schema",
             jcowRun.contains("jcow_limit_posting_volume") && jcowRun.contains("gkey") &&
                 jcowRun.contains("gvalue") && !jcowRun.contains("vkey") &&
                 jcowRun.contains("'/manifest.webmanifest'") && jcowRun.contains("'/sw.js'") &&
-                jcowRun.contains("modern_ui-v2") &&
+                jcowRun.contains("brand-logo.svg") && jcowRun.contains("landing-hero.svg") &&
+                jcowRun.contains("'type' => 'text', 'placeholder' => t('Username or Email')") &&
+                jcowRun.contains("modern_ui-v25") &&
                 jcowRun.contains("stories24 photos groups_hub saved reels polls marketplace"))
         assertTrue("Jcow must remove Community Edition / Upgrade to Pro footer upsell and user-facing upgrade notices while keeping attribution",
             jcowRun.contains("Community Edition") && jcowRun.contains("Upgrade to Pro") &&

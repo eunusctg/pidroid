@@ -53,8 +53,8 @@ class photos {
                 . '<form method="post" enctype="multipart/form-data" action="' . url('photos') . '" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">'
                 . '<input type="hidden" name="csrf" value="' . $this->esc($csrf) . '" />'
                 . '<input type="file" name="photo" accept="image/jpeg,image/png,image/gif,image/webp" required />'
-                . '<input type="text" name="album" placeholder="Album (e.g. Travel)" class="form-control" style="max-width:160px;" />'
-                . '<input type="text" name="caption" placeholder="Caption..." class="form-control" style="min-width:180px;flex:1;" />'
+                . '<input type="text" name="album" placeholder="Album (e.g. Travel)" class="form-control" style="flex:1 1 140px;min-width:0;width:100%;" />'
+                . '<input type="text" name="caption" placeholder="Caption..." class="form-control" style="flex:2 1 180px;min-width:0;width:100%;" />'
                 . '<button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-upload"></i> Upload</button>'
                 . '</form></div>';
         }

@@ -1,4 +1,4 @@
 name = Modern UI
-version = 2.0
-description = Facebook-style UI, animated icons, PWA install support, mobile bottom bar, and live Admin Theme Customizer
+version = 2.5
+description = Full Facebook-style responsive UI, SVG brand logo, modern split login/signup auth page, broken-image fallbacks, animated icons, PWA install support, and live Admin Customizer
 manage_path = modern_ui
