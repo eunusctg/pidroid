@@ -34,6 +34,47 @@ class ImageConfig(
             val env = list("Env").associate { it.substringBefore('=') to it.substringAfter('=', "") }
             return ImageConfig(list("Entrypoint"), list("Cmd"), env, c.optString("WorkingDir").ifEmpty { "/" })
         }
+
+        private val TINI_BIN = Regex("""(?:.*/)?tini(?:-static)?""")
+        private val TINI_VALUE_FLAGS = setOf('e', 'p')
+
+        /**
+         * Removes a leading `tini` init wrapper from OCI `entrypoint + cmd`. Under Android/proot
+         * (and unprivileged child processes without a controlling TTY), `tini` is not PID 1 and
+         * aborts immediately with `tcsetpgrp failed: Permission denied`, while [Supervisor]
+         * already handles process supervision and reaping directly.
+         */
+        fun stripInit(argv: List<String>): List<String> {
+            val first = argv.firstOrNull() ?: return argv
+            if (!TINI_BIN.matches(first)) return argv
+            var i = 1
+            while (i < argv.size) {
+                val arg = argv[i]
+                if (arg == "--") {
+                    i++
+                    break
+                }
+                if (!arg.startsWith("-") || arg == "-") break
+                if (arg.startsWith("--")) {
+                    i++
+                    continue
+                }
+                // Short flag cluster (e.g. -s, -sg, -e, -e143).
+                var takesNext = false
+                for (j in 1 until arg.length) {
+                    val ch = arg[j]
+                    if (ch in TINI_VALUE_FLAGS) {
+                        // Attached value (e.g. -e143) consumes the rest of this token;
+                        // standalone flag (e.g. -e) consumes the next token.
+                        takesNext = (j == arg.length - 1)
+                        break
+                    }
+                }
+                i++
+                if (takesNext && i < argv.size) i++
+            }
+            return if (i < argv.size) argv.subList(i, argv.size) else argv
+        }
     }
 }
 

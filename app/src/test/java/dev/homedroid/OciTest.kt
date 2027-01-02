@@ -224,4 +224,21 @@ class OciTest {
             stream.use { it.readBytes() }
         }
     }
+
+    @Test fun stripInitRemovesLeadingTiniWrapperAndFlags() {
+        assertEquals(listOf("/usr/local/bin/conduit"), ImageConfig.stripInit(listOf("/tini", "--", "/usr/local/bin/conduit")))
+        assertEquals(listOf("/usr/local/bin/conduit"), ImageConfig.stripInit(listOf("/sbin/tini", "-s", "--", "/usr/local/bin/conduit")))
+        assertEquals(listOf("conduit"), ImageConfig.stripInit(listOf("/usr/bin/tini", "-g", "-e", "143", "--", "conduit")))
+        assertEquals(listOf("conduit"), ImageConfig.stripInit(listOf("/usr/bin/tini", "-ge143", "--", "conduit")))
+        assertEquals(listOf("conduit"), ImageConfig.stripInit(listOf("/usr/bin/tini", "-p", "SIGTERM", "--", "conduit")))
+        assertEquals(listOf("conduit"), ImageConfig.stripInit(listOf("tini", "--", "conduit")))
+        assertEquals(listOf("/usr/local/bin/conduit"), ImageConfig.stripInit(listOf("/usr/bin/tini", "/usr/local/bin/conduit")))
+        assertEquals(listOf("conduit"), ImageConfig.stripInit(listOf("/usr/bin/tini", "-e", "143", "conduit")))
+        assertEquals(listOf("conduit"), ImageConfig.stripInit(listOf("/usr/bin/tini-static", "-s", "conduit")))
+        // Edge cases: leave unchanged when nothing follows tini or when argv does not start with tini.
+        assertEquals(listOf("/usr/bin/tini", "--"), ImageConfig.stripInit(listOf("/usr/bin/tini", "--")))
+        assertEquals(listOf("/usr/local/bin/conduit"), ImageConfig.stripInit(listOf("/usr/local/bin/conduit")))
+        assertEquals(listOf("/bin/sh", "-ec", "echo tini"), ImageConfig.stripInit(listOf("/bin/sh", "-ec", "echo tini")))
+        assertEquals(emptyList<String>(), ImageConfig.stripInit(emptyList()))
+    }
 }
